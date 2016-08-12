@@ -13,7 +13,7 @@ For exemple you can describe a manifest that will match with an sql table and yo
 
 ## Table of contents
 
-1. Installation
+1. [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation)
 2. Getting started
 3. Manifest
 4. Serialization
