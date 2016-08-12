@@ -10,8 +10,8 @@ Finaly put at least these two following entries to allow comhon library to find 
 (please look at manifest and serialization page to know what these following files contain) 
 ```
 {
-  "manifestObjectList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
-  "manifestSerializationList": "/absolute/path/to/directory/where/is/saved/file/serializationList.xml",
+  "manifestList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
+  "serializationList": "/absolute/path/to/directory/where/is/saved/file/serializationList.xml",
 }
 ```
 
