@@ -5,7 +5,7 @@
 
 # Manifest list
 The list of all your manifests must be referenced in an XML file.
-The path to this file must be defined in the file `config.json` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
+The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
 File look like : 
 ```
