@@ -31,10 +31,8 @@ A Manifest is simply a list of properties
 for the following explanations we will build a manifest `Person` like example.
 
 There are two kind of properties : property and foreign property.
-* Property  
-A property is defined by the node `<property>`, has a name and a type
-* Foreign property  
-A Foreign property is defined by the node `<foreignProperty>` and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
+* A property is defined by the node `<property>`, has a name and a type
+* A Foreign property is defined by the node `<foreignProperty>` and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
 ```
 <manifest>
     <properties>
@@ -107,7 +105,7 @@ We want to add a propery `tatoos`. A tatoo is not a simple thing, we must define
             <properties>
                 <property type="string">type</property>
                 <property type="string">bodyPart</property>
-                <property type="string">tatooArtist</property>
+                <foreignProperty type="person">tatooArtist</foreignProperty>
             </properties>
         </type>
         <type id="example">
@@ -156,7 +154,7 @@ If you have a large number of complex local models and they are not always used,
             <properties>
                 <property type="string">type</property>
                 <property type="string">bodyPart</property>
-                <property type="string">tatooArtist</property>
+                <foreignProperty type="person">tatooArtist</foreignProperty>
             </properties>
         </type>
     </types>
