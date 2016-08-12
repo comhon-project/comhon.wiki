@@ -18,4 +18,5 @@ For exemple you can describe a manifest that will match with an sql table and yo
 3. Manifest
 4. Serialization
 5. Object management
-6. Complex objects request api
+6. Simple objects request api
+7. Complex objects request api
