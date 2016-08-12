@@ -4,10 +4,10 @@
 3. Manifest Person example
 
 # Manifest list
-The list of all your manifests must be referenced in the fundamental file `manifestList.xml`.
-The path to this file must be defined in the file config.json (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
+The list of all your manifests must be referenced in an XML file.
+The path to this file must be defined in the file `config.json` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
-File `manifestList.xml` look like : 
+File look like : 
 ```
 <list>
     <manifest type="person">relative/path/to/person/manifest.xml</manifest>
@@ -17,7 +17,7 @@ File `manifestList.xml` look like :
 ```
 
 Each manifest node must have an attribut type (name of your model) and the path where we can found this manifest.
-the path must be relative to the folder that contain `manifestList.xml` file.
+The path must be relative to the folder that contain this XML file.
 
 # Manifest description
 A Manifest is simply a list of properties
