@@ -13,9 +13,9 @@ For exemple you can describe a manifest that will match with an sql table and yo
 
 ## Table of contents
 
-1. installation
-2. getting started
-3. manifest
-4. serialization
-5. object management
-6. complex objects request api
+1. Installation
+2. Getting started
+3. Manifest
+4. Serialization
+5. Object management
+6. Complex objects request api
