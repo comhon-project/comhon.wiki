@@ -1,12 +1,12 @@
 # Table of contents
-1. Object Collection
- 1. Main Object Collection
-2. Object serialization
-3. Object deserialization
-4. Object export
-5. Object import
- 1. import via Object instance
- 2. import via Model instance
+1. [Object Collection] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
+ 1. [Main Object Collection] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
+2. [Object serialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
+3. [Object deserialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
+4. [Object export] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-export)
+5. [Object import] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-import)
+ 1. [Import via Object instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-object-instance)
+ 2. [Import via Model instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-model-instance)
 
 # Object Collection
 An Object Collection permit to store objects and find them in constant time. Objects are grouped by model and by id. Obviously an object without id property cannot be stored in Object Collection.
@@ -120,7 +120,7 @@ respectively call functions :
 * `fromXml()`
 * `fromSqlDataBase()`
 
-## import via Object instance
+## Import via Object instance
 ```PHP
 $person = new Object('person');
 $person->setValue('id', 1);
@@ -131,7 +131,7 @@ person->fromOject(json_decode('{"id":1,"first_name":"john","last_name":"doe"}'))
 
 print json_encode($person->toOject()); // output '{"id":1,"first_name":"john","last_name":"doe"}'
 ```
-## import via Model instance
+## Import via Model instance
 When you import an object via model this object is stored in MainObjectCollection.
 ```PHP
 $personModel = InstanceModel::getInstance()->getInstanceModel('person');
