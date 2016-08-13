@@ -38,7 +38,7 @@ Model can associate a container to a property name and this container will conta
 For exemple you have a model `Person` and you want to have a property `sex` and this property can have only 2 values : male or female (enumeration). So your property `sex` will have a container `ModelEnum` that contain a model `String`.
 
 Properties can have three kind of container : 
-* ModelForeign (property is a reference to another property)
+* ModelForeign (property is a reference to another object)
 * ModelEnum (enumeration)
 * ModelArray (array)
 
