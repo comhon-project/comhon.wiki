@@ -1,7 +1,7 @@
 # Table of Contents
-1. Manifest list
-2. Manifest description
-3. Manifest Person example
+1. [Manifest list] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-list)
+2. [Manifest description] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-description)
+3. [Manifest Person example] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
 
 # Manifest list
 The list of all your manifests must be referenced in an XML file.
