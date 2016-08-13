@@ -3,7 +3,7 @@
 2. Serialization description
 3. Serialization Person example
 
-# Manifest list
+# Serialization list
 The list of all your serializations must be referenced in an XML file. The path to this file must be defined in the file `config.json` with the key `serializationList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
 File look like : 
@@ -18,7 +18,8 @@ Each serialization node must have an attribut type (name of your model) and the 
 the path must be relative to the folder that contain this XML file.
 
 # Serialization description
-A Serialization is attached to a model and permite to serialize/deserialize (save/load) object in/from a specific input/output.  
+A Serialization is attached to a model and permit to serialize/deserialize (save/load) object in/from a specific input/output. For exemple I have defined a manifest `Person` and I want to serialize persons in sql database; I have to define table name and database connection.
+
 A loaded serialization is an instance of a class that extends from class SerializationUnit that extends from Object. So serializations models are described in manifests and can be serialized/deserialized (you can find them in `manifestCollection` folder).
 ```
 <manifest>
@@ -53,11 +54,11 @@ There is two way to define your serialization :
 </manifest>
 ```
 
-## properies node
-A property node refer to a property in corresponding Model.  
-for the following explanations we will build a serialization `Person` like example.
+## properties node
+Properties node is a list of properties. Each property node refer to a property in corresponding Model.  
+For the following explanations we will build a serialization `Person` like example.
 ### serialization name
-some serilaization doesn't manage certain characters so you can replace a property name when you serialize your Object. for exemple pgsql doesn't manage columns with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
+some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For exemple pgsql doesn't manage columns with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
 ```
 <manifest>
     <serialization type="sqlTable">person</serialization>
