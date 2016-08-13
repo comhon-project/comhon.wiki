@@ -84,7 +84,7 @@ so we can define an array property to store these names.
 </manifest>
 ```
 
-Now we want to have a property `children`, and a child is a person that can exists elsewhere so we can build an foreign property array.
+Now we want to have a property `children`, and a child is a person that can exists elsewhere so we can build a foreign property array.
 ```
 <manifest>
     <properties>
