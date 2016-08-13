@@ -11,7 +11,7 @@ Finaly put at least these two following entries to allow comhon library to find 
 ```
 {
   "manifestList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
-  "serializationList": "/absolute/path/to/directory/where/is/saved/file/serializationList.xml",
+  "serializationList": "/absolute/path/to/directory/where/is/saved/file/serializationList.xml"
 }
 ```
 
