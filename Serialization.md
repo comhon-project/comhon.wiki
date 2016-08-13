@@ -1,13 +1,13 @@
 # Table of Contents
-1. Serialization list
-2. Serialization description
-3. Serialization Person example
+1. [Serialization list] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-list)
+2. [Serialization description] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-description)
+3. [Serialization Person example] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
 
 # Serialization list
 The list of all your serializations must be referenced in an XML file. The path to this file must be defined in the file `config.json` with the key `serializationList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
 File look like : 
-```
+```XML
 <list>
     <serialization type="person">relative/path/to/person/manifest.xml</serialization>
     <serialization type="house">relative/path/to/house/manifest.xml</serialization>
@@ -21,7 +21,7 @@ the path must be relative to the folder that contain this XML file.
 A Serialization is attached to a model and permit to serialize/deserialize (save/load) object in/from a specific input/output. For exemple I have defined a manifest `Person` and I want to serialize persons in sql database; I have to define table name and database connection.
 
 A loaded serialization is an instance of a class that extends from class SerializationUnit that extends from Object. So serializations models are described in manifests and can be serialized/deserialized (you can find them in `manifestCollection` folder).
-```
+```XML
 <manifest>
     <serialization/>
     <properties/>
@@ -38,7 +38,7 @@ A loaded serialization is an instance of a class that extends from class Seriali
 ## serialization node
 There is two way to define your serialization :  
 1\. describe directly your serialization (see corresponding manifest to know how to describe your serialization)
-```
+```XML
 <manifest>
     <serialization type="jsonFile">
         <jsonFile saticPath="/asolute/path/to/a/folder" staticName="a_file_name.json"/>
@@ -47,7 +47,7 @@ There is two way to define your serialization :
 </manifest>
 ```
 2\. reference an id of a serialization (obviously reference a serialization that has been serialized)
-```
+```XML
 <manifest>
     <serialization type="sqlTable">a_table_id</serialization>
     <properties/>
@@ -59,7 +59,7 @@ Properties node is a list of properties. Each property node refer to a property 
 For the following explanations we will build a serialization `Person` like example.
 ### serialization name
 some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For exemple pgsql doesn't manage columns with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
-```
+```XML
 <manifest>
     <serialization type="sqlTable">person</serialization>
     <properties/>
@@ -70,7 +70,7 @@ some serialization doesn't manage certain characters so you can replace a proper
 
 ### composition
 composition is a way to associate a model to others models by matching properties (this information is used only for slqTable serialization and for sql database request). for example model `Person` has a property `homes` (see [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page), model `Home` would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so composition would refer `owner` and look like :   
-```
+```XML
 <manifest>
     <serialization type="sqlTable">person</serialization>
     <properties>
@@ -84,7 +84,7 @@ composition is a way to associate a model to others models by matching propertie
 ```
 
 A property can refer to several compositions : 
-```
+```XML
 <manifest>
     <serialization type="sqlTable">person</serialization>
     <properties>
@@ -99,7 +99,7 @@ A property can refer to several compositions :
 ```
 
 # Serialization Person example
-```
+```XML
 <manifest>
     	<serialization type="sqlTable">person</serialization>
     	<properties>
