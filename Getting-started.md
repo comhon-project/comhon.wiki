@@ -29,7 +29,7 @@ list of simple model managed :
 * string
 
 ## Complex Model
-A complex model is described by a manifest (please take a look at [Manifest] () page).
+A complex model is described by a manifest (please take a look at [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page).
 It contain a map of properties and each property has it own model
 
 ## Container Model
@@ -47,17 +47,24 @@ Properties can have three kind of container :
 Instanciating models has a cost (due to manifest loading) so we need to instanciate them only one time.
 The singleton `InstanceModel` manage all models instances so we don't have to know if model is already instanciated or not.
 
+To get an instance of a model you just have to call `getInstanceModel()` :  
+`$model = InstanceModel::getInstance()->getInstanceModel('a_model_name');`
+
 # Object class
-Like we said before, an Object contain a Model so when you instanciate an Object you have to indicate it's model.
+Like we said before, an Object contain a Model so when you instanciate an Object you have to indicate it's model.  
+`$Object = new Object('a_model_name')`  
 
-```$Object = new Object('a_model_name')```
+you can also use model and call function `getObjectInstance()`.  
+`$Object = $model->getObjectInstance();`  
 
-To access value you have to call getter `getValue('property_name')`.
+To access value you have to call getter  
+`$Object->getValue('property_name')`.
 
-To set a value you have to call setter `setValue('property_name', a_value)`.
+To set a value you have to call setter  
+`$Object->setValue('property_name', a_value)`.
 
 # Extends from Object
-if you want to associate a class to you object you can define it in your manifest. Your class must extends from `Object` class
+if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page). Your class must extends from `Object` class
 ```
 class Person Extends Object {
   public function getName() {
@@ -69,13 +76,17 @@ class Person Extends Object {
   }
 }
 ```
+Now to get an instance of `Person` you can use model and call function `getInstanceModel()`.  
+```
+$personModel = InstanceModel::getInstance()->getInstanceModel('Person');
+$person = $personModel->getObjectInstance();
+```
 
 # Code Example
 ```
 // first way to instanciate an object
 $personModel = InstanceModel::getInstance()->getInstanceModel('person');
 $person = $personModel->getObjectInstance();
-// getObjectInstance() return instance of Object or class that you have defined in your manifest
 
 // second way to instanciate an object
 $person = new Object('person');
