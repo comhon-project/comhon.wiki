@@ -8,7 +8,7 @@ The list of all your manifests must be referenced in an XML file.
 The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
 File look like : 
-```
+```XML
 <list>
     <manifest type="person">relative/path/to/person/manifest.xml</manifest>
     <manifest type="house">relative/path/to/house/manifest.xml</manifest>
@@ -21,7 +21,7 @@ The path must be relative to the folder that contain this XML file.
 
 # Manifest description
 A Manifest is simply a list of properties
-```
+```XML
 <manifest>
     <properties>
         ...
@@ -33,7 +33,7 @@ for the following explanations we will build a manifest `Person` like example.
 There are two kind of properties : property and foreign property.
 * A property is defined by the node `<property>`, has a name and a type
 * A Foreign property is defined by the node `<foreignProperty>`, has a name, a type, and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
-```
+```XML
 <manifest>
     <properties>
         <property type="string">firstName</property>
@@ -46,7 +46,7 @@ There are two kind of properties : property and foreign property.
 We want an id to find easily a person, so we need to add an id property.  
 An id property is a part of a model id. Commonly models have only  one id property but you can define several id properties.  
 To define a property as id property, you just have to add an attribut `id` with value `"1"` (foreign properties can not be id)  
-```
+```XML
 <manifest>
     <properties>
         <property type="string" id="1">id</property>
@@ -56,7 +56,7 @@ To define a property as id property, you just have to add an attribut `id` with 
 
 ## Enumeration property
 We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration. (enumeration type must be a simple model)
-```
+```XML
 <manifest>
     <properties>
         <property type="string">
@@ -73,7 +73,7 @@ We want to have a property `sex` and this property can have only 2 values : male
 ## Array property
 We want to have a property `middleNames`. actually a person can have a second name, third name...
 so we can define an array property to store these names.
-```
+```XML
 <manifest>
     <properties>
         <property type="array">
@@ -85,7 +85,7 @@ so we can define an array property to store these names.
 ```
 
 Now we want to have a property `children`, and a child is a person that can exists elsewhere so we can build a foreign property array.
-```
+```XML
 <manifest>
     <properties>
         <foreignProperty type="array">
@@ -98,7 +98,7 @@ Now we want to have a property `children`, and a child is a person that can exis
 
 ## Local property type
 We want to add a property `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In XML file that reference manifest list ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tatoo in manifest list, but it's more efficient an more understandable to define a local property type.
-```
+```XML
 <manifest>
     <types>
         <type id="tatoo">
@@ -133,7 +133,7 @@ If you have a large number of complex local models and they are not always used,
  * load local model only if needed (saving time when load current manifest)
 * disadvantages : 
  * open manifest file to load local model when needed (one time by local model)
-```
+```XML
 <manifest>
     <manifests>
         <manifest type="localThing">relative/path/to/local/manifest.xml</manifest>
@@ -148,7 +148,7 @@ If you have a large number of complex local models and they are not always used,
 ```
 ## Associate a class object
 if you want to associate a class to your manifest you can define it in the attribut `object`. The class must contain namespace.
-```
+```XML
 <manifest object="Class\With\Name\Space\A_Class">
     <types/>
     <manifests/>
@@ -157,7 +157,7 @@ if you want to associate a class to your manifest you can define it in the attri
 ```
 Take a look at [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page to know how to define a class object and how to instanciate it.
 # Manifest Person example
-```
+```XML
 <manifest>
     <types>
         <type id="tatoo">
