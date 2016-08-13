@@ -48,24 +48,29 @@ Instanciating models has a cost (due to manifest loading) so we need to instanci
 The singleton `InstanceModel` manage all models instances so we don't have to know if model is already instanciated or not.
 
 To get an instance of a model you just have to call `getInstanceModel()` :  
-`$model = InstanceModel::getInstance()->getInstanceModel('a_model_name');`
-
+```PHP
+$model = InstanceModel::getInstance()->getInstanceModel('a_model_name');
+```
 # Object class
 Like we said before, an Object contain a Model so when you instanciate an Object you have to indicate it's model.  
-`$Object = new Object('a_model_name')`  
-
+```PHP
+$object = new Object('a_model_name');
+```
 you can also use model and call function `getObjectInstance()`.  
-`$Object = $model->getObjectInstance();`  
-
+```PHP
+$object = $model->getObjectInstance();
+```
 To access value you have to call getter  
-`$Object->getValue('property_name')`.
-
+```PHP
+$object->getValue('property_name');
+```
 To set a value you have to call setter  
-`$Object->setValue('property_name', a_value)`.
-
+```PHP
+$object->setValue('property_name', a_value);
+```
 # Extends from Object
 if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page). Your class must extends from `Object` class
-```
+```PHP
 class Person Extends Object {
   public function getName() {
     return $this->getValue('name');
@@ -77,13 +82,13 @@ class Person Extends Object {
 }
 ```
 Now to get an instance of `Person` you can use model and call function `getInstanceModel()`.  
-```
+```PHP
 $personModel = InstanceModel::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance();
 ```
 
 # Code Example
-```
+```PHP
 // first way to instanciate an object
 $personModel = InstanceModel::getInstance()->getInstanceModel('person');
 $person = $personModel->getObjectInstance();
