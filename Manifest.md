@@ -97,7 +97,7 @@ Now we want to have a property `children`, and a child is a person that can exis
 ```
 
 ## Local property type
-We want to add a propery `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In manifestList.xml ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type (a local property type can contain another one).
+We want to add a property `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In XML file that reference manifest list ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tatoo in manifest list, but it's more efficient an more understandable to define a local property type.
 ```
 <manifest>
     <types>
@@ -108,11 +108,12 @@ We want to add a propery `tatoos`. A tatoo is not a simple thing, we must define
                 <foreignProperty type="person">tatooArtist</foreignProperty>
             </properties>
         </type>
+        <!-- a local property type can contain another one -->
         <type id="example">
             <properties>
-                <property type="string">thing</property>
                 <property type="tatoo">tatoo</property>
-            <properties>
+                <property type="string">thing</property>
+            </properties>
         </type>
     </types>
 
@@ -145,7 +146,16 @@ If you have a large number of complex local models and they are not always used,
     </properties>
 </manifest>
 ```
-
+## Associate a class object
+if you want to associate a class to your manifest you can define it in the attribut `object`. The class must contain namespace.
+```
+<manifest object="Class\With\Name\Space\A_Class">
+    <types/>
+    <manifests/>
+    <properties/>
+</manifest>
+```
+Take a look at [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page to know how to define a class object and how to instanciate it.
 # Manifest Person example
 ```
 <manifest>
