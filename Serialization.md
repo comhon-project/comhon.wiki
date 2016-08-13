@@ -37,7 +37,7 @@ A loaded serialization is an instance of a class that extends from class Seriali
 
 ## serialization node
 There is two way to define your serialization :  
-1. describe directly you serialization (see corresponding manifest to know how to describe your serialization)
+1\. describe directly your serialization (see corresponding manifest to know how to describe your serialization)
 ```
 <manifest>
     <serialization type="jsonFile">
@@ -46,7 +46,7 @@ There is two way to define your serialization :
     <properties/>
 </manifest>
 ```
-2. reference an id of a serialization (obviously reference a serialization that has been serialized)
+2\. reference an id of a serialization (obviously reference a serialization that has been serialized)
 ```
 <manifest>
     <serialization type="sqlTable">a_table_id</serialization>
