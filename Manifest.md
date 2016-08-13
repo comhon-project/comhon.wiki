@@ -32,7 +32,7 @@ for the following explanations we will build a manifest `Person` like example.
 
 There are two kind of properties : property and foreign property.
 * A property is defined by the node `<property>`, has a name and a type
-* A Foreign property is defined by the node `<foreignProperty>` and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
+* A Foreign property is defined by the node `<foreignProperty>`, has a name, a type, and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
 ```
 <manifest>
     <properties>
