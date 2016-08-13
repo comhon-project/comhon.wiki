@@ -1,13 +1,13 @@
 # Table of content
-1. How it works ?
-2. Model class
- 1. Simple Model
- 2. Complex Model
- 2. Container Model
-3. InstanceModel class
-4. Object class
-5. Extends from Object
-6. Code Example
+1. [How it works ?] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#how-it-works-)
+2. [Model class] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model-class)
+ 1. [Simple Model] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#simple-model)
+ 2. [Complex Model] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#complex-model)
+ 2. [Container Model] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#container-model)
+3. [InstanceModel class] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#instancemodel-class)
+4. [Object class] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-class)
+5. [Extends from Object] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-object)
+6. [Code Example] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#code-example)
 
 # How it works ?
 [Comhon!] () has two main concepts to understand : object and model.
