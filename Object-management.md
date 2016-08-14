@@ -4,9 +4,11 @@
 2. [Object serialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
 3. [Object deserialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
 4. [Object export] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-export)
+ 1. [Foreign properties export] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
 5. [Object import] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-import)
  1. [Import via Object instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-object-instance)
  2. [Import via Model instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-model-instance)
+ 3. [Foreign properties import] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
 6. [Date time management] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management])
 
 # Object Collection
