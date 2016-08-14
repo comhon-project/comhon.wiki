@@ -117,7 +117,7 @@ print json_encode($person->toOject(true));
 // output '{"id":1,"first_name":"alexander"}'
 ```
 
-## foreign properties export
+## Foreign properties export
 A value that correspond to a foreign property is an instance of Object. but only id is exported for a simple reason, value can be defined elsewhere and same value will be described several time, it can be ambiguous and dangerous.
 ```PHP
 $childOne; // consider that object has already been defined and as id '10'
@@ -191,7 +191,7 @@ $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastN
 // finally fill created object with values to import
 $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::NO_MERGE);
 ```
-## Import foreign properties
+## Foreign properties import
 When a value corresponding to a foreign property is imported it's only an id. Import will automaticaly try to find if referenced object exists and get this instance otherwise it will create a new object.
 
 # Date time management
