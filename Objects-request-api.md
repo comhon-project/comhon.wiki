@@ -49,19 +49,97 @@ To have a better comprehension we will define some manifest and serialized objec
 </manifest>
 ```
 ### Serialization
+```XML
+<manifest>
+    <serialization type="sqlTable">person</serialization>
+    <properties>
+        <birthPlace serializationName="birthPlace_id"/>
+        <father serializationName="father_id"/>
+        <mother serializationName="mother_id"/>
+        <children>
+            <compositions>
+                <composition>mother</composition>
+                <composition>father</composition>
+            </compositions>
+        </children>
+        <houses>
+            <compositions>
+                <composition>owner</composition>
+            </compositions>
+        </houses>
+    </properties>
+</manifest>
+```
 ### Serialized object
+| id | firstName | lastName | birthPlace_id | father_id | mother_id |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | john | doe | 1 |  |  | 
+| 2 | jane | doe | 2 |  |  |
+| 3 | marie | doe | 3 | 1 | 2 |
+| 4 | philippe | doe | 3 | 1 | 2 |
+| 5 | emilie | doe | 2 | 1 |  |
 
 ## House
 ### Manifest
+```XML
+<manifest>
+    <properties>
+        <property type="integer" id="1">id</property>
+        <property type="float">surface</property>
+        <property type="boolean">garden</property>
+        <foreignProperty type="person">owner</foreignProperty>
+    </properties>
+</manifest>
+```
 ### Serialization
+```XML
+<manifest>
+    <serialization type="sqlTable">house</serialization>
+    <properties>
+        <owner serializationName="owner_id"/>
+    </properties>
+</manifest>
+```
 ### Serialized object
+| id | surface | garden | owner_id |
+| :---: | :---: | :---: | :---: |
+| 1 | 110 | false | 1 | 
+| 2 | 130 | true | 2 |
+| 3 | 120 | true | 2 |
+
+## Place
+### Manifest
+```XML
+<manifest>
+    <properties>
+        <property type="integer" id="1">id</property>
+        <property type="integer">number</property>
+        <property type="string">type</property>
+        <property type="string">name</property>
+        <property type="string">town</property>
+    </properties>
+</manifest>
+```
+### Serialization
+```XML
+<manifest>
+    <serialization type="sqlTable">place</serialization>
+    <properties/>
+</manifest>
+```
+### Serialized object
+| id | number | type | name | town |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | 16 | street | main street | New York |
+| 2 | 3 | street | second street | New York |
+| 3 | 10 | avenue | Jean Moulin | Paris |
 
 # Simple object request
 Simple object request permit to retrieve one object by its model name and its id. It manage all type of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
 ```PHP
 $params        = new stdClass();
-$params->model = 'testDb';
-$params->id    = '1'; // if several id properties -> $params->id = '[1,"id2",456]';
+$params->model = 'person';
+$params->id    = '1'; // for a model with several id properties -> $params->id = '[1,"id2",456]';
 $result        = ObjectService::getObject($params);
 ```
 Result will be something like : 
@@ -70,16 +148,15 @@ Result will be something like :
     "success": true,
     "result": {
         "id": 1,
-        "date": "2016-04-12T05:14:33+02:00",
-        "att_object": {
-            "att1": "v1",
-            "att2": "v2"
-        },
-        "att1": "v3",
-        "att2": 123
+        "firstName": "john",
+        "lastName": "doe",
+        "birthPlace": "1",
+        "children":"__UNLOAD__",
+        "houses":"__UNLOAD__",
     }
 }
 ```
+`__UNLOAD__` is a specific value that indicates compositions are not loaded
 
 # Intermediate objects request
 Intermediate object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
