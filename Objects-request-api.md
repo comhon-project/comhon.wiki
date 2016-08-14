@@ -5,7 +5,6 @@
 4. [Advanced objects request] ()
 
 # Preamble
-__plop__ _plop_ *plop* **plop**
 [Comhon!] () api permit to retrieve any object that have an associated manifest. The entry point of api is the class `ObjectService`.  
 All requests returns will contain a success status and a result if success, otherwise a message error and stack trace error.
 ```JSON
@@ -49,3 +48,8 @@ Result will be something like :
 }
 ```
 
+# Intermediate objects request
+Intermediate object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
+
+# Advanced objects request
+Advanced object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
