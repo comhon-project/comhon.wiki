@@ -7,6 +7,7 @@
 5. [Object import] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-import)
  1. [Import via Object instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-object-instance)
  2. [Import via Model instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-model-instance)
+6. [Date time management] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management])
 
 # Object Collection
 An Object Collection permit to store objects and find them in constant time. Objects are grouped by model and by id. Obviously an object without id property cannot be stored in Object Collection.
@@ -104,10 +105,42 @@ respectively call functions :
 ```PHP
 $person = new Object('person');
 $person->setValue('id', 1);
-$person->setValue('first_name', 'alexander');
+$person->setValue('firstName', 'alexander');
 
-print json_encode($person->toOject()); // output '{"id":1,"first_name":"alexander"}'
+print json_encode($person->toOject());
+// output '{"id":1,"firstName":"alexander"}'
 ```
+
+You can specify if you want to export with properties serializations names or not.
+```PHP
+print json_encode($person->toOject(true));
+// output '{"id":1,"first_name":"alexander"}'
+```
+
+## foreign properties export
+A value that correspond to a foreign property is an instance of Object. but only id is exported for a simple reason, value can be defined elsewhere and same value will be described several time, it can be ambiguous and dangerous.
+```PHP
+$childOne; // consider that object has already been defined and as id '10'
+$childTwo; // consider that object has already been defined and as id '11'
+$modelArray = new ModelArray();
+$objectArray = $modelArray->getObjectInstance();
+$objectArray->pushValue($childOne);
+$objectArray->pushValue($childTwo);
+
+print json_encode($person->toOject());
+// output '{"id":1,"firstName":"alexander","children":["10","11"]}'
+```
+By the way you can export foreign properties but values will be exported outside of current exported object.
+```PHP
+$array = [];
+// $array is passed by reference
+print json_encode($person->toOject(false, nul, $array));
+// output '{"id":1,"firstName":"alexander","children":["10","11"]}'
+
+print json_encode($array); 
+// output would be like '{"person":{"10":{"id":10,"firstName":"child_one"},"11":{"id":11,"firstName":"child_two"}}}'
+```
+
 
 # Object import
 You can import object via three formats : 
@@ -124,18 +157,19 @@ respectively call functions :
 ```PHP
 $person = new Object('person');
 $person->setValue('id', 1);
-$person->setValue('first_name', 'alexander');
+$person->setValue('firstName', 'alexander');
 
 // merge object with values to import
-person->fromOject(json_decode('{"id":1,"first_name":"john","last_name":"doe"}'));
+person->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'));
 
-print json_encode($person->toOject()); // output '{"id":1,"first_name":"john","last_name":"doe"}'
+print json_encode($person->toOject());
+// output '{"id":1,"firstName":"john","lastName":"doe"}'
 ```
 ## Import via Model instance
 When you import an object via model this object is stored in MainObjectCollection.
 ```PHP
 $personModel = InstanceModel::getInstance()->getInstanceModel('person');
-$person = $personModel->fromOject(json_decode('{"id":1,"first_name":"john","last_name":"doe"}'));
+$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'));
 ```
 
 when you import object via model you can configure your import type
@@ -144,16 +178,35 @@ when you import object via model you can configure your import type
 // if an object with same model and same id is found in MainObjectCollection get this instance 
 // otherwise create a new one
 // finally merge retrieved (or created) object with values to import
-$person = $personModel->fromOject(json_decode('{"id":1,"first_name":"john","last_name":"doe"}'), Model::MERGE);
+$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::MERGE);
 
 // overwrite
 // if an object with same model and same id is found in MainObjectCollection get this instance and erase all values 
 // otherwise create a new one
 // finally fill retrieved (or created) object with values to import
-$person = $personModel->fromOject(json_decode('{"id":1,"first_name":"john","last_name":"doe"}'), Model::OVERWRITE);
+$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::OVERWRITE);
 
 // no merge
 // create a new instance even if an instance exists in MainObjectCollection
 // finally fill created object with values to import
-$person = $personModel->fromOject(json_decode('{"id":1,"first_name":"john","last_name":"doe"}'), Model::NO_MERGE);
+$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::NO_MERGE);
 ```
+
+
+# Date time management
+We have seen in [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime] (http://php.net/manual/fr/class.datetime.php). Using [DateTime] (http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
+
+## Import and export
+When you import or export object you can specify an optional parameter that define time zone that you want to work with (by default your [PHP time zone] (http://php.net/manual/fr/function.date-default-timezone-get.php) is used).
+```PHP
+// see php DateTime Constructor to know supported date time string formats
+// use ISO 8601 format is a good practice
+$person = $personModel->fromOject(json_decode('{"birthDate":"1988-05-01T14:53:54+02:00"}'), Model::MERGE, 'Europe/Paris');
+
+// dateTime values are always exported in ISO 8601 format to encourage good practice
+$person->toXml(false, Europe/Paris');
+```
+
+## Database time zone
+For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json] () (by default time zone connection is UTC).  
+Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
