@@ -77,7 +77,7 @@ Whatever is your serialzation you just have to call one function `loadObject()` 
 ```PHP 
 $object = $modelOne->loadObject('12');
 
-// if your model has several id properties you must specify theme in a json encoded array 
+// if your model has several id properties you must specify them in a json encoded array 
 // order of values must be the same as order of id properties in manifest
 $object = $modelTwo->loadObject('[1,1501774389]');
 ```
