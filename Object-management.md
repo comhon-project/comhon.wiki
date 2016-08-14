@@ -191,7 +191,8 @@ $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastN
 // finally fill created object with values to import
 $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::NO_MERGE);
 ```
-
+## Import foreign properties
+When a value corresponding to a foreign property is imported it's only an id. Import will automaticaly try to find if referenced object exists and get this instance otherwise it will create a new object.
 
 # Date time management
 We have seen in [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime] (http://php.net/manual/fr/class.datetime.php). Using [DateTime] (http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
