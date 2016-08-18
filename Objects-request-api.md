@@ -280,16 +280,15 @@ I want persons with two grandchildren
 ```
 
 ### Explanations
-#### Literal
-A literal represent a condition in data base request, something like `WHERE ... (foo = 'bar')`  
+#### Queue
+`TODO`
+
+#### Having Literal
+A having literal represent a condition in data base request, something like `HAVING ... COUNT(foo) = bar`  
 In intermediate request, literal must have following properties : 
-- node
-- property
+- function (managed function : `SUM`,`AVG`,`MAX`,`MIN`,`COUNT`)
 - operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
 - value
-
-#### Logical Form
-the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
 
 # Advanced objects request
 Advanced object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
