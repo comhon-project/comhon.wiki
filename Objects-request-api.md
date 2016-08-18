@@ -78,6 +78,8 @@ To have a better comprehension we will define some manifest and serialized objec
 | 3 | marie | doe | 3 | 1 | 2 |
 | 4 | philippe | doe | 3 | 1 | 2 |
 | 5 | emilie | doe | 2 | 1 |  |
+| 6 | walter | doe | 2 |  | 5 |
+| 7 | jesse | doe | 2 |  | 5 |
 
 ## House
 ### Manifest
@@ -160,6 +162,134 @@ Result will be something like :
 
 # Intermediate objects request
 Intermediate object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
+
+## Use case 1
+### States
+I want houses  
+-that have a surface supperior than 90 m“ or with a garder  
+-and that have an owner called marie or jane, and born in second street New York  
+
+### Request 
+```JSON
+{
+    "model" : "house",
+    "logicalJunction" : {
+        "type" : "conjunction",
+        "logicalJunctions" : [
+            {
+                "type" : "disjunction",
+                "literals" : [
+                    {
+                        "model"    : "house",
+                        "property" : "surface",
+                        "operator" : ">",
+                        "value"    : 90
+                    },
+                    {
+                        "model"    : "house",
+                        "property" : "garden",
+                        "operator" : "=",
+                        "value"    : true
+                    }
+                ]
+            }
+        ],
+        "literals" : [
+            {
+                "model"    : "person",
+                "property" : "firstname",
+                "operator" : "=",
+                "value"    : ["marie","jane"]
+            },
+            {
+                "model"    : "place",
+                "property" : "name",
+                "operator" : "=",
+                "value"    : "second street"
+            },
+            {
+                "model"    : "place",
+                "property" : "town",
+                "operator" : "=",
+                "value"    : "New York"
+            }
+        ]
+    }
+}
+```
+
+### Result 
+```JSON
+{
+    "success": true,
+    "result": [
+        {
+            "id": 2,
+            "surface": 130,
+            "garden": true,
+            "owner": 2
+        },
+        {
+            "id": 3,
+            "surface": 120,
+            "garden": true,
+            "owner": 2
+        }
+    ]
+}
+```
+
+### Explanations
+#### Literal
+A literal represent a condition in data base request, something like `WHERE ... (foo = 'bar')`  
+In intermediate request, literal must have following properties : 
+- model
+- property
+- operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
+- value
+
+#### Logical Junction
+A logical jonction is a group of several literals, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
+The type determine if literals are linked by `AND` or `OR`
+- disjonction : `OR`
+- conjonction : `AND`
+
+#### Logical Form
+the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
+
+## Use case 2
+### States
+I want persons with two grandchildren
+
+### Request 
+```JSON
+{
+    "model" : "house",
+    "logicalJunction" : {
+    }
+}
+```
+
+### Result 
+```JSON
+{
+    "success": true,
+    "result": [
+     ]
+}
+```
+
+### Explanations
+#### Literal
+A literal represent a condition in data base request, something like `WHERE ... (foo = 'bar')`  
+In intermediate request, literal must have following properties : 
+- node
+- property
+- operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
+- value
+
+#### Logical Form
+the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
 
 # Advanced objects request
 Advanced object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
