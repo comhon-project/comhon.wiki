@@ -266,6 +266,34 @@ I want persons with two grandchildren
 {
     "model" : "house",
     "logicalJunction" : {
+    "type" : "conjunction",
+        "literals" : [
+            {
+                "model"    : "person",
+                "property" : "firstName",
+                "operator" : "=",
+                "value"    : ["Paul", "john"]
+            },
+            {
+                "model"     : "person",
+                "queue"     : {
+                    "property" : "children", 
+                    "child" : {
+                        "property" : "children"
+                    }
+                },
+                "havingLogicalJunction" : {
+                    "type" : "conjunction",
+                    "literals" : [
+                        {
+                            "function" : "COUNT",
+                            "operator" : ">=",
+                            "value"    : 2
+                        },
+                    ]
+                }
+            }
+        }
     }
 }
 ```
