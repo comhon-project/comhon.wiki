@@ -240,6 +240,11 @@ I want houses
 ```
 
 ### Explanations
+In intermediate you don't have to specify relations between differents models, [Comhon!] () api will build them automaticaly (relations between models permit to construct sql joins).
+Your request must have : 
+- a `model`
+- a `literal` or a `logicalJunction` (for a group of literals)
+
 #### Literal
 A literal represent a condition in data base request, something like `WHERE ... (foo = 'bar')`  
 In intermediate request, literal must have following properties : 
@@ -249,7 +254,7 @@ In intermediate request, literal must have following properties :
 - value
 
 #### Logical Junction
-A logical jonction is a group of several literals, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
+A logical jonction is a group of several literals and/or sub logical jonctions, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
 The type determine if literals are linked by `AND` or `OR`
 - disjonction : `OR`
 - conjonction : `AND`
@@ -259,7 +264,9 @@ the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
 
 ## Use case 2
 ### States
-I want persons with two grandchildren
+I want persons  
+-named Paul or john  
+-and which has between 2 and 6 grandchildren
 
 ### Request 
 ```JSON
@@ -287,13 +294,18 @@ I want persons with two grandchildren
                     "literals" : [
                         {
                             "function" : "COUNT",
-                            "operator" : ">=",
+                            "operator" : ">",
                             "value"    : 2
                         },
+                        {
+                            "function" : "COUNT",
+                            "operator" : "<",
+                            "value"    : 6
+                        }
                     ]
                 }
             }
-        }
+        ]
     }
 }
 ```
@@ -303,20 +315,38 @@ I want persons with two grandchildren
 {
     "success": true,
     "result": [
+        {
+            "id": 1,
+            "firstName": "john",
+            "lastName": "doe",
+            "birthPlace": "1",
+            "children":"__UNLOAD__",
+            "houses":"__UNLOAD__",
+        }
      ]
 }
 ```
 
 ### Explanations
+A literal can contain "having literal(s)" instead of a simple desciption of condition (property, operator, value).
+To describe it, a literal must have : 
+- a `queue`
+- a `havingLiteral` or a `havingLogicalJunction` (for a group of having literals)
+
 #### Queue
-`TODO`
+A queue permit to know on which node you want to apply your having condition(s). The queue is an imbrication of several objects describing : a property (`property`) and its possible child (`child`)
 
 #### Having Literal
 A having literal represent a condition in data base request, something like `HAVING ... COUNT(foo) = bar`  
-In intermediate request, literal must have following properties : 
+Having literal must have following properties : 
 - function (managed function : `SUM`,`AVG`,`MAX`,`MIN`,`COUNT`)
+- property (except for `COUNT` function)
 - operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
 - value
+
+#### Limitations
+- Imagine we want to add a property `address` to model `house` and this property would have type `place` (same type as property `birthPlace` in model `person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
+- sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
 # Advanced objects request
 Advanced object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
