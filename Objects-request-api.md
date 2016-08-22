@@ -240,7 +240,7 @@ I want houses
 ```
 
 ### Explanations
-In intermediate you don't have to specify relations between differents models, [Comhon!] () api will build them automaticaly (relations between models permit to construct sql joins).
+In intermediate request you don't have to specify relations between differents models, [Comhon!] () api will build them automaticaly (relations between models permit to construct sql joins).
 Your request must have : 
 - a `model`
 - a `literal` or a `logicalJunction` (for a group of literals)
