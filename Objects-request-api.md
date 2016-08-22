@@ -266,7 +266,7 @@ the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
 ### States
 I want persons  
 -named Paul or john  
--and which has between 2 and 6 grandchildren
+-and which have between 2 and 6 grandchildren
 
 ### Request 
 ```JSON
