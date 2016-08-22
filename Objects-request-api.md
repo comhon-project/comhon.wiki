@@ -166,7 +166,7 @@ Intermediate object request permit to retrieve several objects. **It manage only
 ## Use case 1
 ### States
 I want houses  
--that have a surface supperior than 90 m“ or with a garder  
+-that have a surface supperior than 90 m“ or with a garden  
 -and that have an owner called marie or jane, and born in second street New York  
 
 ### Request 
