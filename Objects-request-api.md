@@ -432,6 +432,6 @@ Example : I want five persons maximum, from third person, order by their firstna
     "model" : "person",
     "maxLength" : 5,
     "offset" : 3,
-    "order" : [{"property":"firstName", "type":"DESC"}]
+    "order" : [{"property":"firstName", "type":"ASC"}]
 }
 ```
