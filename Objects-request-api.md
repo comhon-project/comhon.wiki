@@ -427,7 +427,7 @@ As we can see in request, each node in tree has an id. Literals refere to this n
 To apply limit or offset we must specify order too. Actually if order is not specified, two same objects requests can return objects in different order, so returned objects may not be the same with a limit.
 
 Example : I want five persons maximum, from third person, order by their firstname
-```
+```JSON
 {
     "model" : "person",
     "maxLength" : 5,
