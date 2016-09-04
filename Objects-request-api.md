@@ -1,9 +1,10 @@
 # Table of contents
 1. [Preamble] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#preamble)
-1. [Dataset] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#dataset)
-2. [Simple object request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#simple-object-request)
-3. [Intermediate objects request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
-4. [Advanced objects request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
+2. [Dataset] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#dataset)
+3. [Simple object request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#simple-object-request)
+4. [Intermediate objects request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
+5. [Advanced objects request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
+6. [Order, offset and limit] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
 
 # Preamble
 [Comhon!] () api permit to retrieve any object that have an associated manifest. The entry point of api is the class `ObjectService`.  
@@ -349,4 +350,88 @@ Having literal must have following properties :
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
 # Advanced objects request
-Advanced object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
+Advanced objects request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).  
+In advanced objects request you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literals refer to a node of this graph.
+
+## Use case 2
+### States
+I want persons  
+-that have a grandson named walter  
+-and that have a house without garden
+
+### Request 
+```JSON
+{
+    "tree" : {
+        "model"   : "person",
+        "id"      : "p1",
+        "children" : [
+            {
+                "property" : "houses",
+                "id"       : "houses"
+            },
+            {
+                "property" : "children",
+                "id"       : "p2",
+                "children"  : [
+                    {
+                        "property" : "children",
+                        "id"       : "p3"
+                    }
+                ]
+            }
+        ]
+    },
+    "logicalJunction" : {
+        "type" : "conjunction",
+        "literals" : [
+            {
+                "node"     : "p3",
+                "property" : "firstName",
+                "operator" : "=",
+                "value"    : "walter"
+            },
+            {
+                "node"     : "houses",
+                "property" : "garden",
+                "operator" : "=",
+                "value"    : false
+            }
+        ]
+    }
+}
+```
+
+### Explanations
+
+#### The graph (tree)
+
+To have a better compehension here is the tree in more visual way : 
+```
+                  person (p1)
+           ___________|__________
+          |                      |
+    children (p2)          houses (houses)
+          |
+    children (p3)
+```
+
+#### Literal
+As we can see in request, each node in tree has an id. Literals refere to this node id instead of model name like it's done in intermediate objects request. This permit to know exactly on wich node we want to apply literal.
+
+# Order, offset and limit
+- We can order result objects. Order can be applied on one or several properties of reqested model. We can order in ascendant or descendant way (`ASC` or `DESC`).
+- We can apply a limit of returned objects
+- We can apply an offset to return objects from a certain range
+
+To apply limit or offset we must specify order too. Actually if order is not specified, two same objects requests can return objects in different order, so returned objects may not be the same with a limit.
+
+Example : I want five persons maximum, from third person, order by their firstname
+```
+{
+    "model" : "person",
+    "maxLength" : 5,
+    "offset" : 3,
+    "order" : [{"property":"firstName", "type":"DESC"}]
+}
+```
