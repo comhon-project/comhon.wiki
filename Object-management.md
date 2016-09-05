@@ -208,8 +208,10 @@ When you import or export object you can specify an optional parameter that defi
 // use ISO 8601 format is a good practice
 $person = $personModel->fromOject(json_decode('{"birthDate":"1988-05-01T14:53:54+02:00"}'), Model::MERGE, 'Europe/Paris');
 
+$date = $person->getValue('birthDate'); // return instance of DateTime
+
 // dateTime values are always exported in ISO 8601 format to encourage good practice
-$person->toXml(false, Europe/Paris');
+$person->toXml(false, 'Europe/Paris');
 ```
 
 ## Database time zone
