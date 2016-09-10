@@ -81,7 +81,7 @@ class Person Extends Object {
   }
 }
 ```
-Now to get an instance of `Person` you can use model and call function `getInstanceModel()`.  
+Now to get an instance of `Person` you can use model and call function `getObjectInstance()`.  
 ```PHP
 $personModel = InstanceModel::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance();
