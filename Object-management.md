@@ -122,7 +122,7 @@ print json_encode($person->toOject(true));
 ```
 
 ## Foreign properties export
-A value that correspond to a foreign property is an instance of Object. but only id is exported for a simple reason, value can be defined elsewhere and same value will be described several time, it can be ambiguous and dangerous.
+A value that correspond to a foreign property is an instance of Object. but only id is exported for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
 ```PHP
 $childOne; // consider that object has already been defined and as id '10'
 $childTwo; // consider that object has already been defined and as id '11'
@@ -138,7 +138,7 @@ By the way you can export foreign properties but values will be exported outside
 ```PHP
 $array = [];
 // $array is passed by reference
-print json_encode($person->toOject(false, nul, $array));
+print json_encode($person->toOject(false, null, $array));
 // output '{"id":1,"firstName":"alexander","children":["10","11"]}'
 
 print json_encode($array); 
