@@ -73,7 +73,7 @@ $object->save(SqlTable::UPDATE);
 ```  
 
 # Object deserialization
-Whatever is your serialzation you just have to call one function `loadObject()` to serialize your object. Obviously the model associated to your object must have a serialization. When you load an object this object is stored in MainObjectCollection.  
+Whatever is your serialzation you just have to call one function `loadObject()` to deserialize your object. Obviously the model associated to your object must have a serialization. When you load an object this object is stored in MainObjectCollection.  
 ```PHP 
 $object = $modelOne->loadObject('12');
 
