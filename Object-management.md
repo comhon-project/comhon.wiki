@@ -130,6 +130,7 @@ $modelArray = new ModelArray();
 $objectArray = $modelArray->getObjectInstance();
 $objectArray->pushValue($childOne);
 $objectArray->pushValue($childTwo);
+$person->setValue('children', $objectArray);
 
 print json_encode($person->toOject());
 // output '{"id":1,"firstName":"alexander","children":["10","11"]}'
