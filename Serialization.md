@@ -115,7 +115,7 @@ A property can refer to several compositions :
     		</children>
     		<homes>
         		<compositions>
-            		<composition>person</composition>
+            		<composition>owner</composition>
         		</compositions>
     		</homes>
     	</properties>
