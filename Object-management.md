@@ -165,7 +165,7 @@ $person->setValue('id', 1);
 $person->setValue('firstName', 'alexander');
 
 // merge object with values to import
-person->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'));
+$person->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'));
 
 print json_encode($person->toOject());
 // output '{"id":1,"firstName":"john","lastName":"doe"}'
