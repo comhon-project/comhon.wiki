@@ -19,9 +19,9 @@ If you decide to define your manifest list in XML format, your file must have "x
 If you decide to define your manifest list in JSON format, your file must have "json" extention and content must look like : 
 ```JSON
 {
-	"person"     : "person/manifest.json",
-	"house"      : "house/manifest.json",
-	"town"       : "town/manifest.json"
+	"person"     : "relative/path/to/person/manifest.json",
+	"house"      : "relative/path/to/house/manifest.json",
+	"town"       : "relative/path/to/town/manifest.json"
 }
 ```
 
