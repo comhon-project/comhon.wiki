@@ -8,14 +8,14 @@ Create a json file named `config.json` in previous directory (absolute path woul
 
 Finaly put at least these two following entries to allow comhon library to find your manifests
 (take a look at [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) page to know what these following files contain) 
-```
+```JSON
 {
   "manifestList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
   "serializationList": "/absolute/path/to/directory/where/is/saved/file/serializationList.xml"
 }
 ```
 
-You're done, now you just have to include file `ObjectManagerLib.php` in your sources
+You're done, now you just have to include file `Comhon.php` in your sources
 
 # Windows
 Not supported for the moment.
