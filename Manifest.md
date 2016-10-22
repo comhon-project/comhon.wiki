@@ -168,7 +168,7 @@ Now we want to have a property `children`, and a child is a person that can exis
 }
 ```
 ## Local property type
-We want to add a property `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In XML file that reference manifest list ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tatoo in manifest list, but it's more efficient and more understandable to define a local property type.
+We want to add a property `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In file that reference manifest list ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tatoo in manifest list, but it's more efficient and more understandable to define a local property type.
 ```XML
 <manifest>
     <types>
