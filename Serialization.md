@@ -50,7 +50,7 @@ Serializations can be defined in XML or JSON format. For each example we will il
 ## managed serializations
 * table in sql database : `sqlTable` (local or distant)  
 * json file : `jsonFile` (local)  
-
+* xml file : `xmlFile` (local)  
 
 ## serialization node
 There is two way to define your serialization :  
