@@ -4,23 +4,31 @@
 3. [Manifest Person example] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
 
 # Manifest list
-The list of all your manifests must be referenced in an XML file.
+The list of all your manifests must be referenced in an XML or JSON file.
 The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
-File look like : 
+If you decide to define your manifest list in XML format, your file must have "xml" extention and content must look like : 
 ```XML
-<list>
-    <manifest type="person">relative/path/to/person/manifest.xml</manifest>
-    <manifest type="house">relative/path/to/house/manifest.xml</manifest>
-    <manifest type="town">relative/path/to/town/manifest.xml</manifest>
-</list>
+<manifests>
+    <person>relative/path/to/person/manifest.xml</person>
+    <house>relative/path/to/house/manifest.xml</house>
+    <town>relative/path/to/town/manifest.xml</town>
+</manifests>
 ```
 
-Each manifest node must have an attribut type (name of your model) and the path where we can found this manifest.
-The path must be relative to the folder that contain this XML file.
+If you decide to define your manifest list in JSON format, your file must have "json" extention and content must look like : 
+```JSON
+{
+	"person"     : "person/manifest.json",
+	"house"      : "house/manifest.json",
+	"town"       : "town/manifest.json"
+}
+```
+
+As you can see the list permit to associate a name to a manifest path. Each name is unique and each manifest path must have "xml" or "json" extention. Finaly the manifest path must be relative to the folder that contain manifest list file.
 
 # Manifest description
-A Manifest is simply a list of properties
+A Manifest permit to describe a concept by listing its properties. Manifests can be defined in XML or JSON format. for each example we will illustrate XML and JSON format.
 ```XML
 <manifest>
     <properties>
@@ -28,11 +36,16 @@ A Manifest is simply a list of properties
     </properties>
 </manifest>
 ```
+```JSON
+{
+    "properties": []
+}
+```
 for the following explanations we will build a manifest `Person` like example.
 
 There are two kind of properties : property and foreign property.
-* A property is defined by the node `<property>`, has a name and a type
-* A Foreign property is defined by the node `<foreignProperty>`, has a name, a type, and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
+* A property has a name and a type
+* A Foreign property (defined by the node `<foreignProperty>` in XML format or with the key `is_foreign` in JSON format) has a name, a type, and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
 ```XML
 <manifest>
     <properties>
@@ -41,11 +54,23 @@ There are two kind of properties : property and foreign property.
     </properties>
 </manifest>
 ```
-
+```JSON
+{
+	"properties": {
+		"firstName": {
+			"type": "string"
+		},
+		"mother": {
+			"type": "person",
+			"is_foreign": true
+		}
+	}
+}
+```
 ## Id property
 We want an id to find easily a person, so we need to add an id property.  
 An id property is a part of a model id. Commonly models have only  one id property but you can define several id properties.  
-To define a property as id property, you just have to add an attribut `id` with value `"1"` (foreign properties can not be id)  
+To define a property as id property, you just have to add an attribut `id` with value `"1"` in XML format or add a key `is_id` with value `true` in JSON format (foreign properties can not be id).  
 ```XML
 <manifest>
     <properties>
@@ -53,7 +78,16 @@ To define a property as id property, you just have to add an attribut `id` with 
     </properties>
 </manifest>
 ```
-
+```JSON
+{
+	"properties": {
+		"id": {
+			"type": "string",
+			"is_id": true
+		}
+	}
+}
+```
 ## Enumeration property
 We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration. (enumeration type must be a simple model)
 ```XML
@@ -69,7 +103,19 @@ We want to have a property `sex` and this property can have only 2 values : male
     </properties>
 </manifest>
 ```
-
+```JSON
+{
+	"properties": {
+		"sex": {
+			"type": "string",
+			"enum": [
+				"male",
+				"female"
+			]
+		}
+	}
+}
+```
 ## Array property
 We want to have a property `middleNames`. actually a person can have a second name, third name...
 so we can define an array property to store these names.
@@ -83,7 +129,19 @@ so we can define an array property to store these names.
     </properties>
 </manifest>
 ```
-
+```JSON
+{
+	"properties": {
+		"middleNames": {
+			"type": "array",
+			"values": {
+				"type": "string",
+				"name": "middleName"
+			}
+		}
+	}
+}
+```
 Now we want to have a property `children`, and a child is a person that can exists elsewhere so we can build a foreign property array.
 ```XML
 <manifest>
@@ -95,7 +153,20 @@ Now we want to have a property `children`, and a child is a person that can exis
     </properties>
 </manifest>
 ```
-
+```JSON
+{
+	"properties": {
+		"children": {
+			"type": "array",
+			"values": {
+				"type": "person",
+				"name": "child"
+			},
+			"is_foreign": true
+		}
+	}
+}
+```
 ## Local property type
 We want to add a property `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In XML file that reference manifest list ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tatoo in manifest list, but it's more efficient and more understandable to define a local property type.
 ```XML
@@ -126,6 +197,28 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
     </properties>
 </manifest>
 ```
+```JSON
+{
+	"types": {
+		"tatoo": {
+			"properties": {
+				"type": {"type": "string"},
+				"bodyPart": {"type": "string"},
+				"tatooArtist": {"type": "person", "is_foreign": true}
+			}
+		}
+	},
+	"properties": {
+		"tatoos": {
+			"values": {
+				"type": "tatoo",
+				"name": "tatoo"
+			},
+			"type": "array"
+		}
+	}
+}
+```
 
 If you have a large number of complex local models and they are not always used, you can define them in others manifests files. 
 * advantages : 
@@ -136,8 +229,8 @@ If you have a large number of complex local models and they are not always used,
 ```XML
 <manifest>
     <manifests>
-        <manifest type="localThing">relative/path/to/local/manifest.xml</manifest>
-        <manifest type="localAnotherThing">relative/path/to/another/local/manifest.xml</manifest>
+        <localThing>relative/path/to/local/manifest.xml</localThing>
+        <localAnotherThing>relative/path/to/another/local/manifest.xml</localAnotherThing>
     </manifests>
 
     <properties>
@@ -145,6 +238,22 @@ If you have a large number of complex local models and they are not always used,
         <property type="localAnotherThing">anotherThing</property>
     </properties>
 </manifest>
+```
+```JSON
+{
+	"manifests": {
+		"localThing": "relative/path/to/local/manifest.xml",
+		"localAnotherThing": "relative/path/to/another/local/manifest.xml"
+	},
+	"properties": {
+		"thing": {
+			"type": "localThing"
+		},
+		"anotherThing": {
+			"type": "localAnotherThing"
+		}
+	}
+}
 ```
 ## Associate a class object
 if you want to associate a class to your manifest you can define it in the attribut `object`. The class must contain namespace.
@@ -154,6 +263,11 @@ if you want to associate a class to your manifest you can define it in the attri
     <manifests/>
     <properties/>
 </manifest>
+```
+```JSON
+{
+	"object": "Class\\With\\Name\\Space\\A_Class",
+}
 ```
 Take a look at [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page to know how to define a class object and how to instanciate it.
 # Manifest Person example
@@ -198,4 +312,63 @@ Take a look at [Getting started] (https://github.com/jeanphilippe-p/ObjectManage
         </foreignProperty>
     </properties>
 </manifest>
+```
+```JSON
+{
+	"manifests": {},
+	"types": {
+		"tatoo": {
+			"properties": {
+				"type": {"type": "string"},
+				"bodyPart": {"type": "string"},
+				"tatooArtist": {"type": "person", "is_foreign": true}
+			}
+		}
+	},
+	"properties": {
+		"id": {
+			"type": "string",
+			"is_id": true
+		},
+		"firstName": {"type": "string"},
+		"lastName": {"type": "string"},
+		"age": {"type": "integer"},
+		"birthPlace": {
+			"type": "place",
+			"is_foreign": true
+		},
+		"sex": {
+			"enum": [
+				"male",
+				"female"
+			],
+			"type": "string"
+		},
+		"tatoos": {
+			"values": {
+				"type": "tatoo",
+				"name": "tatoo"
+			},
+			"type": "array"
+		},
+		"father": {"type": "person", "is_foreign": true},
+		"mother": {"type": "person", "is_foreign": true},
+		"children": {
+			"values": {
+				"type": "person",
+				"name": "child"
+			},
+			"type": "array",
+			"is_foreign": true
+		},
+		"homes": {
+			"values": {
+				"type": "home",
+				"name": "home"
+			},
+			"type": "array",
+			"is_foreign": true
+		}
+	}
+}
 ```
