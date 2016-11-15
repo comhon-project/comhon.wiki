@@ -172,20 +172,20 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
 ```XML
 <manifest>
     <types>
-        <type id="tatoo">
+        <tatoo>
             <properties>
                 <property type="string">type</property>
                 <property type="string">bodyPart</property>
                 <foreignProperty type="person">tatooArtist</foreignProperty>
             </properties>
-        </type>
+        </tatoo>
         <!-- a local property type can contain another one -->
-        <type id="example">
+        <example>
             <properties>
                 <property type="tatoo">tatoo</property>
                 <property type="string">thing</property>
             </properties>
-        </type>
+        </example>
     </types>
 
     <properties>
