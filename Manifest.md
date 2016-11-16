@@ -274,13 +274,13 @@ Take a look at [Getting started] (https://github.com/jeanphilippe-p/ObjectManage
 ```XML
 <manifest>
     <types>
-        <type id="tatoo">
+        <tatoo>
             <properties>
                 <property type="string">type</property>
                 <property type="string">bodyPart</property>
                 <foreignProperty type="person">tatooArtist</foreignProperty>
             </properties>
-        </type>
+        </tatoo>
     </types>
     <manifests/>
     <properties>
