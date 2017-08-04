@@ -1,7 +1,7 @@
 # Comhon!
 
 DOCUMENTATION DESCRIBE Comhon! VERSION 1.0.0  
-DOCUMENTATION FOR VERSION 2.0.0 IS COMING SOON
+DOCUMENTATION WILL BE UPDATED PROGRESSIVELY FOR VERSION 2.0.0
 
 ## Synopsis
 
@@ -16,9 +16,9 @@ For exemple you can describe a manifest that will match with an sql table and yo
 
 ## Table of contents
 
-1. [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation)
-2. [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started)
-3. [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest)
-4. [Serialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization)
-5. [Object management] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management)
-6. [Objects request api] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api)
+1. [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation)
+2. [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started)
+3. [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest)
+4. [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization)
+5. [Object management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management)
+6. [Objects request api](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api)
