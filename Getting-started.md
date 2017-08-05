@@ -32,7 +32,7 @@ list of simple model managed :
 * float
 * string
 * percentage
-* ComhonDateTime
+* ComhonDateTime (extends from [DateTime](http://php.net/manual/fr/class.datetime.php))
 
 ## Complex Model
 A complex model is described by a manifest (please take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page).
