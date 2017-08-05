@@ -1,5 +1,3 @@
-# Composer
-
 # Linux / Mac OS X
 * Install Comhon with Composer or download and copy Comhon project folder where you want on your system.  
 Comhon is compatible psr-4 autoloading. If you don't use Composer and you don't have your own autoloader, include file `Comhon.php` located in `src` folder in your project sources.
