@@ -13,13 +13,15 @@
 
 # How it works ?
 [Comhon!]() has two main concepts to understand : Object and Model.
-* An Object contain values and a model
- * Values is a map of values [a_property_name => a_value]
 * A Model contain properties 
- * A property has a name and a type
- * A type can be (string, boolean, another model ...)
+   * A property has a name and a type
+   * A type can be (string, boolean, another model ...)
+* An Object contain values and a model
+   * Values is a map of values [a_property_name => a_value]
 
 In other words map of values replace class attributes and model properties replace attributes types.
+
+For exemple, a Model `Person` might have properties `first_name, last_name, age ...` and an Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
 
 # Model class
 ## Simple Model
@@ -64,7 +66,7 @@ First, we have to describe how different object classes are organized
       Object (final)          ExtendableObject (abstract)
 ``` 
 ## Object Unique
-Like we said before, an Object contain a Model so when you instanciate an Object you have to specify an instance of Model or a Model name. 
+Like we said before, an Object contain a Model so when you instanciate an Object you have to specify an instance of Model or a model name. 
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = new Object($model);
@@ -75,7 +77,7 @@ you can also use model and call function `getObjectInstance()`.
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = $model->getObjectInstance();
-// return an instance of FinalObject if no associated class
+// return an instance of Object if no associated class
 // return an instance of ExtendableObject otherwise
 ```
 To access value you have to call getter  
@@ -112,9 +114,9 @@ $object->getValue('a_key_or_index');
 ```
 To set a value you have to call setter  
 ```PHP
-$object->setValue('a_key_or_index', a_value);
-$object->pushValue('a_key_or_index', a_value);
-$object->unshiftValue('a_key_or_index', a_value);
+$object->setValue('index_or_key', a_value); // set element in values at specified index/key
+$object->pushValue(a_value); // Push one element onto the end of values
+$object->unshiftValue(a_value); // Prepend one element to the beginning of values
 ```
 
 ## Extends from Object
@@ -132,11 +134,8 @@ class Person Extends ExtendableObject {
   }
 }
 ```
-Now to get an instance of `Person` you can use model and call function `getObjectInstance()`.  
+Now to get automatically an instance of `Person` you can use model and call function `getObjectInstance()`.  
 ```PHP
-// simply
-$person = new Person();
-// or
 $personModel = ModelManager::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance(); // return an instance of Person if you have defined it in manifest
 ```
