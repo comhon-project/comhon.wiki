@@ -6,8 +6,8 @@ Create the directory `/etc/comhon`
 
 Create a json file named `config.json` in previous directory (absolute path would be `/etc/comhon/config.json`)
 
-Finaly put at least these two following entries to allow comhon library to find your manifests
-(take a look at [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) page to know what these following files contain) 
+Finally put at least these two following entries to allow comhon library to find your manifests
+(take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) page to know what these following files contain) 
 ```JSON
 {
   "manifestList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
