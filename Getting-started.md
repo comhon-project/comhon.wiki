@@ -110,13 +110,13 @@ $objectArray = $modelArray->getObjectInstance(); // $modelArray is an instanciat
 
 To access value you have to call getter  
 ```PHP
-$object->getValue('a_key_or_index');
+$objectArray->getValue('a_key_or_index');
 ```
 To set a value you have to call setter  
 ```PHP
-$object->setValue('index_or_key', a_value); // set element in values at specified index/key
-$object->pushValue(a_value); // Push one element onto the end of values
-$object->unshiftValue(a_value); // Prepend one element to the beginning of values
+$objectArray->setValue('index_or_key', a_value); // set element in values at specified index/key
+$objectArray->pushValue(a_value); // Push one element onto the end of values
+$objectArray->unshiftValue(a_value); // Prepend one element to the beginning of values
 ```
 
 ## Extends from Object
