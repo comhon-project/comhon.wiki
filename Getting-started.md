@@ -134,10 +134,11 @@ class Person Extends ExtendableObject {
 ```
 Now to get an instance of `Person` you can use model and call function `getObjectInstance()`.  
 ```PHP
-$personModel = ModelManager::getInstance()->getInstanceModel('Person');
-$person = $personModel->getObjectInstance(); // return an instance of Person
-// or
+// simply
 $person = new Person();
+// or
+$personModel = ModelManager::getInstance()->getInstanceModel('Person');
+$person = $personModel->getObjectInstance(); // return an instance of Person if you have defined it in manifest
 ```
 
 # Code Example
