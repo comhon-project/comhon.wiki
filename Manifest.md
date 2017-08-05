@@ -1,11 +1,11 @@
 # Table of Contents
-1. [Manifest list] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-list)
-2. [Manifest description] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-description)
-3. [Manifest Person example] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
+1. [Manifest list](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-list)
+2. [Manifest description](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-description)
+3. [Manifest Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
 
 # Manifest list
 The list of all your manifests must be referenced in an XML or JSON file.
-The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
+The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
 If you decide to define your manifest list in XML format, your file must have "xml" extention and content must look like : 
 ```XML
@@ -43,58 +43,74 @@ A Manifest permit to describe a concept by listing its properties. Manifests can
 ```
 for the following explanations we will build a manifest `Person` like example.
 
-There are two kind of properties : property and foreign property.
-* A property has a name and a type
-* A Foreign property (defined by the node `<foreignProperty>` in XML format or with the key `is_foreign` in JSON format) has a name, a type, and refer another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
+## Basic property
+A property has a name and a type
 ```XML
 <manifest>
     <properties>
-        <property type="string">firstName</property>
-        <foreignProperty type="person">mother</foreignProperty>
+        <property type="string" name="firstName"/>
     </properties>
 </manifest>
 ```
 ```JSON
 {
-	"properties": {
-		"firstName": {
-			"type": "string"
-		},
-		"mother": {
-			"type": "person",
-			"is_foreign": true
-		}
-	}
+    "properties": [
+        {
+            "name": "firstName",
+            "type": "string"
+        }
+    ]
 }
 ```
 ## Id property
 We want an id to find easily a person, so we need to add an id property.  
 An id property is a part of a model id. Commonly models have only  one id property but you can define several id properties.  
-To define a property as id property, you just have to add an attribut `id` with value `"1"` in XML format or add a key `is_id` with value `true` in JSON format (foreign properties can not be id).  
+To define a property as id property, you just have to add an attribute `is_id` (id must be a float, integer or string).  
 ```XML
 <manifest>
     <properties>
-        <property type="string" id="1">id</property>
+        <property type="string" name="id" is_id="1"/>
     </properties>
 </manifest>
 ```
 ```JSON
 {
-	"properties": {
-		"id": {
-			"type": "string",
-			"is_id": true
-		}
-	}
+    "properties": [
+        {
+            "name": "id",
+            "type": "string",
+            "is_id": true
+        }
+    ]
 }
 ```
+## Foreign property
+A Foreign property is a property that contain the key `is_foreign`, it refers another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
+```XML
+<manifest>
+    <properties>
+        <property type="string" name="\mother" is_foreign="1"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "mother",
+            "type": "\\person",
+            "is_foreign": true
+        }
+    ]
+}
+```
+(we will explain later why there is backslash in type value)
 ## Enumeration property
 We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration. (enumeration type must be a simple model)
 ```XML
 <manifest>
     <properties>
-        <property type="string">
-            <name>sex</name>
+        <property type="string" name="sex">
             <enum>
                 <value>male</value>
                 <value>female</value>
@@ -105,15 +121,16 @@ We want to have a property `sex` and this property can have only 2 values : male
 ```
 ```JSON
 {
-	"properties": {
-		"sex": {
-			"type": "string",
-			"enum": [
-				"male",
-				"female"
-			]
-		}
-	}
+    "properties": [
+        {
+            "name": "sex",
+            "type": "string",
+            "enum": [
+                "male",
+                "female"
+            ]
+        }
+    ]
 }
 ```
 ## Array property
@@ -122,8 +139,7 @@ so we can define an array property to store these names.
 ```XML
 <manifest>
     <properties>
-        <property type="array">
-            <name>middleNames</name>
+        <property type="array" name="middleNames">
             <values type="string" name="middleName"/>
         </property>
     </properties>
@@ -131,40 +147,41 @@ so we can define an array property to store these names.
 ```
 ```JSON
 {
-	"properties": {
-		"middleNames": {
-			"type": "array",
-			"values": {
-				"type": "string",
-				"name": "middleName"
-			}
-		}
-	}
+    "properties": [
+        {
+            "name": "middleNames",
+            "type": "array",
+            "values": {
+                "type": "string",
+                "name": "middleName"
+            }
+        }
+    ]
 }
 ```
 Now we want to have a property `children`, and a child is a person that can exists elsewhere so we can build a foreign property array.
 ```XML
 <manifest>
     <properties>
-        <foreignProperty type="array">
-            <name>children</name>
-            <values type="person" name="child"/>
-        </foreignProperty>
+        <property type="array" name="children" is_foreign="true">
+            <values type="\person" name="child"/>
+        </property>
     </properties>
 </manifest>
 ```
 ```JSON
 {
-	"properties": {
-		"children": {
-			"type": "array",
-			"values": {
-				"type": "person",
-				"name": "child"
-			},
-			"is_foreign": true
-		}
-	}
+    "properties": [
+        {
+            "name": "children",
+            "type": "array",
+            "values": {
+                "type": "\\person",
+                "name": "child"
+            },
+            "is_foreign": true
+        }
+    ]
 }
 ```
 ## Local property type
@@ -172,25 +189,24 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
 ```XML
 <manifest>
     <types>
-        <tatoo>
+        <type name="tatoo">
             <properties>
-                <property type="string">type</property>
-                <property type="string">bodyPart</property>
-                <foreignProperty type="person">tatooArtist</foreignProperty>
+                <property type="string" name="type"/>
+                <property type="string" name="location"/>
+                <property type="\person" name="tatooArtist" is_foreign="1"/>
             </properties>
-        </tatoo>
+	</type>
         <!-- a local property type can contain another one -->
-        <example>
+        <type name="example">
             <properties>
-                <property type="tatoo">tatoo</property>
-                <property type="string">thing</property>
+                <property type="tatoo" name="tatoo"/>
+                <property type="string" name="a_name"/>
             </properties>
-        </example>
+        </type>
     </types>
 
     <properties>
-        <property type="array">
-            <name>tatoos</name>
+        <property type="array" name="tatoos">
             <values type="tatoo" name="tatoo"/>
         </property>
         <property type="example">example</property>
@@ -199,33 +215,44 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
 ```
 ```JSON
 {
-	"types": {
-		"tatoo": {
-			"properties": {
-				"type": {"type": "string"},
-				"bodyPart": {"type": "string"},
-				"tatooArtist": {"type": "person", "is_foreign": true}
-			}
-		}
-	},
-	"properties": {
-		"tatoos": {
-			"values": {
-				"type": "tatoo",
-				"name": "tatoo"
-			},
-			"type": "array"
-		}
-	}
+    "types": [
+        {
+            "name": "tatoo",
+            "properties": [
+                {
+                    "name": "type",
+                    "type": "string"
+                },
+                {
+                    "name": "location",
+                    "type": "string"
+                },
+                {
+                    "name": "tatooArtist",
+                    "type": "\\person",
+                    "is_foreign": true
+                }
+            ]
+        }
+    ],
+    "properties": [
+        {
+            "name": "tatoos",
+            "type": "array",
+            "values": {
+                "type": "tatoo",
+                "name": "tatoo"
+            }
+        }
+    ]
 }
 ```
 
 If you have a large number of complex local models and they are not always used, you can define them in others manifests files. 
-* advantages : 
- * simplify the current manifest
- * load local model only if needed (saving time when load current manifest)
-* disadvantages : 
- * open manifest file to load local model when needed (one time by local model)
+
+advantages : 
+* simplify the current manifest
+* load local model only if needed (saving time when load current manifest)
 ```XML
 <manifest>
     <manifests>
@@ -234,29 +261,31 @@ If you have a large number of complex local models and they are not always used,
     </manifests>
 
     <properties>
-        <property type="localThing">thing</property>
-        <property type="localAnotherThing">anotherThing</property>
+        <property type="localThing" name="thing"/>
+        <property type="localAnotherThing" name="anotherThing"/>
     </properties>
 </manifest>
 ```
 ```JSON
 {
-	"manifests": {
-		"localThing": "relative/path/to/local/manifest.xml",
-		"localAnotherThing": "relative/path/to/another/local/manifest.xml"
-	},
-	"properties": {
-		"thing": {
-			"type": "localThing"
-		},
-		"anotherThing": {
-			"type": "localAnotherThing"
-		}
-	}
+    "manifests": {
+        "localThing": "relative/path/to/local/manifest.xml",
+        "localAnotherThing": "relative/path/to/another/local/manifest.xml"
+    },
+    "properties": [
+        {
+            "name": "thing",
+            "type": "localThing"
+        },
+        {
+            "name": "anotherThing",
+            "type": "localAnotherThing"
+        }
+    ]
 }
 ```
 ## Associate a class object
-if you want to associate a class to your manifest you can define it in the attribut `object`. The class must contain namespace.
+if you want to associate a class to your manifest you can define it in the attribute `object`. The class must contain namespace.
 ```XML
 <manifest object="Class\With\Name\Space\A_Class">
     <types/>
@@ -266,10 +295,10 @@ if you want to associate a class to your manifest you can define it in the attri
 ```
 ```JSON
 {
-	"object": "Class\\With\\Name\\Space\\A_Class",
+    "object": "Class\\With\\Name\\Space\\A_Class",
 }
 ```
-Take a look at [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page to know how to define a class object and how to instanciate it.
+Take a look at [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page to know how to define a class object and how to instanciate it.
 # Manifest Person example
 ```XML
 <manifest>
