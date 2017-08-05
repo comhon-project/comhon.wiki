@@ -5,8 +5,10 @@
    1. [Complex Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#complex-model)
    1. [Container Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#container-model)
 1. [ModelManager class](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager-class)
-1. [Object class](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-class)
-1. [Extends from Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-object)
+1. [Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-object)
+   1. [Object Unique](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-unique)
+   1. [Object Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-array)
+   1. [Extends from Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-object)
 1. [Code Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#code-example)
 
 # How it works ?
@@ -34,12 +36,12 @@ list of simple model managed :
 A complex model is described by a manifest (please take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page).
 It contain a map of properties and each property has it own model
 
-## Container Model
-Model can associate a container to a property name and this container will contain the "real" model.
-
-Properties can have two kind of container : 
-* ModelForeign (property is a reference to another object)
-* ModelArray (array)
+## Model Array
+ModelArray is a specific model that you will use when you will instanciate an ObjectArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model).  
+You have to specify the name of each array element. For example in a model `Person` we should have a property `children` and each element should have the name `child`.
+```PHP
+$modelArray = new ModelArray($model, 'element_name'); // $model is an instanciated simple model or complex model
+```
 
 
 # ModelManager class
@@ -50,8 +52,19 @@ To get an instance of a model you just have to call `getInstanceModel()` :
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 ```
-# Object class
-Like we said before, an Object contain a Model so when you instanciate an Object you have to specify an instance of Model or a Model name.  
+# Comhon Object
+First, we have to describe how different object classes are organized 
+```
+                            ComhonObject (abstract)
+                       __________|__________
+                      |                     |
+            ObjectUnique (abstract)    ObjectArray
+            __________|__________
+           |                     |
+      FinalObject          ExtendableObject (abstract)
+``` 
+## Object Unique
+Like we said before, an Object contain a Model so when you instanciate an Object you have to specify an instance of Model or a Model name. 
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = new Object($model);
@@ -60,7 +73,10 @@ $object = new Object('a_model_name');
 ```
 you can also use model and call function `getObjectInstance()`.  
 ```PHP
+$model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = $model->getObjectInstance();
+// return an instance of FinalObject if no associated class
+// return an instance of ExtendableObject otherwise
 ```
 To access value you have to call getter  
 ```PHP
@@ -70,7 +86,38 @@ To set a value you have to call setter
 ```PHP
 $object->setValue('property_name', a_value);
 ```
-# Extends from Object
+## Object Array
+in Comhon! framework, arrays are not simple php arrays. Arrays are objects that contain a ModelArray. An ObjectArray is like a typed array and implements [Iterator](http://php.net/manual/fr/class.iterator.php).  
+You have four ways to instanciate an ObjectArray yourself : 
+```PHP
+// 1. by specifying a ModelArray 
+$model = ModelManager::getInstance()->getInstanceModel('a_model_name');
+$modelArray = new ModelArray($model, 'element_name');
+$objectArray = new ObjectArray($modelArray);
+
+// 2. by specifying a Model (the ModelArray is instanciated automaticaly)
+$model = ModelManager::getInstance()->getInstanceModel('a_model_name');
+$objectArray = new ObjectArray($model);
+
+// 3. by specifying a Model name (the ModelArray is instanciated automaticaly)
+$objectArray = new ObjectArray('a_model_name');
+
+// 4. by using ModelArray
+$objectArray = $modelArray->getObjectInstance(); // $modelArray is an instanciated ModelArray
+```
+
+To access value you have to call getter  
+```PHP
+$object->getValue('a_key_or_index');
+```
+To set a value you have to call setter  
+```PHP
+$object->setValue('a_key_or_index', a_value);
+$object->pushValue('a_key_or_index', a_value);
+$object->unshiftValue('a_key_or_index', a_value);
+```
+
+## Extends from Object
 if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page). Your class must extends from `Object` class
 ```PHP
 use Comhon\Object\ExtendableObject;
@@ -88,7 +135,7 @@ class Person Extends ExtendableObject {
 Now to get an instance of `Person` you can use model and call function `getObjectInstance()`.  
 ```PHP
 $personModel = ModelManager::getInstance()->getInstanceModel('Person');
-$person = $personModel->getObjectInstance();
+$person = $personModel->getObjectInstance(); // return an instance of Person
 // or
 $person = new Person();
 ```
