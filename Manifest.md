@@ -267,6 +267,8 @@ So regular expressions file content should at least look like this :
     "name": "/^[a-zA-Z0-9_-]$/"
 }
 ```
+The regular expression must be compatible for function [preg_match](http://php.net/manual/en/function.preg-match.php).
+
 You can register your file where you want on your system, you just have to reference it in `config` file (already seen in [installation](https://github.com/comhon-project/comhon/wiki/Installation) page).  
 the path to your file must be absolute in the key `regexList`. File content should look like :
 ```JSON
