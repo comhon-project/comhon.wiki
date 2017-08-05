@@ -1,13 +1,12 @@
+# Composer
+
 # Linux / Mac OS X
-
-Download and copy this project folder where you want on your system
-
-Create the directory `/etc/comhon`
-
-Create a json file named `config.json` in previous directory (absolute path would be `/etc/comhon/config.json`)
-
-Finally put at least these two following entries to allow comhon library to find your manifests
-(take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) page to know what these following files contain) 
+* Install Comhon with Composer or download and copy Comhon project folder where you want on your system.  
+Comhon is compatible psr-4 autoloading. If you don't use Composer and you don't have your own autoloader, include file `Comhon.php` located in `src` folder in your project sources.
+* Create the directory `/etc/comhon`
+* Create a json file named `config.json` in previous directory (`/etc/comhon/config.json`)
+* Finally put at least these two following entries to allow Comhon to find your manifests
+(take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) page to know what these following files contain).
 ```JSON
 {
   "manifestList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
@@ -15,7 +14,7 @@ Finally put at least these two following entries to allow comhon library to find
 }
 ```
 
-You're done, now you just have to include file `Comhon.php` in your sources
+You're done! Now you can use Comhon! framework.
 
 # Windows
 Not supported for the moment.
