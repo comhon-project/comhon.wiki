@@ -118,7 +118,7 @@ $object->unshiftValue('a_key_or_index', a_value);
 ```
 
 ## Extends from Object
-if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page). Your class must extends from `ExtendableObject` class
+if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object) page). Your class must extends from `ExtendableObject` class
 ```PHP
 use Comhon\Object\ExtendableObject;
 
