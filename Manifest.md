@@ -298,7 +298,7 @@ if you want to associate a class to your manifest you can define it in the attri
     "object": "Class\\With\\Name\\Space\\A_Class",
 }
 ```
-Take a look at [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page to know how to define a class object and how to instanciate it.
+Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started#extends-from-object) page to know how to define a class object and how to instanciate it.
 # Manifest Person example
 ```XML
 <manifest>
