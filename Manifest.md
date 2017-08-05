@@ -1,12 +1,15 @@
 # Table of Contents
 1. [Manifest list](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-list)
 1. [Manifest description](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-description)
-   1. [Basic property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#basic-property)
-   1. [Id property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#id-property)
-   1. [Foreign property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#foreign-property)
-   1. [Enumeration property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#enumeration-property)
-   1. [Array property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#array-property)
+   1. [Properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#properties)
+      1. [Basic property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#basic-property)
+      1. [Id property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#id-property)
+      1. [Foreign property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#foreign-property)
+      1. [Array property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#array-property)
+      1. [Restricted property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#restricted-property)
+         1. [Enumeration property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#enumeration-property)
    1. [Local property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
+   1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
    1. [Associate a class object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#associate-a-class-object)
 1. [Manifest Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
 
@@ -49,8 +52,8 @@ A Manifest permit to describe a concept by listing its properties. Manifests can
 }
 ```
 for the following explanations we will build a manifest `Person` like example.
-
-## Basic property
+## Properties
+### Basic property
 A property has a name and a type
 ```XML
 <manifest>
@@ -69,7 +72,7 @@ A property has a name and a type
     ]
 }
 ```
-## Id property
+### Id property
 We want an id to find easily a person, so we need to add an id property.  
 An id property is a part of a model id. Commonly models have only  one id property but you can define several id properties.  
 To define a property as id property, you just have to add an attribute `is_id` (id must be a float, integer or string).  
@@ -91,7 +94,7 @@ To define a property as id property, you just have to add an attribute `is_id` (
     ]
 }
 ```
-## Foreign property
+### Foreign property
 A Foreign property is a property that contain the key `is_foreign`, it refers another Object that has an existence elsewhere. For example, model `Person` can have a foreign property `mother`. A random person 'John' has a mother 'Jane' and 'Jane' can exist without 'John'.
 ```XML
 <manifest>
@@ -112,35 +115,7 @@ A Foreign property is a property that contain the key `is_foreign`, it refers an
 }
 ```
 (we will explain later why there is backslash in type value)
-## Enumeration property
-We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration. (enumeration type must be a simple model)
-```XML
-<manifest>
-    <properties>
-        <property type="string" name="sex">
-            <enum>
-                <value>male</value>
-                <value>female</value>
-            </enum>
-        </property>
-    </properties>
-</manifest>
-```
-```JSON
-{
-    "properties": [
-        {
-            "name": "sex",
-            "type": "string",
-            "enum": [
-                "male",
-                "female"
-            ]
-        }
-    ]
-}
-```
-## Array property
+### Array property
 We want to have a property `middleNames`. actually a person can have a second name, third name...
 so we can define an array property to store these names.
 ```XML
@@ -189,6 +164,114 @@ Now we want to have a property `children`, and a child is a person that can exis
             "is_foreign": true
         }
     ]
+}
+```
+### Restricted property
+A restricted property  is a property with a simple type (integer, string ....) but with a restricted range of allowed values
+#### Enumeration
+We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration.
+```XML
+<manifest>
+    <properties>
+        <property type="string" name="sex">
+            <enum>
+                <value>male</value>
+                <value>female</value>
+            </enum>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "sex",
+            "type": "string",
+            "enum": [
+                "male",
+                "female"
+            ]
+        }
+    ]
+}
+```
+Enumerations are allowed on integer, float and string
+#### Interval
+We want to have a property `age` so type might be `integer` but there is only a reasonable range of possible values. Actually a person can't be 300 years old or -20 (negative). So we must add an interval of allowed values.  
+To define an interval, we use mathematic notation : 
+ * `[a,b]` means `a <= value <= b`
+ * `]a,b[` means `a < value < b`
+ * `[a,b[` means `a <= value < b`
+ * `]a,b]` means `a < value <= b`
+ * `]a,]`  means `value > a`
+ * `[,a]`  means `value <= a`
+```XML
+<manifest>
+    <properties>
+        <property type="integer" name="age" interval="[0,130]"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "age",
+            "type": "integer",
+            "interval": "[0,130]"
+        }
+    ]
+}
+```
+Intervals are allowed on integer, float and ComhonDateTime
+#### Pattern
+Earlier we have defined a properties `firstName` and `middleNames` with type string. But a name can only contain alphabetic characters and possibly a `-` (we suppose we use only latin script), so to restrict range of values we can define a `pattern` that will refer to a regular expression.
+```XML
+<manifest>
+    <properties>
+        <property type="string" name="firstName" pattern="name"/>
+        <property type="array" name="middleNames">
+            <values type="string" name="middleName" pattern="name"/>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "firstName",
+            "type": "string",
+            "pattern": "name"
+        },
+        {
+            "name": "middleNames",
+            "type": "array",
+            "values": {
+                "type": "string",
+                "name": "middleName",
+                "pattern": "name"
+            }
+        }
+    ]
+}
+```
+At this point we have defined the pattern but we don't have defined the regular expression.
+All regular expressions that you want to define must be regrouped in a unique json file.
+So regular expressions file content should at least look like this : 
+```JSON
+{
+    "name": "/^[a-zA-Z0-9_-]$/"
+}
+```
+You can register your file where you want on your system, you just have to reference it in `config` file (already seen in [installation](https://github.com/comhon-project/comhon/wiki/Installation) page).  
+the path to your file must be absolute in the key `regexList`. File content should look like :
+```JSON
+{
+  "manifestList": "/absolute/path/to/directory/where/is/saved/file/manifestList.xml",
+  "serializationList": "/absolute/path/to/directory/where/is/saved/file/serializationList.xml",
+  "regexList": "/absolute/path/to/regex/file.json"
 }
 ```
 ## Local property type
