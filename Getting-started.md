@@ -58,10 +58,10 @@ First, we have to describe how different object classes are organized
                             ComhonObject (abstract)
                        __________|__________
                       |                     |
-            ObjectUnique (abstract)    ObjectArray
+            ObjectUnique (abstract)    ObjectArray (final)
             __________|__________
            |                     |
-      FinalObject          ExtendableObject (abstract)
+      Object (final)          ExtendableObject (abstract)
 ``` 
 ## Object Unique
 Like we said before, an Object contain a Model so when you instanciate an Object you have to specify an instance of Model or a Model name. 
