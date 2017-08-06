@@ -60,10 +60,17 @@ You have to specify the manifest version to determine witch parser will be used 
     "properties": []
 }
 ```
-for the following explanations we will build a manifest `Person` like example.
+for the following explanations we will build a manifest `person` like example.
 ## Properties
 ### Basic property
-A property has a name and a type
+A property has a name and a type. The type is Either a name of a complex model that you have defined, or a pre-defined simple type : 
+* boolean
+* integer
+* index
+* float
+* string
+* dateTime
+* percentage
 ```XML
 <manifest>
     <properties>
@@ -286,31 +293,31 @@ the path to your file must be absolute in the key `regexList`. File content shou
 }
 ```
 ## Local property type
-We want to add a property `tatoos`. A tatoo is not a simple thing, we must define a model to define it. But where define this model ? In file that reference manifest list ? no because a tatoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tatoo in manifest list, but it's more efficient and more understandable to define a local property type.
+We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In file that reference manifest list ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a local property type. By the way we could define a manifest tattoo in manifest list, but it's more efficient and more understandable to define a local property type.
 ```XML
 <manifest>
     <types>
-        <type name="tatoo">
+        <type name="tattoo">
             <properties>
                 <property type="string" name="type"/>
                 <property type="string" name="location"/>
-                <property type="\person" name="tatooArtist" is_foreign="1"/>
+                <property type="\person" name="tattooArtist" is_foreign="1"/>
             </properties>
 	</type>
         <!-- a local property type can contain another one -->
         <type name="example">
             <properties>
-                <property type="tatoo" name="tatoo"/>
+                <property type="tattoo" name="tattoo"/>
                 <property type="string" name="a_name"/>
             </properties>
         </type>
     </types>
 
     <properties>
-        <property type="array" name="tatoos">
-            <values type="tatoo" name="tatoo"/>
+        <property type="array" name="tattoos">
+            <values type="tattoo" name="tattoo"/>
         </property>
-        <property type="example">example</property>
+        <property type="example" name="example"/>
     </properties>
 </manifest>
 ```
@@ -318,7 +325,7 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
 {
     "types": [
         {
-            "name": "tatoo",
+            "name": "tattoo",
             "properties": [
                 {
                     "name": "type",
@@ -329,7 +336,7 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
                     "type": "string"
                 },
                 {
-                    "name": "tatooArtist",
+                    "name": "tattooArtist",
                     "type": "\\person",
                     "is_foreign": true
                 }
@@ -338,11 +345,11 @@ We want to add a property `tatoos`. A tatoo is not a simple thing, we must defin
     ],
     "properties": [
         {
-            "name": "tatoos",
+            "name": "tattoos",
             "type": "array",
             "values": {
-                "type": "tatoo",
-                "name": "tatoo"
+                "type": "tattoo",
+                "name": "tattoo"
             }
         }
     ]
@@ -484,14 +491,28 @@ if you want to associate a class to your manifest you can define it in the attri
 Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started#extends-from-object) page to know how to define a class object and how to instanciate it.
 ## Namespace
 All models described with manifests and local types have an associated namespace.
-You have probably seen `\person` in previous examples, the backslash means that we have a fully qualified name. If there is no backslash that means it is an unqualified name and the current namespace is applied. There is an exception, simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)).
+You have probably seen `\person` in previous examples, the backslash means that we have a fully qualified name. If there is no backslash that means it is an unqualified name and the current namespace is applied (for example in the manifest of person, the current namespace is `\person`). There is an exception, simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)).
 
-We have previously defined the local type `tattoo` in manifest of `person` so the fully qualified name of `tattoo` is `\person\tattoo`. if `tattoo` was defined in an external manifest and had its own local types, these models should have a fully qualified name like `\person\tattoo\a_name`
+We have previously defined the local type `tattoo` in manifest of `person` so the fully qualified name of `tattoo` is `\person\tattoo`. 
+
+In manifest of `person` 
+```XML
+<property type="tattoo" name="tattoo"/>
+```
+is equivalent to 
+```XML
+<property type="\person\tattoo" name="tattoo"/>
+```
+
+If `tattoo` was defined in an external manifest and had its own local types, these models should have a fully qualified name like `\person\tattoo\a_name`
 
 In php sources you have to omit first backslash : 
 ```PHP
 $personModel = ModelManager::getInstance()->getInstanceModel('person');
 $tattooModel = ModelManager::getInstance()->getInstanceModel('person\tattoo');
+
+$person = new Object('person');
+$tattoo = new Object('person\tattoo');
 ```
 # Manifest Person example
 ```XML
@@ -529,9 +550,12 @@ $tattooModel = ModelManager::getInstance()->getInstanceModel('person\tattoo');
         <property is_foreign="1" type="array" name="homes">
             <values type="\home" name="home"/>
         </property>
-        <!--<property is_foreign="1" type="array" name="realEstateProperties">
-            <values type="\home"/>
-        </property>-->
+        <property type="array" name="tattoos">
+            <values type="tattoo" name="tattoo"/>
+        </property>
+        <property type="array" name="piercings">
+            <values type="piercing" name="piercing"/>
+        </property>
     </properties>
 </manifest>
 ```
@@ -631,6 +655,22 @@ $tattooModel = ModelManager::getInstance()->getInstanceModel('person\tattoo');
                 "name": "home"
             },
             "is_foreign": true
+        },
+        {
+            "name": "tattoos",
+            "type": "array",
+            "values": {
+                "type": "tattoo",
+                "name": "tattoo"
+            }
+        },
+        {
+            "name": "piercings",
+            "type": "array",
+            "values": {
+                "type": "piercing",
+                "name": "piercing"
+            }
         }
     ]
 }
