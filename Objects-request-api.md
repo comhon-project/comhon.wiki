@@ -1,13 +1,13 @@
 # Table of contents
-1. [Preamble] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#preamble)
-2. [Dataset] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#dataset)
-3. [Simple object request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#simple-object-request)
-4. [Intermediate objects request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
-5. [Advanced objects request] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
-6. [Order, offset and limit] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
+1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#preamble)
+1. [Dataset](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#dataset)
+1. [Simple object request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#simple-object-request)
+1. [Intermediate objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
+1. [Advanced objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
+1. [Order, offset and limit](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
 
 # Preamble
-[Comhon!] () api permit to retrieve any object that have an associated manifest. The entry point of api is the class `ObjectService`.  
+[Comhon!]() api permit to retrieve any object that have an associated manifest. The entry point of api is the class `ObjectService`.  
 All requests returns will contain a success status and a result if success, otherwise a message error and stack trace error.
 ```JSON
 {
@@ -27,7 +27,7 @@ All requests returns will contain a success status and a result if success, othe
 # Dataset
 To have a better comprehension we will define some manifest and serialized object
 
-## Person
+## Person
 ### Manifest
 ```XML
 <manifest>
@@ -82,7 +82,7 @@ To have a better comprehension we will define some manifest and serialized objec
 | 6 | walter | doe | 2 |  | 5 |
 | 7 | jesse | doe | 2 |  | 5 |
 
-## House
+## House
 ### Manifest
 ```XML
 <manifest>
@@ -110,7 +110,7 @@ To have a better comprehension we will define some manifest and serialized objec
 | 2 | 130 | true | 2 |
 | 3 | 120 | true | 2 |
 
-## Place
+## Place
 ### Manifest
 ```XML
 <manifest>
@@ -241,7 +241,7 @@ I want houses
 ```
 
 ### Explanations
-In intermediate request you don't have to specify relations between differents models, [Comhon!] () api will find them automaticaly (relations between models permit to construct sql joins).
+In intermediate request you don't have to specify relations between differents models, [Comhon!]() api will find them automaticaly (relations between models permit to construct sql joins).
 Your request must have : 
 - a `model`
 - a `literal` or a `logicalJunction` (for a group of literals)
