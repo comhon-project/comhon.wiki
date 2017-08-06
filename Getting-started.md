@@ -9,6 +9,7 @@
    1. [Object Unique](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-unique)
    1. [Object Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-array)
    1. [Extends from Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-object)
+   1. [Comhon DateTime Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-datetime-object)
 1. [Code Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#code-example)
 
 # How it works ?
@@ -31,8 +32,8 @@ list of simple model managed :
 * index
 * float
 * string
+* dateTime
 * percentage
-* ComhonDateTime (extends from [DateTime](http://php.net/manual/fr/class.datetime.php))
 
 ## Complex Model
 A complex model is described by a manifest (please take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page).
@@ -80,13 +81,21 @@ $object = $model->getObjectInstance();
 // return an instance of Object if no associated class
 // return an instance of ExtendableObject otherwise
 ```
-To access value you have to call getter  
+To access value you have to call function `getValue` : 
 ```PHP
 $object->getValue('property_name');
 ```
-To set a value you have to call setter  
+To set a value you have to call function `setValue` : 
 ```PHP
 $object->setValue('property_name', a_value);
+```
+To get a new instance of complex property you can call function `getInstanceValue` : 
+```PHP
+$complexValue = $object->getInstanceValue('property_name'); // return instance of ComhonObject
+```
+To initialize (instanciate and affect) a complex value you can call function `initValue` : 
+```PHP
+$complexValue = $object->initValue('property_name'); // return instance of ComhonObject
 ```
 ## Object Array
 in Comhon! framework, arrays are not simple php arrays. Arrays are objects that contain a ModelArray. An ObjectArray is like a typed array and implements [Iterator](http://php.net/manual/fr/class.iterator.php).  
@@ -139,7 +148,14 @@ Now to get automatically an instance of `Person` you can use model and call func
 $personModel = ModelManager::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance(); // return an instance of Person if you have defined it in manifest
 ```
-
+## Comhon DateTime Object
+`ComhonDateTime` is the Object linked to model dateTime. `ComhonDateTime` extends from [DateTime](http://php.net/manual/fr/class.datetime.php).  
+For example if we have defined a property `birth_date` with type `dateTime` on model `person`: 
+```PHP
+$dateTime = new ComhonDateTime();
+// set ComhonDateTime value
+$person->setValue('birth_date', $dateTime);
+```
 # Code Example
 ```PHP
 // first way to instanciate a Comhon object
