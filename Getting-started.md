@@ -1,10 +1,10 @@
 # Table of content
 1. [How it works ?](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#how-it-works-)
-1. [Model class](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model-class)
+1. [Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model)
    1. [Simple Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#simple-model)
    1. [Complex Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#complex-model)
    1. [Container Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#container-model)
-1. [ModelManager class](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager-class)
+1. [ModelManager](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager)
 1. [Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-object)
    1. [Object Unique](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-unique)
    1. [Object Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-array)
@@ -24,7 +24,7 @@ In other words map of values replace class attributes and model properties repla
 
 For exemple, a Model `Person` might have properties `first_name, last_name, age ...` and an Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
 
-# Model class
+# Model
 ## Simple Model
 list of simple model managed : 
 * boolean
@@ -47,7 +47,7 @@ $modelArray = new ModelArray($model, 'element_name'); // $model is an instanciat
 ```
 
 
-# ModelManager class
+# ModelManager
 Instanciating models has a cost (due to manifest loading) so we need to instanciate them only one time.
 The singleton `ModelManager` manage all models instances so we don't have to know if model is already instanciated or not.
 
