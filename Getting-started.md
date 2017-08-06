@@ -149,7 +149,7 @@ $personModel = ModelManager::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance(); // return an instance of Person if you have defined it in manifest
 ```
 ## Comhon DateTime Object
-`ComhonDateTime` is the Object linked to model dateTime. `ComhonDateTime` extends from [DateTime](http://php.net/manual/fr/class.datetime.php).  
+`ComhonDateTime` is the Object linked to model `dateTime`. `ComhonDateTime` extends from [DateTime](http://php.net/manual/fr/class.datetime.php).  
 For example if we have defined a property `birth_date` with type `dateTime` on model `person`: 
 ```PHP
 $dateTime = new ComhonDateTime();
