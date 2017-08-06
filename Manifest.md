@@ -11,8 +11,9 @@
          1. [Interval](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#interval)
          1. [Pattern](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#pattern)
    1. [Local property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
-   1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
+   1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#inheritance)
    1. [Associate a class object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#associate-a-class-object)
+   1. [Namespace](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#namespace)
 1. [Manifest Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
 
 # Manifest list
@@ -378,21 +379,114 @@ advantages :
     ]
 }
 ```
+## Inheritance
+A model can extends another one. All properties of parent model are added to inherited model. Inherited model can overrider an existing property in parent model. Inheritance can be defined on manifests and on local types.
+
+Before we have defined a property `sex` with an enumeration, but another way to do is to define a model `Man` and `Woman` that extends `Person`.
+```XML
+<manifest extends="\person">
+    <properties>
+        <!-- some properties specific to woman -->
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "extends": "\\person",
+    "properties": []
+}
+```
+We have defined a property `tattoos` but we can add a property `piercings` for example, and those two property are very similar so we can inherit models `tattoo` and `piercing` from `bodyArt`.
+```XML
+<manifest>
+    <types>
+        <type name="bodyArt">
+            <properties>
+                <property type="string" name="type"/>
+                <property type="string" name="location"/>
+            </properties>
+        </type>
+        <type name="tattoo" extends="bodyArt">
+            <properties>
+                <property is_foreign="1" type="\person" name="tattooArtist"/>
+            </properties>
+        </type>
+        <type name="piercing" extends="bodyArt">
+            <properties>
+                <property is_foreign="1" type="\person" name="piercer"/>
+            </properties>
+        </type>
+    </types>
+    <properties/>
+</manifest>
+```
+```JSON
+{
+        "types": [
+        {
+            "name": "bodyArt",
+            "properties": [
+                {
+                    "name": "type",
+                    "type": "string"
+                },
+                {
+                    "name": "location",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "tattoo",
+            "extends": "bodyArt",
+            "properties": [
+                {
+                    "name": "tattooArtist",
+                    "type": "\\person",
+                    "is_foreign": true
+                }
+            ]
+        },
+        {
+            "name": "piercing",
+            "extends": "bodyArt",
+            "properties": [
+                {
+                    "name": "piercer",
+                    "type": "\\person",
+                    "is_foreign": true
+                }
+            ]
+        }
+    ],
+    "properties": []
+}
+```
 ## Associate a class object
 if you want to associate a class to your manifest you can define it in the attribute `object`. The class must contain namespace.
 ```XML
 <manifest object="Class\With\Name\Space\A_Class">
-    <types/>
-    <manifests/>
     <properties/>
 </manifest>
 ```
 ```JSON
 {
     "object": "Class\\With\\Name\\Space\\A_Class",
+    "properties": []
 }
 ```
 Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started#extends-from-object) page to know how to define a class object and how to instanciate it.
+## Namespace
+All models described with manifests and local types have an associated namespace.
+You have probably seen `\person` in previous examples, the backslash means that we have a fully qualified name. If there is no backslash that means it is an unqualified name and the current namespace is applied. There is an exception, simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)).
+
+We have previously defined the local type `tattoo` in manifest of `person` so the fully qualified name of `tattoo` is `\person\tattoo`. if `tattoo` was defined in an external manifest and had its own local types, these model should have a fully qualified name like `\person\tattoo\a_name`
+
+In php sources you have to omit first backslash : 
+```PHP
+$personModel = ModelManager::getInstance()->getInstanceModel('person');
+$tattooModel = ModelManager::getInstance()->getInstanceModel('person\tattoo');
+```
 # Manifest Person example
 ```XML
 <manifest>
