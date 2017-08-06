@@ -1,10 +1,10 @@
 # Table of Contents
-1. [Serialization list] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-list)
-2. [Serialization description] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-description)
-3. [Serialization Person example] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
+1. [Serialization list](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-list)
+2. [Serialization description](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-description)
+3. [Serialization Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
 
 # Serialization list
-The list of all your serializations must be referenced in an XML or JSON file. The path to this file must be defined in the file `config.json` with the key `serializationList` (see [Installation] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
+The list of all your serializations must be referenced in an XML or JSON file. The path to this file must be defined in the file `config.json` with the key `serializationList` (see [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
 
 If you decide to define your serialization list in XML format, your file must have "xml" extention and content must look like : 
 ```XML
@@ -117,7 +117,7 @@ some serialization doesn't manage certain characters so you can replace a proper
 ```
 
 ### composition
-Composition is a way to associate a model to others models by matching properties (this information is used only for slqTable serialization and for sql database request). For example model `Person` has a foreign property `homes` (see [Manifest] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page), model `Home` has it own serialization and would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so composition would refer `owner` and look like :   
+Composition is a way to associate a model to others models by matching properties (this information is used only for slqTable serialization and for sql database request). For example model `Person` has a foreign property `homes` (see [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page), model `Home` has it own serialization and would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so composition would refer `owner` and look like :   
 ```XML
 <manifest>
     <serialization type="sqlTable">person</serialization>
