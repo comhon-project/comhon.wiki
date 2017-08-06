@@ -18,11 +18,12 @@
 
 # Manifest list
 The list of all your manifests must be referenced in an XML or JSON file.
-The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).
+The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).  
+You have to specify the manifest list version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
 
 If you decide to define your manifest list in XML format, your file must have "xml" extention and content must look like : 
 ```XML
-<manifests>
+<manifests version="2.0">
     <person>relative/path/to/person/manifest.xml</person>
     <house>relative/path/to/house/manifest.xml</house>
     <town>relative/path/to/town/manifest.xml</town>
@@ -32,18 +33,22 @@ If you decide to define your manifest list in XML format, your file must have "x
 If you decide to define your manifest list in JSON format, your file must have "json" extention and content must look like : 
 ```JSON
 {
-	"person"     : "relative/path/to/person/manifest.json",
-	"house"      : "relative/path/to/house/manifest.json",
-	"town"       : "relative/path/to/town/manifest.json"
+    "version" : "2.0",
+    "list" : {
+        "person" : "relative/path/to/person/manifest.json",
+        "house"  : "relative/path/to/house/manifest.json",
+        "town"   : "relative/path/to/town/manifest.json"
+    }
 }
 ```
 
 As you can see the list permit to associate a name to a manifest path. Each name is unique and each manifest path must have "xml" or "json" extention. Finaly the manifest path must be relative to the folder that contain manifest list file.
 
 # Manifest description
-A Manifest permit to describe a concept by listing its properties. Manifests can be defined in XML or JSON format. for each example we will illustrate XML and JSON format.
+A Manifest permit to describe a concept by listing its properties. Manifests can be defined in XML or JSON format. for each example we will illustrate XML and JSON format.  
+You have to specify the manifest version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
 ```XML
-<manifest>
+<manifest version="2.0">
     <properties>
         ...
     </properties>
@@ -51,6 +56,7 @@ A Manifest permit to describe a concept by listing its properties. Manifests can
 ```
 ```JSON
 {
+    "version": "2.0",
     "properties": []
 }
 ```
@@ -480,7 +486,7 @@ Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/G
 All models described with manifests and local types have an associated namespace.
 You have probably seen `\person` in previous examples, the backslash means that we have a fully qualified name. If there is no backslash that means it is an unqualified name and the current namespace is applied. There is an exception, simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)).
 
-We have previously defined the local type `tattoo` in manifest of `person` so the fully qualified name of `tattoo` is `\person\tattoo`. if `tattoo` was defined in an external manifest and had its own local types, these model should have a fully qualified name like `\person\tattoo\a_name`
+We have previously defined the local type `tattoo` in manifest of `person` so the fully qualified name of `tattoo` is `\person\tattoo`. if `tattoo` was defined in an external manifest and had its own local types, these models should have a fully qualified name like `\person\tattoo\a_name`
 
 In php sources you have to omit first backslash : 
 ```PHP
@@ -489,103 +495,143 @@ $tattooModel = ModelManager::getInstance()->getInstanceModel('person\tattoo');
 ```
 # Manifest Person example
 ```XML
-<manifest>
+<manifest version="2.0" object="Comhon\Object\Person">
     <types>
-        <tatoo>
+        <type name="bodyArt">
             <properties>
-                <property type="string">type</property>
-                <property type="string">bodyPart</property>
-                <foreignProperty type="person">tatooArtist</foreignProperty>
+                <property type="string" name="type"/>
+                <property type="string" name="location"/>
             </properties>
-        </tatoo>
+        </type>
+        <type name="tattoo" extends="bodyArt">
+            <properties>
+                <property is_foreign="1" type="\person" name="tattooArtist"/>
+            </properties>
+        </type>
+        <type name="piercing" extends="bodyArt">
+            <properties>
+                <property is_foreign="1" type="\person" name="piercer"/>
+            </properties>
+        </type>
     </types>
-    <manifests/>
     <properties>
-        <property type="string" id="1">id</property>
-        <property type="string">firstName</property>
-        <property type="string">lastName</property>
-        <property type="integer">age</property>
-        <foreignProperty type="place">birthPlace</foreignProperty>
-        <property type="string">
-            <name>sex</name>
-            <enum>
-                <value>male</value>
-                <value>female</value>
-            </enum>
+        <property type="integer" is_id="1" name="id"/>
+        <property type="string" name="firstName"/>
+        <property type="string" name="lastName"/>
+        <property type="dateTime" name="birthDate"/>
+        <property is_foreign="1" type="\place" name="birthPlace"/>
+        <property is_foreign="1" type="\person" name="bestFriend"/>
+        <property is_foreign="1" type="\man" name="father"/>
+        <property is_foreign="1" type="\woman" name="mother"/>
+        <property is_foreign="1" type="array" name="children">
+            <values type="\person" name="child"/>
         </property>
-        <property type="array">
-            <name>tatoos</name>
-            <values type="tatoo" name="tatoo"/>
+        <property is_foreign="1" type="array" name="homes">
+            <values type="\home" name="home"/>
         </property>
-        <foreignProperty type="person">father</foreignProperty>
-        <foreignProperty type="person">mother</foreignProperty>
-        <foreignProperty type="array">
-            <name>children</name>
-            <values type="person" name="child"/>
-        </foreignProperty>
-        <foreignProperty type="array">
-            <name>homes</name>
-            <values type="home" name="home"/>
-        </foreignProperty>
+        <!--<property is_foreign="1" type="array" name="realEstateProperties">
+            <values type="\home"/>
+        </property>-->
     </properties>
 </manifest>
 ```
 ```JSON
 {
-	"manifests": {},
-	"types": {
-		"tatoo": {
-			"properties": {
-				"type": {"type": "string"},
-				"bodyPart": {"type": "string"},
-				"tatooArtist": {"type": "person", "is_foreign": true}
-			}
-		}
-	},
-	"properties": {
-		"id": {
-			"type": "string",
-			"is_id": true
-		},
-		"firstName": {"type": "string"},
-		"lastName": {"type": "string"},
-		"age": {"type": "integer"},
-		"birthPlace": {
-			"type": "place",
-			"is_foreign": true
-		},
-		"sex": {
-			"enum": [
-				"male",
-				"female"
-			],
-			"type": "string"
-		},
-		"tatoos": {
-			"values": {
-				"type": "tatoo",
-				"name": "tatoo"
-			},
-			"type": "array"
-		},
-		"father": {"type": "person", "is_foreign": true},
-		"mother": {"type": "person", "is_foreign": true},
-		"children": {
-			"values": {
-				"type": "person",
-				"name": "child"
-			},
-			"type": "array",
-			"is_foreign": true
-		},
-		"homes": {
-			"values": {
-				"type": "home",
-				"name": "home"
-			},
-			"type": "array",
-			"is_foreign": true
-		}
-	}
+    "version": "2.0",
+    "object": "Comhon\\Object\\Person",
+    "types": [
+        {
+            "name": "bodyArt",
+            "properties": [
+                {
+                    "name": "type",
+                    "type": "string"
+                },
+                {
+                    "name": "location",
+                    "type": "string"
+                }
+            ]
+        },
+        {
+            "name": "tattoo",
+            "extends": "bodyArt",
+            "properties": [
+                {
+                    "name": "tattooArtist",
+                    "type": "\\person",
+                    "is_foreign": true
+                }
+            ]
+        },
+        {
+            "name": "piercing",
+            "extends": "bodyArt",
+            "properties": [
+                {
+                    "name": "piercer",
+                    "type": "\\person",
+                    "is_foreign": true
+                }
+            ]
+        }
+    ],
+    "properties": [
+        {
+            "name": "id",
+            "type": "integer",
+            "is_id": true
+        },
+        {
+            "name": "firstName",
+            "type": "string"
+        },
+        {
+            "name": "lastName",
+            "type": "string"
+        },
+        {
+            "name": "birthDate",
+            "type": "dateTime"
+        },
+        {
+            "name": "birthPlace",
+            "type": "\\place",
+            "is_foreign": true
+        },
+        {
+            "name": "bestFriend",
+            "type": "\\person",
+            "is_foreign": true
+        },
+        {
+            "name": "father",
+            "type": "\\man",
+            "is_foreign": true
+        },
+        {
+            "name": "mother",
+            "type": "\\woman",
+            "is_foreign": true
+        },
+        {
+            "name": "children",
+            "type": "array",
+            "values": {
+                "type": "\\person",
+                "name": "child"
+            },
+            "is_foreign": true
+        },
+        {
+            "name": "homes",
+            "type": "array",
+            "values": {
+                "type": "\\home",
+                "name": "home"
+            },
+            "is_foreign": true
+        }
+    ]
 }
 ```
