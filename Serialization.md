@@ -42,15 +42,18 @@ A Serialization is attached to a model and permit to serialize/deserialize (save
 
 Serialization settings are described by their own manifest (for example for sql database serialization, there is a manifest `sqlDatabase` and a manifest `sqlTable`). All allowed serializations are referenced in manifest list in `Comhon/Manifest/Collection/Serialization/serializationList.json` file.  
 
+You have to specify the manifest serialization version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
+
 Serializations can be defined in XML or JSON format. For each example we will illustrate XML and JSON format.  
 ```XML
-<manifest>
+<manifest version="2.0">
     <serialization/>
     <properties/>
 </manifest>
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization" : {},
     "properties"    : []
 }
