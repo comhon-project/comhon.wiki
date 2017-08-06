@@ -152,7 +152,7 @@ $person = $personModel->getObjectInstance(); // return an instance of Person if 
 `ComhonDateTime` is the Object linked to model `dateTime`. `ComhonDateTime` extends from [DateTime](http://php.net/manual/fr/class.datetime.php).  
 For example if we have defined a property `birth_date` with type `dateTime` on model `person`: 
 ```PHP
-$dateTime = new ComhonDateTime();
+$dateTime = new ComhonDateTime('1976-03-20 07:14:33');
 // set ComhonDateTime value
 $person->setValue('birth_date', $dateTime);
 ```
