@@ -24,9 +24,11 @@ You have to specify the manifest list version to determine witch parser will be 
 If you decide to define your manifest list in XML format, your file must have "xml" extention and content must look like : 
 ```XML
 <manifests version="2.0">
-    <person>relative/path/to/person/manifest.xml</person>
-    <house>relative/path/to/house/manifest.xml</house>
-    <town>relative/path/to/town/manifest.xml</town>
+    <list>
+        <person>relative/path/to/person/manifest.xml</person>
+        <house>relative/path/to/house/manifest.xml</house>
+        <town>relative/path/to/town/manifest.xml</town>
+    <\list>
 </manifests>
 ```
 
