@@ -4,7 +4,7 @@
    1. [Managed serializations](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#managed-serializations)
    1. [serialization node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-node)
    1. [properties node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#properties-node)
-      1. [Serialization name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#Serialization-name)
+      1. [Serialization name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-name)
       1. [Aggregation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#aggregation)
 1. [Serialization Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
 
@@ -103,7 +103,7 @@ There is two way to define your serialization settings :
 ## properties node
 Properties node is a list of properties. Each property node refer to a property in corresponding Model.  
 For the following explanations we will build a serialization `Person` like example.
-### serialization name
+### Serialization name
 some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
 ```XML
 <manifest>
