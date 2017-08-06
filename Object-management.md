@@ -1,17 +1,17 @@
 # Table of contents
-1. [Object Collection] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
- 1. [Main Object Collection] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
-2. [Object serialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
-3. [Object deserialization] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
-4. [Object export] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-export)
- 1. [Foreign properties export] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
-5. [Object import] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-import)
- 1. [Import via Object instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-object-instance)
- 2. [Import via Model instance] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-model-instance)
- 3. [Foreign properties import] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
-6. [Date time management] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management)
- 1. [Import and export] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-and-export)
- 2. [Database time zone] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
+1. [Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
+ 1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
+2. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
+3. [Object deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
+4. [Object export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-export)
+ 1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
+5. [Object import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-import)
+ 1. [Import via Object instance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-object-instance)
+ 2. [Import via Model instance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-model-instance)
+ 3. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
+6. [Date time management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management)
+ 1. [Import and export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-and-export)
+ 2. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
 
 # Object Collection
 An Object Collection permit to store objects and find them in constant time. Objects are grouped by model and by id. Obviously an object without id property cannot be stored in Object Collection.
@@ -60,19 +60,19 @@ $object->save();
 ```  
 
 ## Specific case for sql database
-### Your table has an incremental id
+### Your table has an incremental id
 Like other serializations call `save()` function but there are two cases to identify :  
 1. if your Object doesn't have id set, an `INSERT` will be executed. if `INSERT` is successfull, id will be set in your object.  
 2. if Object has id set, an `UPDATE` will be executed
 
-### Your table doesn't have an incremental id
+### Your table doesn't have an incremental id
 you must specify your operation (`insert` or `update`)
 ```PHP 
 $object->save(SqlTable::INSERT);
 $object->save(SqlTable::UPDATE);
 ```  
 
-# Object deserialization
+# Object deserialization
 Whatever is your serialzation you just have to call one function `loadObject()` to deserialize your object. Obviously the model associated to your object must have a serialization. When you load an object this object is stored in MainObjectCollection.  
 ```PHP 
 $object = $modelOne->loadObject('12');
@@ -95,7 +95,7 @@ $object = $modelOne->loadObject('12');
 $object = $modelOne->loadObject('12', true);
 ```
 
-# Object export
+# Object export
 You can export object to three formats : 
 * json (stdClass)
 * XML (SimpleXMLElement)
@@ -121,7 +121,7 @@ print json_encode($person->toOject(true));
 // output '{"id":1,"first_name":"alexander"}'
 ```
 
-## Foreign properties export
+## Foreign properties export
 A value that correspond to a foreign property is an instance of Object. but only id is exported for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
 ```PHP
 $childOne; // consider that object has already been defined and as id '10'
@@ -147,7 +147,7 @@ print json_encode($array);
 ```
 
 
-# Object import
+# Object import
 You can import object via three formats : 
 * json (stdClass)
 * XML (SimpleXMLElement)
@@ -200,10 +200,10 @@ $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastN
 When a value corresponding to a foreign property is imported it's only an id. Import will automaticaly try to find if referenced object exists and get this instance otherwise it will create a new object.
 
 # Date time management
-We have seen in [Getting started] (https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime] (http://php.net/manual/fr/class.datetime.php). Using [DateTime] (http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
+We have seen in [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime](http://php.net/manual/fr/class.datetime.php). Using [DateTime](http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
 
 ## Import and export
-When you import or export object you can specify an optional parameter that define time zone that you want to work with (by default your [PHP time zone] (http://php.net/manual/fr/function.date-default-timezone-get.php) is used).
+When you import or export object you can specify an optional parameter that define time zone that you want to work with (by default your [PHP time zone](http://php.net/manual/fr/function.date-default-timezone-get.php) is used).
 ```PHP
 // see php DateTime Constructor to know supported date time string formats
 // use ISO 8601 format is a good practice
@@ -216,5 +216,5 @@ $person->toXml(false, 'Europe/Paris');
 ```
 
 ## Database time zone
-For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json] () (by default time zone connection is UTC).  
+For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
 Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
