@@ -28,7 +28,7 @@ If you decide to define your manifest list in XML format, your file must have "x
         <person>relative/path/to/person/manifest.xml</person>
         <house>relative/path/to/house/manifest.xml</house>
         <town>relative/path/to/town/manifest.xml</town>
-    <\list>
+    </list>
 </manifests>
 ```
 
