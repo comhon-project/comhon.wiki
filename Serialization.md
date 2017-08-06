@@ -70,7 +70,7 @@ Serializations can be defined in XML or JSON format. For each example we will il
 There is two way to define your serialization settings :  
 1\. describe directly your serialization settings (see corresponding manifest to know how to describe your serialization)
 ```XML
-<manifest>
+<manifest version="2.0">
     <serialization type="jsonFile">
         <value saticPath="/asolute/path/to/a/folder" staticName="a_file_name.json"/>
     </serialization>
@@ -79,6 +79,7 @@ There is two way to define your serialization settings :
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization": {
         "type": "jsonFile",
         "value": {
@@ -90,13 +91,14 @@ There is two way to define your serialization settings :
 ```
 2\. reference an id of a serialization (obviously reference a serialization that has been serialized)
 ```XML
-<manifest>
+<manifest version="2.0">
     <serialization type="sqlTable" id="a_table_id"/>
     <properties/>
 </manifest>
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization": {
         "type": "sqlTable",
         "id": "a_table_id"
@@ -109,7 +111,7 @@ For the following explanations we will build a serialization `Person` like examp
 ### Serialization name
 some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
 ```XML
-<manifest>
+<manifest version="2.0">
     <serialization type="sqlTable" id="person"/>
     <properties/>
         <firstName serializationName="first_name"/>
@@ -118,6 +120,7 @@ some serialization doesn't manage certain characters so you can replace a proper
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization": {
         "type": "sqlTable",
         "id": "person"
@@ -133,7 +136,7 @@ some serialization doesn't manage certain characters so you can replace a proper
 ### Aggregation
 Aggregation is a way to associate a model to others models by matching properties. This information is used only for `slqTable` serialization. For example model `Person` has a foreign property `homes` (see [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page), model `Home` has it own serialization and would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so aggregation would refer `owner` and look like :   
 ```XML
-<manifest>
+<manifest version="2.0">
     <serialization type="sqlTable" id="person"/>
     <properties>
         <homes>
@@ -146,6 +149,7 @@ Aggregation is a way to associate a model to others models by matching propertie
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization": {
         "type": "sqlTable",
         "id": "person"
@@ -161,7 +165,7 @@ Aggregation is a way to associate a model to others models by matching propertie
 ```
 A property can refer to several aggregations : 
 ```XML
-<manifest>
+<manifest version="2.0">
     <serialization type="sqlTable" id="person"/>
     <properties>
         <children>
@@ -175,6 +179,7 @@ A property can refer to several aggregations :
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization": {
         "type": "sqlTable",
         "id": "person"
@@ -192,7 +197,7 @@ A property can refer to several aggregations :
 
 # Serialization Person example
 ```XML
-<manifest>
+<manifest version="2.0">
         <serialization type="sqlTable" id="person"/>
         <properties>
             <firstName serializationName="first_name"/>
@@ -215,6 +220,7 @@ A property can refer to several aggregations :
 ```
 ```JSON
 {
+    "version": "2.0",
     "serialization": {
         "type": "sqlTable",
         "id": "person"
