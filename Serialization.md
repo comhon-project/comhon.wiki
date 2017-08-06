@@ -14,7 +14,7 @@ You have to specify the manifest serialization list version to determine witch p
 
 If you decide to define your serialization list in XML format, your file must have "xml" extention and content must look like : 
 ```XML
-<serializations>
+<serializations version="2.0">
     <list>
         <person>relative/path/to/person/serialization/manifest.xml</person>
         <house>relative/path/to/house/serialization/manifest.xml</house>
