@@ -246,7 +246,7 @@ A property can refer to several aggregations :
         },
         "homes": {
             "aggregations": [
-                "person"
+                "owner"
             ]
         }
     }
