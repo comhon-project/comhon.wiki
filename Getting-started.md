@@ -81,9 +81,13 @@ $object = $model->getObjectInstance();
 // return an instance of Object if no associated class
 // return an instance of ExtendableObject otherwise
 ```
+To verify if object has a value set you have to call function `hasValue` : 
+```PHP
+$object->hasValue('property_name'); // return boolean
+```
 To access value you have to call function `getValue` : 
 ```PHP
-$object->getValue('property_name');
+$object->getValue('property_name'); // return null if object doesn't have specified value set
 ```
 To set a value you have to call function `setValue` : 
 ```PHP
