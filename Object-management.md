@@ -3,12 +3,13 @@
    1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
 1. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
 1. [Object deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
-1. [Object export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-export)
-   1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
-1. [Object import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-import)
-   1. [Import via Object instance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-object-instance)
-   1. [Import via Model instance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-via-model-instance)
-   1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
+1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
+   1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
+      1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
+   1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
+      1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
+   1. [Interfacing preferences](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#interfacing-preferences)
+      1. [privateContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#privatecontext)
 1. [Date time management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management)
    1. [Import and export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-and-export)
    1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
@@ -94,90 +95,125 @@ $object = $modelOne->loadObject('12');
 // and merge current object instance with serialized object
 $object = $modelOne->loadObject('12', true);
 ```
+# Object interfacing
+Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
+[Comhon!](https://github.com/comhon-project/comhon/wiki) provide three interfacer : 
 
-# Object export
-You can export object to three formats : 
-* json (stdClass)
-* XML (SimpleXMLElement)
-* associative array which each value is a string (like format of an sql database SELECT request)
+| interfacer | handled format | handled parsed format |
+| :---: | :---: | :---: |
+| StdObjectInterfacer | JSON | stdClass |
+| AssocArrayInterfacer | JSON | array |
+| XMLInterfacer | XML | [DOMElement](http://php.net/manual/en/class.domelement.php) |
 
-respectively call functions : 
-* `toObject()`
-* `toXml()`
-* `toSqlDataBase()`
+All interfacers extends `Interfacer` so they are very similar and have the same management. We will give example with a random interfacer but keep in mind that every examples are possible with all interfacers.
 
+## import
 ```PHP
-$person = new Object('person');
+$model = ModelManager::getInstance()->getInstanceModel('person');
+$stdOject = json_decode('{"id":1,"firstName":"John"}');
+
+$stdInterfacer = new StdObjectInterfacer();
+
+// via interfacer
+$importedPerson = $stdInterfacer->import($stdOject, $model); // return instance of ComhonObject
+echo $importedPerson->getValue('firstName'); // output 'John'
+
+// via model
+$importedPerson = $model->import($stdOject, $stdInterfacer); // return instance of ComhonObject
+echo $importedPerson->getValue('firstName'); // output 'John'
+
+// via comhon object
+$person = new Object($model);
+$person->setValue('lastName', 'Doe');
+$person->fill($stdOject, $stdInterfacer); // fill current instance of ComhonObject
+echo $person->getValue('firstName'); // output 'John'
+echo $person->getValue('lastName'); // output 'Doe'
+```
+### Foreign properties import
+When a value corresponding to a foreign property is imported it's only an id. Import will automaticaly try to find if referenced object exists in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance otherwise it will create a new object.
+```PHP
+$model = ModelManager::getInstance()->getInstanceModel('person');
+$stdOject = json_decode('{"id":1,"firstName":"John","lastName":"Doe","mother":2,"children":[3,4]}');
+
+$woman = new Object($model);
+$woman->setValue('id', 2);
+$woman->setValue('firstName', 'Jane');
+$woman->setValue('lastName', 'Doe');
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$importedPerson = $stdInterfacer->import($stdOject, $model); // return instance of ComhonObject
+echo $importedPerson->getValue('children')->getValue(1)->getValue('id');
+// output 4
+echo $importedPerson->getValue('mother')->getValue('firstName');
+// output 'Jane'
+echo $woman === $importedPerson->getValue('mother') ? 'same instance' : 'different instance';
+// output 'same instance'
+```
+## export
+```PHP
+$model; // we take model previously instanciated in import
+$person; // we take person previously set in import
+
+$XMLInterfacer = new XMLInterfacer();
+
+// via interfacer
+$exportedStdObject = $XMLInterfacer->export($person); // return instance of DOMNode
+
+// via comhon object
+$exportedStdObject = $person->export($XMLInterfacer); // return instance of DOMNode
+
+// via model (be careful when you use this method, $model and $person model must match)
+$exportedStdObject = $model->export($person, $XMLInterfacer); // return instance of DOMNode
+
+// stringify exported object
+$xml = $XMLInterfacer->toString($exportedStdObject); // return XML string
+echo $xml;
+```
+output :
+```XML
+<person id="1" firstName="John" lastName="Doe">
+    <mother>2</mother>
+    <children>
+        <child>3</child>
+        <child>4</child>
+    </children>
+</person>
+```
+### Foreign properties export
+As you can see in previous example value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
+
+# Interfacing preferences
+You can define some preferences to apply during interfacing. All preferences have their constantes defined in `Interfacer` class.
+## privateContext
+#### Summary
+Define private context. Private properties are interfaced only in private context.
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | false |
+| **avaibility** | import and export |
+| **constant** | `Interfacer::PRIVATE_CONTEXT` |
+#### Example
+```PHP
+// here we suppose 'id' is a private property 
+$person = new Object($model);
 $person->setValue('id', 1);
-$person->setValue('firstName', 'alexander');
+$person->setValue('firstName', 'John');
 
-print json_encode($person->toOject());
-// output '{"id":1,"firstName":"alexander"}'
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person);
+echo $stdInterfacer->toString($stdObject);
+// output '{"firstName":"John"}'
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::PRIVATE_CONTEXT => true]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"id":1,"firstName":"John"}'
 ```
+### DEPRECATED
 
-You can specify if you want to export with properties serializations names or not.
-```PHP
-print json_encode($person->toOject(true));
-// output '{"id":1,"first_name":"alexander"}'
-```
-
-## Foreign properties export
-A value that correspond to a foreign property is an instance of Object. but only id is exported for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
-```PHP
-$childOne; // consider that object has already been defined and as id '10'
-$childTwo; // consider that object has already been defined and as id '11'
-$modelArray = new ModelArray();
-$objectArray = $modelArray->getObjectInstance();
-$objectArray->pushValue($childOne);
-$objectArray->pushValue($childTwo);
-$person->setValue('children', $objectArray);
-
-print json_encode($person->toOject());
-// output '{"id":1,"firstName":"alexander","children":["10","11"]}'
-```
-By the way you can export foreign properties but values will be exported outside of current exported object.
-```PHP
-$array = [];
-// $array is passed by reference
-print json_encode($person->toOject(false, null, $array));
-// output '{"id":1,"firstName":"alexander","children":["10","11"]}'
-
-print json_encode($array); 
-// output would be like '{"person":{"10":{"id":10,"firstName":"child_one"},"11":{"id":11,"firstName":"child_two"}}}'
-```
-
-
-# Object import
-You can import object via three formats : 
-* json (stdClass)
-* XML (SimpleXMLElement)
-* associative array which each value is a string (result of a sql database SELECT request)
-
-respectively call functions : 
-* `fromObject()`
-* `fromXml()`
-* `fromSqlDataBase()`
-
-## Import via Object instance
-```PHP
-$person = new Object('person');
-$person->setValue('id', 1);
-$person->setValue('firstName', 'alexander');
-
-// merge object with values to import
-$person->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'));
-
-print json_encode($person->toOject());
-// output '{"id":1,"firstName":"john","lastName":"doe"}'
-```
-## Import via Model instance
-When you import an object via model this object is stored in MainObjectCollection.
-```PHP
-$personModel = InstanceModel::getInstance()->getInstanceModel('person');
-$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'));
-```
-
-when you import object via model you can configure your import type
 ```PHP
 // merge (type merge is used by default if you don't specify it)
 // if an object with same model and same id is found in MainObjectCollection get this instance 
@@ -196,8 +232,6 @@ $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastN
 // finally fill created object with values to import
 $person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::NO_MERGE);
 ```
-## Foreign properties import
-When a value corresponding to a foreign property is imported it's only an id. Import will automaticaly try to find if referenced object exists and get this instance otherwise it will create a new object.
 
 # Date time management
 We have seen in [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime](http://php.net/manual/fr/class.datetime.php). Using [DateTime](http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
