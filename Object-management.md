@@ -181,7 +181,7 @@ output :
 </person>
 ```
 ### Foreign properties export
-As you can see in previous example value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
+As you can see in previous example, value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same values would be described several times, it can be ambiguous and dangerous.
 
 # Interfacing preferences
 You can define some preferences to apply during interfacing. All preferences have their constantes defined in `Interfacer` class.
