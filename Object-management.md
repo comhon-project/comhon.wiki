@@ -15,6 +15,7 @@
       1. [dateTimeZone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#datetimezone)
       1. [updatedValueOnly](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#updatedvalueonly)
       1. [propertiesFilters](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#propertiesfilters)
+      1. [flattenValues](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flattenvalues)
       1. [exportMainForeignObjects](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#exportmainforeignobjects)
       1. [flagValuesAsUpdated](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagvaluesasupdated)
       1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
