@@ -10,6 +10,15 @@
       1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
    1. [Interfacing preferences](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#interfacing-preferences)
       1. [privateContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#privatecontext)
+      1. [serialContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#serialcontext)
+      1. [dateTimeFormat](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#datetimeformat)
+      1. [dateTimeZone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#datetimezone)
+      1. [updatedValueOnly](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#updatedvalueonly)
+      1. [propertiesFilters](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#propertiesfilters)
+      1. [exportMainForeignObjects](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#exportmainforeignobjects)
+      1. [flagValuesAsUpdated](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagvaluesasupdated)
+      1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
+      1. [mergeType](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#mergetype)
 1. [Date time management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management)
    1. [Import and export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-and-export)
    1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
@@ -525,18 +534,18 @@ echo $person->getValue('tattoos')->getValue(0)->isLoaded(); // output true
 ```
 ## mergeType
 #### Summary
-Define the merge type used during import. This preference is available only via model or interfacer (`import()`), not via comhon object (`fill()`).  
+Define the merge type used during import. This preference is available only via `MainModel::import()` or `Interfacer::import()`, not via comhon object `ComhonObject::fill()`.  
 There are three merge type : 
-* **merge** : 
+* **merge** :  
 If imported object has id, try to find instance of comhon object with same id in `MainObjectCollection`.
    * If found, get existing comhon object and merge imported values with existing values.
    * otherwise create new instance and populate it.
-* **overwrite** : 
+* **overwrite** :  
 If imported object has id, try to find instance of comhon object with same id in `MainObjectCollection`. 
    * If found, get existing comhon object, delete existing values and populate it. 
    * otherwise create new instance and populate it.
-* **no merge** : 
-create new instance and populate it even if instance with same id already exists in `MainObjectCollection`.
+* **no merge** :  
+Create new instance and populate it even if instance with same id already exists in `MainObjectCollection`. Use carefully this preference, it's often a bad idea to have different instances of objects with same id. But in some very specific case it might be helpfull.
 #### Description
 |||
 | :--- | :--- |
@@ -546,10 +555,36 @@ create new instance and populate it even if instance with same id already exists
 | **constant** | `Interfacer::MERGE_TYPE` |
 #### Example
 ```PHP
+$person = new Object('person');
+$person->setValue('id', 1); // object is added to MainObjectCollection
+$person->setValue('firstName', 'John');
+
+$stdObject = json_decode('{"id":1,"lastName":"Doe"}');
+
 $stdInterfacer = new StdObjectInterfacer();
+
+$importedPerson = $stdInterfacer->import($stdObject, [Interfacer::MERGE_TYPE => Interfacer::MERGE]);
+echo $importedPerson->getValue('firstName'); // output 'John'
+echo $importedPerson->getValue('lastName'); // output 'Doe'
+echo $person === $importedPerson ? 'same instance' : 'different instance';
+// output 'same instance'
+
+$importedPerson = $stdInterfacer->import($stdObject, [Interfacer::MERGE_TYPE => Interfacer::OVERWRITE]);
+echo $importedPerson->hasValue('firstName'); // output false
+echo $importedPerson->getValue('lastName'); // output 'Doe'
+echo $person === $importedPerson ? 'same instance' : 'different instance';
+// output 'same instance'
+
+$importedPerson = $stdInterfacer->import($stdObject, [Interfacer::MERGE_TYPE => Interfacer::NO_MERGE]);
+echo $importedPerson->hasValue('firstName'); // output false
+echo $importedPerson->getValue('lastName'); // output 'Doe'
+echo $person === $importedPerson ? 'same instance' : 'different instance';
+// output 'different instance'
 ```
+
 ### TODO define when objects are add automatically in MainObjectCollection
 ### TODO inheritance key + foreign inheritance key
+### TODO cast
 ### DEPRECATED
 
 ```PHP
