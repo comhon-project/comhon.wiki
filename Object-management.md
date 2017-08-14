@@ -184,21 +184,48 @@ output :
 As you can see in previous example, value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
 
 # Interfacing preferences
-You can define some preferences to apply during interfacing. All preferences have their constantes defined in `Interfacer` class.
+You can define some preferences to apply during interfacing. All preferences have their constantes defined in `Interfacer` class to permit you to find them easily.
+
+there is two ways to define interfacer preferences : 
+* by calling setter : 
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+$stdInterfacer->setPrivateContext(true);
+$stdInterfacer->setDateTimeZone('UTC');
+```
+* during interfacing : 
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+$preferences = [
+    Interfacer::PRIVATE_CONTEXT => true,
+    Interfacer::DATE_TIME_ZONE => 'UTC',
+];
+$stdObject = $stdInterfacer->export($person, $preferences);
+```
+If you don't specify preference, the default preference will be used.  
+If you use same instance of interfacer for several import/export, preferences previously set will be used (or default value) 
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+// default value for 'privateContext' is boolean false
+$stdObject = $stdInterfacer->export($person); // export is NOT in private context
+$stdObject = $stdInterfacer->export($person, ['privateContext' => true]); // export is in private context
+$stdObject = $stdInterfacer->export($person); // export still in private context
+```
 ## privateContext
 #### Summary
-Define private context. Private properties are interfaced only in private context.
+Define private context (context might be private or public).  
+Private properties are interfaced only in private context.
 #### Description
 |||
 | :--- | :--- |
 | **type** | boolean |
 | **default** | false |
-| **avaibility** | import and export |
+| **availability** | import and export |
 | **constant** | `Interfacer::PRIVATE_CONTEXT` |
 #### Example
 ```PHP
 // here we suppose 'id' is a private property 
-$person = new Object($model);
+$person = new Object('person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
@@ -211,7 +238,318 @@ echo $stdInterfacer->toString($stdObject);
 $stdObject = $stdInterfacer->export($person, [Interfacer::PRIVATE_CONTEXT => true]);
 echo $stdInterfacer->toString($stdObject);
 // output '{"id":1,"firstName":"John"}'
+
+$stdObject = json_decode({"id":2,"firstName":"Jane"});
+$person = $stdInterfacer->import($stdObject, [Interfacer::PRIVATE_CONTEXT => false]);
+echo $person->hasValue('id'); // output false
+echo $person->getValue('Jane'); // output 'Jane'
+
+$person = $stdInterfacer->import($stdObject, [Interfacer::PRIVATE_CONTEXT => true]);
+echo $person->getValue('id'); // output 2
+echo $person->getValue('Jane'); // output 'Jane'
 ```
+## serialContext
+#### Summary
+Define serial context. This preference is used implicitly for serialization/deserialization.  
+Properties are interfaced with their serialization name.  
+Aggregation properties are not interfaced in serial context.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | false |
+| **availability** | import and export |
+| **constant** | `Interfacer::SERIAL_CONTEXT` |
+#### Example
+```PHP
+// here we suppose 'children' is an aggregation property 
+// and property 'firstName' has serialization name 'first_name'
+$person = new Object('person');
+$person->setValue('firstName', 'John');
+
+$childOne = new Object('person');
+$childOne->setValue('id', 2);
+
+$childTwo = new Object('person');
+$childTwo->setValue('id', 3);
+
+$children = $person->initValue('children');
+$children->pushValue($childOne);
+$children->pushValue($childTwo);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person);
+echo $stdInterfacer->toString($stdObject);
+// output '{"firstName":"John","children":[2,3]}'
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::SERIAL_CONTEXT => true]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"first_name":"John"}'
+```
+## dateTimeFormat
+#### Summary
+Define date time format.  
+`dateTime` values will be exported in specified date time format.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | string |
+| **default** | ISO 8601|
+| **availability** | export |
+| **constant** | `Interfacer::DATE_TIME_FORMAT` |
+#### Example
+```PHP
+$person = new Object('person');
+$person->setValue('firstName', 'John');
+$birthDate = new ComhonDateTime('1988-09-16 16:30', new DateTimeZone('Europe/Paris'));
+$person->setValue('birthDate', $birthDate);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person);
+echo $stdInterfacer->toString($stdObject);
+// output '{"firstName":"John","birthDate":"1988-09-16T16:30:00+02:00"}'
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::DATE_TIME_FORMAT => 'Y-m-d H:i']);
+echo $stdInterfacer->toString($stdObject);
+// output '{"firstName":"John","birthDate":"1988-09-16 16:30"}'
+```
+## dateTimeZone
+#### Summary
+Define date time zone.  
+`dateTime` values will be interfaced in specified date time zone.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | string |
+| **default** | [your PHP time zone](http://php.net/manual/fr/function.date-default-timezone-get.php) |
+| **availability** | import and export |
+| **constant** | `Interfacer::DATE_TIME_ZONE` |
+#### Example
+```PHP
+$person = new Object('person');
+$person->setValue('firstName', 'John');
+$birthDate = new ComhonDateTime('1988-09-16 16:30', new DateTimeZone('Europe/Paris'));
+$person->setValue('birthDate', $birthDate);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::DATE_TIME_ZONE => 'Europe/Paris']);
+echo $stdInterfacer->toString($stdObject);
+// output '{"firstName":"John","birthDate":"1988-09-16T16:30:00+02:00"}'
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::DATE_TIME_ZONE => 'UTC']);
+echo $stdInterfacer->toString($stdObject);
+// output '{"firstName":"John","birthDate":"1988-09-16T14:30:00+00:00"}'
+```
+## updatedValueOnly
+#### Summary
+Define if interfacer have to export only updated values (ids are always exported even if they are not updated).  
+This preference is used typically for sql serialization.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | false |
+| **availability** | export |
+| **constant** | `Interfacer::ONLY_UPDATED_VALUES` |
+#### Example
+```PHP
+$person = new Object('person');
+// third parameter of setValue() force status of value
+// if we specify false, value we be considered as not updated
+$person->setValue('id', 1, false);
+$person->setValue('firstName', 'John');
+$person->setValue('lastName', 'Doe', false);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::ONLY_UPDATED_VALUES => true]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"id":1,"firstName":"John"}'
+// lastName is not exported, and id is exported even if it's not updated
+```
+## propertiesFilters
+#### Summary
+Define a filter of values that will be exported.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | array |
+| **default** | null |
+| **availability** | export |
+| **constant** | `Interfacer::PROPERTIES_FILTERS` |
+#### Example
+```PHP
+$person = new Object('person');
+$person->setValue('id', 1);
+$person->setValue('firstName', 'John');
+$person->setValue('lastName', 'Doe');
+
+$tattooOne = new Object('tattoo');
+$tattooOne->setValue('type', 'dragon');
+$tattooOne->setValue('location', 'back');
+
+$tattooTwo = new Object('tattoo');
+$tattooTwo->setValue('type', 'flower');
+$tattooTwo->setValue('location', 'arm');
+
+$tattoos = $person->initValue('tattoos');
+$tattoos->pushValue($tattooOne);
+$tattoos->pushValue($tattooTwo);
+
+$stdInterfacer = new StdObjectInterfacer();
+$filter = [
+    'person' => ['id', 'tattoos'],
+    'tattoo' => ['type'],
+];
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::PROPERTIES_FILTERS => $filter]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"id":1,"tattoos":[{"type":"dragon"},{"type":"flower"}]}'
+```
+## flattenValues
+#### Summary
+Define if interfaced complex values (object or array) are flattened (stringified).  
+This preference is used typically during sql serialization.
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | false |
+| **availability** | export and import |
+| **constant** | `Interfacer::FLATTEN_VALUES` |
+#### Example
+```PHP
+$person = new Object('person');
+$person->setValue('id', 1);
+$person->setValue('firstName', 'John');
+
+$tattooOne = new Object('tattoo');
+$tattooOne->setValue('type', 'dragon');
+$tattooOne->setValue('location', 'arm');
+
+$tattoos = $person->initValue('tattoos');
+$tattoos->pushValue($tattooOne);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::FLATTEN_VALUES => true]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"id":1,"firstName":"John","tattoos":"[{\"type\":\"dragon\",\"location\":\"arm\"}]"}'
+```
+## exportMainForeignObjects
+#### Summary
+Define if foreign values with a main model have to be exported aside to current exported object.  
+exported foreign values are stored in interfacer and can be retrieved with getter `getMainForeignObjects()`.
+```PHP
+exportedObjects = $interfacer->getMainForeignObjects();
+```
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | false |
+| **availability** | export |
+| **constant** | `Interfacer::EXPORT_MAIN_FOREIGN_OBJECTS` |
+#### Example
+```PHP
+$person = new Object('person');
+$person->setValue('id', 1);
+$person->setValue('firstName', 'John');
+
+$mother = new Object('person');
+$mother->setValue('id', 2);
+$mother->setValue('firstName', 'Jane');
+
+$person->setValue('mother', $mother);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::EXPORT_MAIN_FOREIGN_OBJECTS => true]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"id":1,"firstName":"John","mother":2}'
+
+echo json_encode($stdInterfacer->getMainForeignObjects());
+// output '{"person":{"2":{"id":2,"firstName":"Jane"}}}'
+```
+## flagValuesAsUpdated
+#### Summary
+Define if imported values will be flagged as updated.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | true |
+| **availability** | import |
+| **constant** | `Interfacer::FLAG_VALUES_AS_UPDATED` |
+#### Example
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = json_decode('{"id":1,"firstName":"John","tattoos":[{"type":"dragon","location":"arm"}]}');
+$person = $stdInterfacer->import($stdObject);
+echo $person->isUpdatedValue('firstName'); // output true
+echo $person->getValue('tattoos')->getValue(0)->isUpdatedValue('type'); // output true
+
+$stdObject = json_decode('{"id":2,"firstName":"Jane","tattoos":[{"type":"dragon","location":"arm"}]}');
+$person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_VALUES_AS_UPDATED => false]);
+echo $person->isUpdatedValue('firstName'); // output false
+echo $person->getValue('tattoos')->getValue(0)->isUpdatedValue('type'); // output false
+```
+## flagObjectAsLoaded
+#### Summary
+Define if imported object will be flagged as loaded.  
+In fact the real name of this preference in source code is `flagObjectAsUpdated` but this is a mistake, it will be updated in new version. If you use constant you don't have to take care of it.
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | true |
+| **availability** | import |
+| **constant** | `Interfacer::FLAG_OBJECT_AS_LOADED` |
+#### Example
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = json_decode('{"id":1,"firstName":"John","tattoos":[{"type":"dragon","location":"arm"}]}');
+$person = $stdInterfacer->import($stdObject);
+echo $person->isLoaded(); // output true
+echo $person->getValue('tattoos')->getValue(0)->isLoaded(); // output true
+
+$stdObject = json_decode('{"id":2,"firstName":"Jane","tattoos":[{"type":"dragon","location":"arm"}]}');
+$person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_OBJECT_AS_LOADED => false]);
+echo $person->isLoaded(); // output false
+echo $person->getValue('tattoos')->getValue(0)->isLoaded(); // output true
+```
+## mergeType
+#### Summary
+Define the merge type used during import. This preference is available only via model or interfacer (`import()`), not via comhon object (`fill()`).  
+There are three merge type : 
+* **merge** : 
+If imported object has id, try to find instance of comhon object with same id in `MainObjectCollection`.
+   * If found, get existing comhon object and merge imported values with existing values.
+   * otherwise create new instance and populate it.
+* **overwrite** : 
+If imported object has id, try to find instance of comhon object with same id in `MainObjectCollection`. 
+   * If found, get existing comhon object, delete existing values and populate it. 
+   * otherwise create new instance and populate it.
+* **no merge** : 
+create new instance and populate it even if instance with same id already exists in `MainObjectCollection`.
+#### Description
+|||
+| :--- | :--- |
+| **type** | enumeration (1,2,3) (`Interfacer::MERGE`,`Interfacer::OVERWRITE`,`Interfacer::NO_MERGE`) |
+| **default** | `Interfacer::MERGE` |
+| **availability** | import |
+| **constant** | `Interfacer::MERGE_TYPE` |
+#### Example
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+```
+### TODO define when objects are add automatically in MainObjectCollection
+### TODO inheritance key + foreign inheritance key
 ### DEPRECATED
 
 ```PHP
