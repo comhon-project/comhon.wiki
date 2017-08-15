@@ -142,7 +142,7 @@ Example of a right serialized sql serialization :
 * the type of serialization (see previous section to known allowed serializations)
 * the settings description, or an id that reference a serialized serialization settings. Description and id cannot coexist, you have to choose one of them. Here are the two differents ways :  
 
-1\. describe directly your serialization settings (see corresponding manifest to know how to describe your serialization)
+1\. describe directly your serialization settings in `value` node (see corresponding manifest to know how to describe your serialization)
 ```XML
 <manifest version="2.0">
     <serialization type="jsonFile">
