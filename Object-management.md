@@ -1,6 +1,6 @@
 # Table of contents
 1. [Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
-   1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
+1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
 1. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
 1. [Object deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
 1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
@@ -59,10 +59,63 @@ $object = $objectCollection->getObject('two', 'Person'); // return null
 $objectCollection->hasObject('one', 'House');            // return false
 $object = $objectCollection->getObject('one', 'House');  // return null
 ```
-## Main Object Collection
-MainObjectCollection is a singleton that store all deserialized (loaded) and imported objects. This singleton is usefull to know which object already exists and avoid redundants deserializations.
+# Main Object Collection
+`MainObjectCollection` is a singleton that extends `ObjectCollection`. It store automatically objects with `MainModel` having id property(ies). This singleton is useful to know which object already exists and avoid redundant deserializations.  
+
+To retrieve an object call : 
 ```PHP
-$object = MainObjectCollection::getInstance()->getObject('an_id', 'a_model_name');
+$object = MainObjectCollection::getInstance()->getObject('an_id', 'a_model_name'); // null if object not found
+```
+Objects are automatically added when : 
+* object is deserialized (see [deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization) section)
+```PHP
+$model = ModelManager::getInstance()->getInstanceModel('person');
+
+$person1 = MainObjectCollection::getInstance()->getObject(1, 'person'); // null
+$person2 = $model->loadObject(1);
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+
+echo $person2 === $person3 ? 'same instance' : 'different instance';
+// output 'same instance'
+```
+* when import interfaced object (see [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import) section)
+```PHP
+$model = ModelManager::getInstance()->getInstanceModel('person');
+$stdInterfacer = new StdObjectInterfacer();
+$stdOject = json_decode('{"id":1,"firstName":"John"}');
+
+$person1 = MainObjectCollection::getInstance()->getObject(1, 'person'); // null
+$person2 = $stdInterfacer->import($stdOject, $model);
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+
+echo $person2 === $person3 ? 'same instance' : 'different instance';
+// output 'same instance'
+```
+* when you set id of an object
+```PHP
+$person1 = MainObjectCollection::getInstance()->getObject(1, 'person'); // null
+$person2 = new Object('person');
+$person2->setValue('id', 1);
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+
+echo $person2 === $person3 ? 'same instance' : 'different instance';
+// output 'same instance'
+```
+Note that if an instance is already added in `MainObjectCollection` it will not be replaced.
+```PHP
+$person = new Object('person');
+$person->setValue('id', 1);
+
+$person2 = new Object('person');
+$person2->setValue('id', 1);
+
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+
+echo $person === $person3 ? 'same instance' : 'different instance';
+// output 'same instance'
+
+echo $person2 === $person3 ? 'same instance' : 'different instance';
+// output 'different instance'
 ```
 # Object serialization
 Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a serialization.  
@@ -86,24 +139,25 @@ $object->save(SqlTable::UPDATE);
 # Object deserialization
 Whatever is your serialzation you just have to call one function `loadObject()` to deserialize your object. Obviously the model associated to your object must have a serialization. When you load an object this object is stored in MainObjectCollection.  
 ```PHP 
-$object = $modelOne->loadObject('12');
+$model = ModelManager::getInstance()->getInstanceModel('a_model_name');
+$object = $model->loadObject('an_id');
 
 // if your model has several id properties you must specify them in a json encoded array 
 // order of values must be the same as order of id properties in manifest
-$object = $modelTwo->loadObject('[1,1501774389]');
+$object = $modelTwo->loadObject('["an_id_1","an_id_2"]');
 ```
 Thanks to MainObjectCollection if an object has already been loaded it will not be loaded again (except if you force it).
 
 ```PHP
 // load object
-$object = $modelOne->loadObject('12');
+$object = $model->loadObject('12');
 
 // return same instance object retrieve from MainObjectCollection
-$object = $modelOne->loadObject('12');
+$object = $model->loadObject('12');
 
 // like previous instruction but force to call deserialization 
 // and merge current object instance with serialized object
-$object = $modelOne->loadObject('12', true);
+$object = $model->loadObject('12', true);
 ```
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
@@ -352,10 +406,23 @@ echo $stdInterfacer->toString($stdObject);
 $stdObject = $stdInterfacer->export($person, [Interfacer::DATE_TIME_ZONE => 'UTC']);
 echo $stdInterfacer->toString($stdObject);
 // output '{"firstName":"John","birthDate":"1988-09-16T14:30:00+00:00"}'
+
+// import dateTime that doesn't specify it time zone (Y-m-d H:i:s)
+$stdObject = json_decode('{"firstName":"John","birthDate":"1988-09-16 16:30:00"}');
+
+$person = $stdInterfacer->import($stdObject, [Interfacer::DATE_TIME_ZONE => 'Europe/Paris']);
+echo $person->getValue($stdObject)->format('c');
+// output '1988-09-16T16:30:00+02:00' (+02:00 => 'Europe/Paris')
+
+
+$person = $stdInterfacer->import($stdObject, [Interfacer::DATE_TIME_ZONE => 'UTC']);
+echo $person->getValue($stdObject)->format('c');
+// output '1988-09-16T16:30:00+00:00' (+00:00 => 'UTC')
 ```
 ## updatedValueOnly
 #### Summary
 Define if interfacer have to export only updated values (ids are always exported even if they are not updated).  
+This preference is applied only on current exported object. If there are "sub"-objects in current exported object, all values (of these sub-objects) will be exported even if they are not flagged as updated.
 This preference is used typically for sql serialization.  
 #### Description
 |||
@@ -583,29 +650,9 @@ echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
 
-### TODO define when objects are add automatically in MainObjectCollection
 ### TODO inheritance key + foreign inheritance key
 ### TODO cast
 ### DEPRECATED
-
-```PHP
-// merge (type merge is used by default if you don't specify it)
-// if an object with same model and same id is found in MainObjectCollection get this instance 
-// otherwise create a new one
-// finally merge retrieved (or created) object with values to import
-$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::MERGE);
-
-// overwrite
-// if an object with same model and same id is found in MainObjectCollection get this instance and erase all values 
-// otherwise create a new one
-// finally fill retrieved (or created) object with values to import
-$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::OVERWRITE);
-
-// no merge
-// create a new instance even if an instance exists in MainObjectCollection
-// finally fill created object with values to import
-$person = $personModel->fromOject(json_decode('{"id":1,"firstName":"john","lastName":"doe"}'), Model::NO_MERGE);
-```
 
 # Date time management
 We have seen in [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime](http://php.net/manual/fr/class.datetime.php). Using [DateTime](http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
