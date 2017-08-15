@@ -78,7 +78,7 @@ $person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
 ```
-* when import interfaced object (see [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import) section)
+* when import interfaced object (see [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing) section)
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('person');
 $stdInterfacer = new StdObjectInterfacer();
