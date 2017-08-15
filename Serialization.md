@@ -138,7 +138,10 @@ Example of a right serialized sql serialization :
 ```
 [Comhon!]() is optimized to load only one time serializations. For example if you have two tables that refer the same database, and if you use them in a single script execution, tables will share the same instance of database.
 ## serialization node
-`serialization` node describe your serialization settings and there are two way to define your serialization settings :  
+`serialization` node describe your serialization settings. More exactly there are three informations to identify. 
+* the type of serialization (see previous section to known allowed serializations)
+* the settings description, or an id that reference a serialized serialization settings. Description and id cannot coexist, you have to choose one of them. Here are the two differents ways :  
+
 1\. describe directly your serialization settings (see corresponding manifest to know how to describe your serialization)
 ```XML
 <manifest version="2.0">
@@ -176,6 +179,28 @@ Example of a right serialized sql serialization :
     }
 }
 ```
+* the inheritance key (optional)
+
+this information is used if you have several models that have the same serialization. It permit to bind model with deserialized object.
+
+For example you have a table `person` with a column `sex` that permit to differentiate men and women, and you have defined manifests of `woman` and `man` that extends `person`. You have to define inheritance key as `sex` to bind `woman` or `man` model to deserialized object.
+```XML
+<manifest version="2.0">
+    <serialization type="sqlTable" inheritanceKey="sex" id="person"/>
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "version": "2.0",
+    "serialization": {
+        "type": "sqlTable",
+        "inheritanceKey": "sex",
+        "id": "person"
+    }
+}
+```
+Note that `inheritanceKey` value of deserialized object must be an existing model name.
 ## properties node
 `properties` node is a list of properties. Each property node refer to a property in corresponding Model.  
 For the following explanations we will build a serialization `Person` like example.
