@@ -653,6 +653,7 @@ echo $person === $importedPerson ? 'same instance' : 'different instance';
 ### Conversely register person, can retreive with woman if specified in parameters
 ### TODO inheritance key + foreign inheritance key
 ### TODO cast
+### TODO serializationNameS
 
 ## Database time zone
 For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
