@@ -1,7 +1,7 @@
 # Table of Contents
 1. [Serialization list](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-list)
 1. [Serialization description](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-description)
-   1. [Managed serializations](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#managed-serializations)
+   1. [Managed serializations settings](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#managed-serializations-settings)
    1. [serialization node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-node)
    1. [properties node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#properties-node)
       1. [Serialization name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-name)
@@ -40,7 +40,7 @@ As you can see the list permit to associate a name to a serialization path. Each
 # Serialization description
 A Serialization is attached to a model and permit to serialize/deserialize (save/load) object in/from a specific input/output. For example I have defined a manifest `Person` and I want to serialize persons in sql database; I have to define table name and database connection.
 
-Serialization settings are described by their own manifest (for example for sql database serialization, there is a manifest `sqlDatabase` and a manifest `sqlTable`). All allowed serializations are referenced in manifest list in `Comhon/Manifest/Collection/Serialization/serializationList.json` file.  
+Serialization settings are described by their own manifest (for example for sql database serialization, there is a manifest `sqlDatabase` and a manifest `sqlTable`). All allowed serializations are described in next section.  
 
 You have to specify the manifest serialization version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
 
@@ -61,12 +61,75 @@ Serializations can be defined in XML or JSON format. For each example we will il
 * serialization node describe your serialization settings
 * properties node describe some needed properties informations for serialization
 
-## Managed serializations
-* table in sql database : `sqlTable` (local or distant)  
-* json file : `jsonFile` (local)  
-* xml file : `xmlFile` (local)  
+## Managed serializations settings
+### File 
+There are currently two supported formats : JSON and XML.
+#### JSON file 
+this serialization permit to store objects in JSON files in local file system. The model name that correspond to this serialization is `jsonFile`.  
+`jsonFile` is described in manifest `Comhon/Manifest/Collection/Manifest/JsonFile/manifest.json`  
+#### XML file
+this serialization permit to store objects in XML files in local file system. The model name that correspond to this serialization is `xmlFile`.  
+`xmlFile` is described in manifest `Comhon/Manifest/Collection/Manifest/XmlFile/manifest.json`  
+#### Manifest explanation
+JSON and XML manifests are exactly the same. they have two properties : 
+* `saticPath` that define the folder where objects will be stored
+* `staticName` that define the file name of all saved objects
 
+each object will be saved in intermediate folder identified by the object id.
+
+For example if you have an XML file serialization : 
+```JSON
+{
+    "saticPath": "/asolute/path/to/a/folder",
+    "staticName": "file_name.json"
+}
+```
+and you want to serialize an object with id `an_id`, file will be saved at : 
+```
+/asolute/path/to/a/folder/an_id/file_name.json
+```
+
+### Sql Table
+this serialization permit to store objects in sql table in local or distant database. The model name that correspond to this serialization is `sqlTable`.  
+`sqlTable` is described in manifest `Comhon/Manifest/Collection/Manifest/SqlTable/manifest.json` and is linked to another manifest `sqlDatabase` that is described in manifest `Comhon/Manifest/Collection/Manifest/SqlDatabase/manifest.json`. Actually if you take a look at `sqlTable` manifest you will see a property `database` with type `sqlDatabase`.  
+
+`sqlTable` and `sqlDatabase` have their own serialization file. They are respectively : 
+* `Comhon/Manifest/Collection/Serialization/SqlTable/manifest.json`
+* `Comhon/Manifest/Collection/Serialization/SqlDatabase/manifest.json`.
+
+In these files you will find in which folder you have to serialize your tables and databases informations. They are respectively : 
+* `/var/data/table`
+* `/var/data/database`
+
+Currently there are no configurations to customize these paths but you can edit manifest serializations and put your own path.  
+But you have to be careful if you update [Comhon!]() (for example for a newer version), it could overwrite your modifications. 
+
+Example of a right serialized sql serialization : 
+* A table file `/var/data/table/my_table_name/table.json`
+```JSON
+{
+    "name": "my_table_name",
+    "database": "my_db"
+}
+```
+* A database file `/var/data/table/my_db/database.json`
+```JSON
+{
+    "id": "my_db",
+    "DBMS": "mysql",
+    "host": "localhost",
+    "name": "database",
+    "user": "my_user",
+    "password": "my_passord",
+    "options": {
+        "charset": "utf8",
+        "timezone": "UTC"
+    }
+}
+```
+[Comhon!]() is optimized to load only one time serializations. For example if you have two tables that refer the same database, and if you use them in a single script execution, tables will share the same instance of database.
 ## serialization node
+serialization node describe your serialization settings.  
 There is two way to define your serialization settings :  
 1\. describe directly your serialization settings (see corresponding manifest to know how to describe your serialization)
 ```XML
@@ -134,7 +197,7 @@ some serialization doesn't manage certain characters so you can replace a proper
 ```
 
 ### Aggregation
-Aggregation is a way to associate a model to others models by matching properties. This information is used only for `slqTable` serialization. For example model `Person` has a foreign property `homes` (see [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page), model `Home` has it own serialization and would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so aggregation would refer `owner` and look like :   
+Aggregation is a way to associate a model to others models by matching properties. This information is used only for `slqTable` serialization, actually it permit to make automatic `join` between sql tables when it's needed (typically during [request](https://github.com/comhon-project/comhon/wiki/Objects-request-api)). For example model `Person` has a foreign property `homes` (see [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) example), model `home` has it own serialization and would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so aggregation would refer `owner` and look like :   
 ```XML
 <manifest version="2.0">
     <serialization type="sqlTable" id="person"/>
