@@ -93,6 +93,10 @@ and you want to serialize an object with id `an_id`, file will be saved at :
 this serialization permit to store objects in sql table in local or distant database. The model name that correspond to this serialization is `sqlTable`.  
 `sqlTable` is described in manifest `Comhon/Manifest/Collection/Manifest/SqlTable/manifest.json` and is linked to another manifest `sqlDatabase` that is described in manifest `Comhon/Manifest/Collection/Manifest/SqlDatabase/manifest.json`. Actually if you take a look at `sqlTable` manifest you will see a property `database` with type `sqlDatabase`.  
 
+In `sqlDatabase` manifest you can see a property `DBMS`, it permit to identify your database management system. [Comhon!]() currently manage followings DBMS : 
+* mysql
+* pgsql
+
 `sqlTable` and `sqlDatabase` have their own serialization file. They are respectively : 
 * `Comhon/Manifest/Collection/Serialization/SqlTable/manifest.json`
 * `Comhon/Manifest/Collection/Serialization/SqlDatabase/manifest.json`.
