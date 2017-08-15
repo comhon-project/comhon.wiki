@@ -58,8 +58,8 @@ Serializations can be defined in XML or JSON format. For each example we will il
     "properties"    : []
 }
 ```
-* serialization node describe your serialization settings
-* properties node describe some needed properties informations for serialization
+* `serialization` node describe your serialization settings
+* `properties` node describe some needed properties informations for serialization
 
 ## Managed serializations settings
 ### File 
@@ -133,8 +133,7 @@ Example of a right serialized sql serialization :
 ```
 [Comhon!]() is optimized to load only one time serializations. For example if you have two tables that refer the same database, and if you use them in a single script execution, tables will share the same instance of database.
 ## serialization node
-serialization node describe your serialization settings.  
-There is two way to define your serialization settings :  
+`serialization` node describe your serialization settings and there are two way to define your serialization settings :  
 1\. describe directly your serialization settings (see corresponding manifest to know how to describe your serialization)
 ```XML
 <manifest version="2.0">
@@ -173,7 +172,7 @@ There is two way to define your serialization settings :
 }
 ```
 ## properties node
-Properties node is a list of properties. Each property node refer to a property in corresponding Model.  
+`properties` node is a list of properties. Each property node refer to a property in corresponding Model.  
 For the following explanations we will build a serialization `Person` like example.
 ### Serialization name
 some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
