@@ -395,7 +395,7 @@ advantages :
 }
 ```
 ## Inheritance
-A model can extends another one. All properties of parent model are added to inherited model. Inherited model can overrider an existing property in parent model. Inheritance can be defined on manifests and on local types.
+A model can extends another one. All properties of parent model are added to inherited model. Inherited model can override an existing property in parent model. Inheritance can be defined on manifests and on local types.
 
 Before we have defined a property `sex` with an enumeration, but another way to do is to define a model `Man` and `Woman` that extends `Person`.
 ```XML
