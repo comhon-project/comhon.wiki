@@ -118,7 +118,7 @@ echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
 # Object serialization
-Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a serialization.  
+Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a defined [serialization](https://github.com/comhon-project/comhon/wiki/Serialization).  
 ```PHP 
 $object->save();
 ```  
@@ -649,26 +649,10 @@ echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
-
+### TODO explain inherithance in object collection, woman registered, person can retrieve object (with same instance).
+### Conversely register person, can retreive with woman if specified in parameters
 ### TODO inheritance key + foreign inheritance key
 ### TODO cast
-### DEPRECATED
-
-# Date time management
-We have seen in [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started) page that a simple model `dateTime` exists so a property can have a type `dateTime`. A value with type `dateTime` will be an instance of [DateTime](http://php.net/manual/fr/class.datetime.php). Using [DateTime](http://php.net/manual/fr/class.datetime.php) is a good practice, there are many date and time related functions and it can handle time zones.
-
-## Import and export
-When you import or export object you can specify an optional parameter that define time zone that you want to work with (by default your [PHP time zone](http://php.net/manual/fr/function.date-default-timezone-get.php) is used).
-```PHP
-// see php DateTime Constructor to know supported date time string formats
-// use ISO 8601 format is a good practice
-$person = $personModel->fromOject(json_decode('{"birthDate":"1988-05-01T14:53:54+02:00"}'), Model::MERGE, 'Europe/Paris');
-
-$date = $person->getValue('birthDate'); // return instance of DateTime
-
-// dateTime values are always exported in ISO 8601 format to encourage good practice
-$person->toXml(false, 'Europe/Paris');
-```
 
 ## Database time zone
 For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
