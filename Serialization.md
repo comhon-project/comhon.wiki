@@ -5,7 +5,7 @@
       1. [File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#file)
          1. [JSON File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#json-file)
          1. [XML File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#xml-file)
-         1. [Manifest explanation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/manifest-explanation)
+         1. [Manifest explanation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#manifest-explanation)
       1. [Sql Table](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#sql-table)
    1. [serialization node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-node)
    1. [properties node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#properties-node)
