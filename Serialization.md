@@ -296,7 +296,7 @@ If a model inherit from another, it will inherit it serialization too. So if you
 # Serialization Person example
 ```XML
 <manifest version="2.0">
-        <serialization type="sqlTable" id="person"/>
+        <serialization type="sqlTable" inheritanceKey="sex" id="person"/>
         <properties>
             <firstName serializationName="first_name"/>
             <birthPlace serializationName="birth_place"/>
@@ -321,6 +321,7 @@ If a model inherit from another, it will inherit it serialization too. So if you
     "version": "2.0",
     "serialization": {
         "type": "sqlTable",
+        "inheritanceKey": "sex",
         "id": "person"
     },
     "properties": {
