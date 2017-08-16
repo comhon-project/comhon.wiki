@@ -45,20 +45,47 @@ Example of an Object Collection structure :
 ```
 Example of usage : 
 ```PHP
-$lPersonOne; // consider object already exists, has a model Person and has an id 'one'
+$person = new Object('person');
+$person->setId('one');
 
 $objectCollection = new OjectCollection();
-$objectCollection->addObject($lPersonOne);
+$objectCollection->addObject($person);
 
-$objectCollection->hasObject('one', 'Person');           // return true
-$object = $objectCollection->getObject('one', 'Person'); // return object previously added
+$objectCollection->hasObject('one', 'person');           // return true
+$object = $objectCollection->getObject('one', 'person'); // return object previously added
 
-$objectCollection->hasObject('two', 'Person');           // return false
-$object = $objectCollection->getObject('two', 'Person'); // return null
+$objectCollection->hasObject('two', 'person');           // return false
+$object = $objectCollection->getObject('two', 'person'); // return null
 
-$objectCollection->hasObject('one', 'House');            // return false
-$object = $objectCollection->getObject('one', 'House');  // return null
+$objectCollection->hasObject('one', 'house');            // return false
+$object = $objectCollection->getObject('one', 'house');  // return null
 ```
+## Inheritance
+To explain inheritance in Object Collection let's start with an example.  
+We have two models, `man` that inherit from `person`. All these models have the same serialization.
+if an Object with model `man` is added in Object Collection, you can access it by using model name `person`.
+```PHP
+$man = new Object('man');
+$man->setId('one');
+
+$objectCollection = new OjectCollection();
+$objectCollection->addObject($man);
+
+$objectCollection->hasObject('one', 'person'); // return true
+$object = $objectCollection->getObject('one', 'person'); // return object previously added
+```
+It works in the other way
+```PHP
+$person = new Object('person');
+$person->setId('two');
+
+$objectCollection = new OjectCollection();
+$objectCollection->addObject($person);
+
+$objectCollection->hasObject('two', 'man'); // return true
+$object = $objectCollection->getObject('two', 'man'); // return object previously added
+```
+Note that it is possible only if models have the same serialization.
 # Main Object Collection
 `MainObjectCollection` is a singleton that extends `ObjectCollection`. It store automatically objects with `MainModel` having id property(ies). This singleton is useful to know which object already exists and avoid redundant deserializations.  
 
@@ -649,8 +676,6 @@ echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
-### TODO explain inherithance in object collection, woman registered, person can retrieve object (with same instance).
-### Conversely register person, can retreive with woman if specified in parameters
 ### TODO inheritance key + foreign inheritance key
 ### TODO cast
 ### TODO serializationNameS
