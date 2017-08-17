@@ -7,7 +7,7 @@
 1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
    1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
       1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
-      1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#Inheritance)
+      1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance)
          1. [Object properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-properties)
          1. [Foreign properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties)
    1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
