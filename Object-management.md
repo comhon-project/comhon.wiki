@@ -1,13 +1,14 @@
 # Table of contents
+1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#preamble)
 1. [Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
 1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
 1. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
 1. [Object deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
 1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
-   1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
-      1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
    1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
       1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
+   1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
+      1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
    1. [Interfacing preferences](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#interfacing-preferences)
       1. [privateContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#privatecontext)
       1. [serialContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#serialcontext)
@@ -23,7 +24,8 @@
 1. [Date time management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#date-time-management)
    1. [Import and export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import-and-export)
    1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
-
+# Preamble
+For the most of following examples we will use `person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `man` and `woman` too that inherit from `person`. We suppose that these three models have the same serialization.
 # Object Collection
 An Object Collection permit to store objects and find them in constant time. Objects are grouped by model and by id. Obviously an object without id property cannot be stored in Object Collection.
 
@@ -46,44 +48,43 @@ Example of an Object Collection structure :
 Example of usage : 
 ```PHP
 $person = new Object('person');
-$person->setId('one');
+$person->setId(1);
 
 $objectCollection = new OjectCollection();
 $objectCollection->addObject($person);
 
-$objectCollection->hasObject('one', 'person');           // return true
-$object = $objectCollection->getObject('one', 'person'); // return object previously added
+$objectCollection->hasObject(1, 'person');           // return true
+$object = $objectCollection->getObject(1, 'person'); // return object previously added
 
-$objectCollection->hasObject('two', 'person');           // return false
-$object = $objectCollection->getObject('two', 'person'); // return null
+$objectCollection->hasObject(2, 'person');           // return false
+$object = $objectCollection->getObject(2, 'person'); // return null
 
-$objectCollection->hasObject('one', 'house');            // return false
-$object = $objectCollection->getObject('one', 'house');  // return null
+$objectCollection->hasObject(1, 'house');            // return false
+$object = $objectCollection->getObject(1, 'house');  // return null
 ```
 ## Inheritance
-To explain inheritance in Object Collection let's start with an example.  
-We have two models, `man` that inherit from `person`. All these models have the same serialization.
-if an Object with model `man` is added in Object Collection, you can access it by using model name `person`.
+To explain inheritance in Object Collection let's start with an example. We remind that, `man` that inherit from `person` and these models have the same serialization.  
+If an Object with model `man` is added in Object Collection, you can access it by using model name `person`.
 ```PHP
 $man = new Object('man');
-$man->setId('one');
+$man->setId(1);
 
 $objectCollection = new OjectCollection();
 $objectCollection->addObject($man);
 
-$objectCollection->hasObject('one', 'person'); // return true
-$object = $objectCollection->getObject('one', 'person'); // return object previously added
+$objectCollection->hasObject(1, 'person'); // return true
+$object = $objectCollection->getObject(1, 'person'); // return object previously added
 ```
 It works in the other way
 ```PHP
 $person = new Object('person');
-$person->setId('two');
+$person->setId(2);
 
 $objectCollection = new OjectCollection();
 $objectCollection->addObject($person);
 
-$objectCollection->hasObject('two', 'man'); // return true
-$object = $objectCollection->getObject('two', 'man'); // return object previously added
+$objectCollection->hasObject(2, 'man'); // return true
+$object = $objectCollection->getObject(2, 'man'); // return object previously added
 ```
 Note that it is possible only if models have the same serialization.
 # Main Object Collection
@@ -177,14 +178,14 @@ Thanks to MainObjectCollection if an object has already been loaded it will not 
 
 ```PHP
 // load object
-$object = $model->loadObject('12');
+$object = $model->loadObject(12);
 
 // return same instance object retrieve from MainObjectCollection
-$object = $model->loadObject('12');
+$object = $model->loadObject(12);
 
 // like previous instruction but force to call deserialization 
 // and merge current object instance with serialized object
-$object = $model->loadObject('12', true);
+$object = $model->loadObject(12, true);
 ```
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
@@ -197,7 +198,85 @@ Interfacing consist to import entry in specific format to populate a comhon obje
 | XMLInterfacer | XML | [DOMElement](http://php.net/manual/en/class.domelement.php) |
 
 All interfacers extends `Interfacer` so they are very similar and have the same management. We will give example with a random interfacer but keep in mind that every examples are possible with all interfacers.
+## export
+Let's start with an example
+```PHP
+// create object that will be exported and add simple values
+$person = new Object('man');
+$person->setValue('id', 1); // by setting id, object is added in MainObjectCollection
+$person->setValue('firstName', 'John');
+$person->setValue('lastName', 'Doe');
 
+// create and add mother value
+$woman = new Object('woman');
+$woman->setValue('id', 2); // by setting id, object is added in MainObjectCollection
+$woman->setValue('firstName', 'Jane');
+$woman->setValue('lastName', 'Doe');
+$person->setValue('mother', $woman);
+
+// create and add children values
+$childOne = new Object('woman');
+$childOne->setValue('id', 3); // by setting id, object is added in MainObjectCollection
+
+$childTwo = new Object('man');
+$childTwo->setValue('id', 4); // by setting id, object is added in MainObjectCollection
+
+$children = $person->initValue('children');
+$children->pushValue($childOne);
+$children->pushValue($childTwo);
+
+// create and add bodyArts values
+$tattooOne = new Object('tattoo');
+$tattooOne->setValue('type', 'dragon');
+$tattooOne->setValue('location', 'back');
+
+$tattooTwo = new Object('tattoo');
+$tattooTwo->setValue('type', 'flower');
+$tattooTwo->setValue('location', 'arm');
+
+$bodyArts = $person->initValue('bodyArts');
+$bodyArts->pushValue($tattooOne);
+$bodyArts->pushValue($tattooTwo);
+```
+Now object is built, we can export it
+```PHP
+$XMLInterfacer = new XMLInterfacer();
+
+// via interfacer
+$exportedStdObject = $XMLInterfacer->export($person); // return instance of DOMNode
+
+// via comhon object
+$exportedStdObject = $person->export($XMLInterfacer); // return instance of DOMNode
+
+// via model (be careful when you use this method, $model and $person model must match)
+$exportedStdObject = $model->export($person, $XMLInterfacer); // return instance of DOMNode
+
+// stringify exported object
+$xml = $XMLInterfacer->toString($exportedStdObject); // return XML string
+echo $xml;
+```
+output :
+```XML
+<person id="1" firstName="John" lastName="Doe">
+    <bodyArts>
+        <bodyArt type="dragon" location="back" __inheritance__="tattoo"/>
+        <bodyArt type="flower" location="arm" __inheritance__="tattoo"/>
+    </bodyArts>
+    <mother>2</mother>
+    <children>
+        <child id="3" __inheritance__="man"/>
+        <child id="4" __inheritance__="woman"/>
+    </children>
+</person>
+```
+### Foreign properties export
+As you can see in previous example, value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous. If exported object had several id properties, it would be exported has JSON encoded array.  
+Children are foreign too, but exported node is not a simple id value, we will explain why in following section.
+### Inheritance
+#### Object properties
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `bodyArt` type. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `bodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
+#### Foreign properties
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `person` type. And In previous example we have added `woman` and `man` objects. Actually we can add them because they inherit from `person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
 ## import
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('person');
@@ -221,13 +300,28 @@ echo $person->getValue('firstName'); // output 'John'
 echo $person->getValue('lastName'); // output 'Doe'
 ```
 ### Foreign properties import
-When a value corresponding to a foreign property is imported it's only an id. Import will automaticaly try to find if referenced object exists in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance otherwise it will create a new object.
+When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information. Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
+To explain described behavior we add an id property `id` to `bodyArt` and we add a foreign property `foreignTattoo` with type `tattoo` to `person`. It doesn't make sens in model but do not take this into account, it's just an example
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('person');
-$stdOject = json_decode('{"id":1,"firstName":"John","lastName":"Doe","mother":2,"children":[3,4]}');
+$stdOject = json_decode('{
+    "id": 10,
+    "firstName": "John",
+    "lastName": "Doe",
+    "mother": 20,
+    "children": [
+        {"__inheritance__": "man","id": 30},
+        {"__inheritance__": "woman","id": 40}
+    ],
+    "bodyArts": [
+        {"__inheritance__":"tattoo","id":1,"type":"dragon","location":"back"},
+        {"__inheritance__":"tattoo","id":2,"type":"flower","location":"arm"}
+    ],
+    "foreignTattoo":1
+}');
 
 $woman = new Object($model);
-$woman->setValue('id', 2);
+$woman->setValue('id', 20); // by setting id, object is added in MainObjectCollection
 $woman->setValue('firstName', 'Jane');
 $woman->setValue('lastName', 'Doe');
 
@@ -235,45 +329,19 @@ $stdInterfacer = new StdObjectInterfacer();
 
 $importedPerson = $stdInterfacer->import($stdOject, $model); // return instance of ComhonObject
 echo $importedPerson->getValue('children')->getValue(1)->getValue('id');
-// output 4
+// output 40
+
 echo $importedPerson->getValue('mother')->getValue('firstName');
 // output 'Jane'
 echo $woman === $importedPerson->getValue('mother') ? 'same instance' : 'different instance';
 // output 'same instance'
+
+echo $importedPerson->getValue('foreignTattoo')->getValue('type');
+// output 'dragon'
+echo $importedPerson->getValue('foreignTattoo') === $importedPerson->getValue('bodyArts')->getValue(0)
+        ? 'same instance' : 'different instance';
+// output 'same instance'
 ```
-## export
-```PHP
-$model; // we take model previously instanciated in import
-$person; // we take person previously set in import
-
-$XMLInterfacer = new XMLInterfacer();
-
-// via interfacer
-$exportedStdObject = $XMLInterfacer->export($person); // return instance of DOMNode
-
-// via comhon object
-$exportedStdObject = $person->export($XMLInterfacer); // return instance of DOMNode
-
-// via model (be careful when you use this method, $model and $person model must match)
-$exportedStdObject = $model->export($person, $XMLInterfacer); // return instance of DOMNode
-
-// stringify exported object
-$xml = $XMLInterfacer->toString($exportedStdObject); // return XML string
-echo $xml;
-```
-output :
-```XML
-<person id="1" firstName="John" lastName="Doe">
-    <mother>2</mother>
-    <children>
-        <child>3</child>
-        <child>4</child>
-    </children>
-</person>
-```
-### Foreign properties export
-As you can see in previous example, value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous.
-
 # Interfacing preferences
 You can define some preferences to apply during interfacing. All preferences have their constantes defined in `Interfacer` class to permit you to find them easily.
 
@@ -499,19 +567,19 @@ $tattooTwo = new Object('tattoo');
 $tattooTwo->setValue('type', 'flower');
 $tattooTwo->setValue('location', 'arm');
 
-$tattoos = $person->initValue('tattoos');
-$tattoos->pushValue($tattooOne);
-$tattoos->pushValue($tattooTwo);
+$bodyArts = $person->initValue('bodyArts');
+$bodyArts->pushValue($tattooOne);
+$bodyArts->pushValue($tattooTwo);
 
 $stdInterfacer = new StdObjectInterfacer();
 $filter = [
-    'person' => ['id', 'tattoos'],
+    'person' => ['id', 'bodyArts'],
     'tattoo' => ['type'],
 ];
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::PROPERTIES_FILTERS => $filter]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"tattoos":[{"type":"dragon"},{"type":"flower"}]}'
+// output '{"id":1,"bodyArts":[{"type":"dragon","__inheritance__": "tattoo"},{"type":"flower","__inheritance__":"tattoo"}]}'
 ```
 ## flattenValues
 #### Summary
@@ -534,14 +602,14 @@ $tattooOne = new Object('tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'arm');
 
-$tattoos = $person->initValue('tattoos');
-$tattoos->pushValue($tattooOne);
+$bodyArts = $person->initValue('bodyArts');
+$bodyArts->pushValue($tattooOne);
 
 $stdInterfacer = new StdObjectInterfacer();
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::FLATTEN_VALUES => true]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"firstName":"John","tattoos":"[{\"type\":\"dragon\",\"location\":\"arm\"}]"}'
+// output '{"id":1,"firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"tattoo\"}]"}'
 ```
 ## exportMainForeignObjects
 #### Summary
@@ -592,15 +660,15 @@ Define if imported values will be flagged as updated.
 ```PHP
 $stdInterfacer = new StdObjectInterfacer();
 
-$stdObject = json_decode('{"id":1,"firstName":"John","tattoos":[{"type":"dragon","location":"arm"}]}');
+$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
 $person = $stdInterfacer->import($stdObject);
 echo $person->isUpdatedValue('firstName'); // output true
-echo $person->getValue('tattoos')->getValue(0)->isUpdatedValue('type'); // output true
+echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output true
 
-$stdObject = json_decode('{"id":2,"firstName":"Jane","tattoos":[{"type":"dragon","location":"arm"}]}');
+$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_VALUES_AS_UPDATED => false]);
 echo $person->isUpdatedValue('firstName'); // output false
-echo $person->getValue('tattoos')->getValue(0)->isUpdatedValue('type'); // output false
+echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output false
 ```
 ## flagObjectAsLoaded
 #### Summary
@@ -617,15 +685,15 @@ In fact the real name of this preference in source code is `flagObjectAsUpdated`
 ```PHP
 $stdInterfacer = new StdObjectInterfacer();
 
-$stdObject = json_decode('{"id":1,"firstName":"John","tattoos":[{"type":"dragon","location":"arm"}]}');
+$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
 $person = $stdInterfacer->import($stdObject);
 echo $person->isLoaded(); // output true
-echo $person->getValue('tattoos')->getValue(0)->isLoaded(); // output true
+echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
 
-$stdObject = json_decode('{"id":2,"firstName":"Jane","tattoos":[{"type":"dragon","location":"arm"}]}');
+$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_OBJECT_AS_LOADED => false]);
 echo $person->isLoaded(); // output false
-echo $person->getValue('tattoos')->getValue(0)->isLoaded(); // output true
+echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
 ```
 ## mergeType
 #### Summary
