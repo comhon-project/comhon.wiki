@@ -552,11 +552,8 @@ $tattoo = new Object('person\tattoo');
         <property is_foreign="1" type="array" name="homes">
             <values type="\home" name="home"/>
         </property>
-        <property type="array" name="tattoos">
-            <values type="tattoo" name="tattoo"/>
-        </property>
-        <property type="array" name="piercings">
-            <values type="piercing" name="piercing"/>
+        <property type="array" name="bodyArts">
+            <values type="bodyArt" name="bodyArt"/>
         </property>
     </properties>
 </manifest>
@@ -659,19 +656,11 @@ $tattoo = new Object('person\tattoo');
             "is_foreign": true
         },
         {
-            "name": "tattoos",
+            "name": "bodyArts",
             "type": "array",
             "values": {
-                "type": "tattoo",
-                "name": "tattoo"
-            }
-        },
-        {
-            "name": "piercings",
-            "type": "array",
-            "values": {
-                "type": "piercing",
-                "name": "piercing"
+                "type": "bodyArt",
+                "name": "bodyArt"
             }
         }
     ]
