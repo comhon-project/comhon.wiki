@@ -7,6 +7,9 @@
 1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
    1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
       1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
+      1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#Inheritance)
+         1. [Object properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-properties)
+         1. [Foreign properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties)
    1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
       1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
    1. [Interfacing preferences](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#interfacing-preferences)
@@ -300,7 +303,7 @@ echo $person->getValue('firstName'); // output 'John'
 echo $person->getValue('lastName'); // output 'Doe'
 ```
 ### Foreign properties import
-When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information. Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
+When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
 To explain described behavior we add an id property `id` to `bodyArt` and we add a foreign property `foreignTattoo` with type `tattoo` to `person`. It doesn't make sens in model but do not take this into account, it's just an example
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('person');
