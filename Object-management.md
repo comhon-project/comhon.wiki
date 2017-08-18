@@ -244,16 +244,16 @@ Now object is built, we can export it
 $XMLInterfacer = new XMLInterfacer();
 
 // via interfacer
-$exportedStdObject = $XMLInterfacer->export($person); // return instance of DOMNode
+$exportedPerson = $XMLInterfacer->export($person); // return instance of DOMNode
 
 // via comhon object
-$exportedStdObject = $person->export($XMLInterfacer); // return instance of DOMNode
+$exportedPerson = $person->export($XMLInterfacer); // return instance of DOMNode
 
 // via model (be careful when you use this method, $model and $person model must match)
-$exportedStdObject = $model->export($person, $XMLInterfacer); // return instance of DOMNode
+$exportedPerson = $model->export($person, $XMLInterfacer); // return instance of DOMNode
 
 // stringify exported object
-$xml = $XMLInterfacer->toString($exportedStdObject); // return XML string
+$xml = $XMLInterfacer->toString($exportedPerson); // return XML string
 echo $xml;
 ```
 output :
