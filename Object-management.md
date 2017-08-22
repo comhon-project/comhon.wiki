@@ -197,7 +197,8 @@ $object->save(SqlTable::UPDATE);
 ```  
 
 # Object deserialization
-Whatever is your serialzation you just have to call one function `loadObject()` to deserialize your object. Obviously the model associated to your object must have a serialization. When you load an object this object is stored in MainObjectCollection.  
+Whatever is your serialzation you just have to call a simple function to deserialize your object. Obviously the model associated to your object must have a serialization.
+## Via model
 ```PHP 
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = $model->loadObject('an_id');
@@ -206,7 +207,7 @@ $object = $model->loadObject('an_id');
 // order of values must be the same as order of id properties in manifest
 $object = $modelTwo->loadObject('["an_id_1","an_id_2"]');
 ```
-Thanks to MainObjectCollection if an object has already been loaded it will not be loaded again (except if you force it).
+When you load an object, this object is stored in `MainObjectCollection`. And thanks to `MainObjectCollection` if an object has already been loaded it will not be loaded again (except if you force it).
 
 ```PHP
 // load object
@@ -218,6 +219,45 @@ $object = $model->loadObject(12);
 // like previous instruction but force to call deserialization 
 // and merge current object instance with serialized object
 $object = $model->loadObject(12, true);
+```
+## Via object value
+When an object is loaded, foreign properties of this object that have their own serialization are instanciate but are not loaded. Like in previous section, if a value has already been loaded it will not be loaded again (except if you force it).  
+
+For example you have loaded a `person`, values like `mother` or `children` are instanciated but are not loaded.
+```PHP
+$model = ModelManager::getInstance()->getInstanceModel('person');
+$person = $model->loadObject(1);
+echo $person->isLoaded(); // output true
+
+echo $person->getValue('mother')->isLoaded(); // output false
+echo $person->getValue('children')->isLoaded(); // output false
+```
+### Unique value
+To load a unique value call `loadValue` function : 
+```PHP
+$person->loadValue('mother');
+echo $person->getValue('mother')->isLoaded(); // output true
+```
+### Aggregation value
+* To fully load an aggregation value call `loadValue` function : 
+```PHP
+$person->loadValue('children');
+echo $person->getValue('children')->isLoaded(); // output true
+
+foreach ($person->getValue('children') as $child) {
+    // each child has all values set, and is loaded
+    echo $child->isLoaded(); // output true
+}
+```
+* To load only aggregation ids call `loadAggregationIds` function : 
+```PHP
+$person->loadAggregationIds('children');
+echo $person->getValue('children')->isLoaded(); // output true
+
+foreach ($person->getValue('children') as $child) {
+    // each child has id set, but is not loaded
+    echo $child->isLoaded(); // output false
+}
 ```
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
@@ -843,7 +883,6 @@ echo $person === $person->getValue('bestFriend')->getValue('bestFriend') ? 'same
 // output 'same instance'
 ```
 In general, automatic casts are made during deserialization and import.
-### TODO loadValue loadAggregationValue
 ### TODO serializationNameS
 ### TODO move following section in right place
 # Database time zone
