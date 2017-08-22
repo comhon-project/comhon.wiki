@@ -1,13 +1,14 @@
 # Table of contents
 1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#preamble)
 1. [Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
+   1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance)
 1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
 1. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
 1. [Object deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
 1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
    1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
       1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
-      1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance)
+      1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance-1)
          1. [Object properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-properties)
          1. [Foreign properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties)
    1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
@@ -25,6 +26,9 @@
       1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
       1. [mergeType](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#mergetype)
 1. [Object cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-cast)
+   1. [Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#example)
+   1. [Limitation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#limitation)
+   1. [Automatic cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#automatic-cast)
 1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
 # Preamble
 For the most of following examples we will use `person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `man` and `woman` too that inherit from `person`. We suppose that these three models have the same serialization.
@@ -772,8 +776,6 @@ echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
-### TODO serializationNameS
-### TODO move following section in right place
 # Object cast
 [Comhon!]() allow a kind of cast by affecting a new model to object. The new model must inherit from previous object model. For example you have instanciate an object with model `person` you might cast this object with model `woman`. It's often used automatically with foreign properties and sql serialization.
 ## Example
@@ -841,6 +843,9 @@ echo $person === $person->getValue('bestFriend')->getValue('bestFriend') ? 'same
 // output 'same instance'
 ```
 In general, automatic casts are made during deserialization and import.
+### TODO loadValue loadAggregationValue
+### TODO serializationNameS
+### TODO move following section in right place
 # Database time zone
 For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
 Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
