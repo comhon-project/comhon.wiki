@@ -24,11 +24,12 @@
       1. [flagValuesAsUpdated](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagvaluesasupdated)
       1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
       1. [mergeType](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#mergetype)
+1. [Object cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-cast)
 1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
 # Preamble
 For the most of following examples we will use `person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `man` and `woman` too that inherit from `person`. We suppose that these three models have the same serialization.
 # Object Collection
-An Object Collection permit to store objects and find them in constant time. Objects are grouped by model and by id. Obviously an object without id property cannot be stored in Object Collection.
+An Object Collection permit to store objects and find them quickly and easily. Objects are indexed by model and by id. Obviously an object without id property cannot be stored in Object Collection.
 
 Example of an Object Collection structure : 
 ```
@@ -62,6 +63,22 @@ $object = $objectCollection->getObject(2, 'person'); // return null
 
 $objectCollection->hasObject(1, 'house');            // return false
 $object = $objectCollection->getObject(1, 'house');  // return null
+```
+Be careful if you update your object id, it will not be reindexed (you have to do it yourself if necessary).
+```PHP
+$person = new Object('person');
+$person->setId(1);
+
+$objectCollection = new OjectCollection();
+$objectCollection->addObject($person);
+
+$person->setId(2);
+
+$objectCollection->hasObject(1, 'person');           // return true
+$object = $objectCollection->getObject(1, 'person'); // return object previously added
+
+$objectCollection->hasObject(2, 'person');           // return false
+$object = $objectCollection->getObject(2, 'person'); // return null
 ```
 ## Inheritance
 To explain inheritance in Object Collection let's start with an example. We remind that, `man` that inherit from `person` and these models have the same serialization.  
@@ -129,6 +146,16 @@ $person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
 
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
+```
+Contrary to an instance of `ObjectCollection` that you have instanciated yourself, [Comhon!]() is able to reindex objects in `MainObjectCollection` if their id have been updated.
+```PHP
+$person = new Object('person');
+$person->setValue('id', 1);
+$person2 = MainObjectCollection::getInstance()->getObject(1, 'person'); // return same instance as $person
+
+$person->setValue('id', 2);
+$person2 = MainObjectCollection::getInstance()->getObject(1, 'person'); // return null
+$person2 = MainObjectCollection::getInstance()->getObject(2, 'person'); // return same instance as $person
 ```
 Note that if an instance is already added in `MainObjectCollection` it will not be replaced.
 ```PHP
@@ -745,10 +772,75 @@ echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
-### TODO cast
 ### TODO serializationNameS
 ### TODO move following section in right place
+# Object cast
+[Comhon!]() allow a kind of cast by affecting a new model to object. The new model must inherit from previous object model. For example you have instanciate an object with model `person` you might cast this object with model `woman`. It's often used automatically with foreign properties and sql serialization.
+## Example
+For this example we will assume that model `woman` has an additional property than `person`. This property is `maidenName`.
+```PHP
+$person = new Object('person');
+$person->getModel()->getName(); // output 'person'
+$person->setValue('maidenName', 'Doe'); // throw exception because 'maidenName' doesn't exist in model 'person'
 
+$modelWoman = ModelManager::getInstance()->getInstanceModel('woman');
+
+$person->cast($modelWoman);
+echo $person->getModel()->getName(); // output 'woman'
+$person->setValue('maidenName', 'Doe');
+echo $person->getValue('maidenName'); // output 'Doe'
+```
+## Limitation
+If you have defined your own class `Person` and `Woman`. Model will be updated like we said before but Object will keep same class and it can be confusing.
+```PHP
+$person = new Person();
+$person->getModel()->getName(); // output 'person'
+echo get_class($person); // output 'Your\Namespace\Person'
+
+$modelWoman = ModelManager::getInstance()->getInstanceModel('woman');
+
+$person->cast($modelWoman);
+echo $person->getModel()->getName(); // output 'woman'
+echo get_class($person); // output 'Your\Namespace\Person'
+```
+## Automatic cast
+As we have mentioned before, some cast might be made automatically. Let's take an example :  
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example), model `person` has a property `bestFriend` with type `person` (actually it might be a `man` or a `woman`).
+Objects with models `person`, `man` and `woman` are serialized in same sql table `person`. This table have a column `best_friend_id` (with integer type) that is a foreign key of `person` `id`.  
+If we load a person we are not able to know if his best friend is a `woman` or a `man` except with an other database request. So best friend will be instanciated with model `person`.  
+If later we load best friend object, it will be automatically casted to `woman` or a `man`.  
+
+Here a simplified example of serialized persons : 
+
+| id | sex | first_name | last_name | best_friend_id |
+| :---: | :---: | :---: | :---: | :---: |
+| 1 | male | john | doe | 2 |
+| 2 | male | john | smith | 1 |
+
+First we load person with id `1` and then person with id `2`
+```PHP
+$modelPerson = ModelManager::getInstance()->getInstanceModel('person');
+$modelPerson->loadObject(1);
+echo $person->getValue('lastName'); // output 'doe'
+
+echo $person->getValue('bestFriend')->isLoaded(); // output false
+echo $person->getValue('bestFriend')->getModel()->getName(); // output 'person'
+echo $person->getValue('bestFriend')->getValue('id'); // output 2
+echo $person->getValue('bestFriend')->getValue('lastName'); // output NULL
+
+// two equivalent ways to load 'bestFriend' value (first one is recommended) 
+$person->loadValue('bestFriend');
+$modelPerson->loadObject($person->getValue('bestFriend')->getId());
+
+echo $person->getValue('bestFriend')->isLoaded(); // output true
+echo $person->getValue('bestFriend')->getModel()->getName(); // output 'man'
+echo $person->getValue('bestFriend')->getValue('lastName'); // output 'smith'
+
+// bonus
+echo $person === $person->getValue('bestFriend')->getValue('bestFriend') ? 'same instance' : 'different instance';
+// output 'same instance'
+```
+In general, automatic casts are made during deserialization and import.
 # Database time zone
 For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
 Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
