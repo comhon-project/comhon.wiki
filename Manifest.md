@@ -18,7 +18,7 @@
 
 # Manifest list
 The list of all your manifests must be referenced in an XML or JSON file.
-The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).  
+The path to this file must be defined in the file `config.json` with the key `manifestList` (see [Installation](https://github.com/comhon-project/comhon/wiki/Installation#configurations) page for more informations).  
 You have to specify the manifest list version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
 
 If you decide to define your manifest list in XML format, your file must have "xml" extention and content must look like : 
