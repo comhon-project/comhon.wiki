@@ -35,7 +35,6 @@
    1. [Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#example)
    1. [Limitation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#limitation)
    1. [Automatic cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#automatic-cast)
-1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
 # Preamble
 For the most of following examples we will use `person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `man` and `woman` too that inherit from `person`. We suppose that these three models have the same serialization.
 # Object Collection
