@@ -1,7 +1,7 @@
 # Table of content
-1. [Linux / Mac OS X](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#preamble)
-1. [Windows](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#preamble)
-1. [Configurations](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#preamble)
+1. [Linux / Mac OS X](https://github.com/comhon-project/comhon/wiki/Installation#linux--mac-os-x)
+1. [Windows](https://github.com/comhon-project/comhon/wiki/Installation#windows)
+1. [Configurations](https://github.com/comhon-project/comhon/wiki/Installation#configurations)
 
 # Linux / Mac OS X
 * Install Comhon with Composer or download and copy Comhon project folder where you want on your system.  
