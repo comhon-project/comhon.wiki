@@ -4,11 +4,13 @@
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance)
 1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
 1. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
-1. [Object deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization)
-   1. [Via model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#via-model)
-   1. [Via object value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#via-object-value)
-      1. [Unique value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#unique-value)
-      1. [Aggregation value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#aggregation-value)
+   1. [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#serialization)
+   1. [Deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#deserialization)
+      1. [Via model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#via-model)
+      1. [Via object value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#via-object-value)
+         1. [Unique value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#unique-value)
+         1. [Aggregation value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#aggregation-value)
+   1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
 1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
    1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
       1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
@@ -182,27 +184,28 @@ echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
 # Object serialization
+## Serialization
 Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a defined [serialization](https://github.com/comhon-project/comhon/wiki/Serialization).  
 ```PHP 
 $object->save();
 ```  
 
-## Specific case for sql database
-### Your table has an incremental id
+### Specific case for sql database
+#### Your table has an incremental id
 Like other serializations call `save()` function but there are two cases to identify :  
 1. if your Object doesn't have id set, an `INSERT` will be executed. if `INSERT` is successfull, id will be set in your object.  
 2. if Object has id set, an `UPDATE` will be executed
 
-### Your table doesn't have an incremental id
+#### Your table doesn't have an incremental id
 you must specify your operation (`insert` or `update`)
 ```PHP 
 $object->save(SqlTable::INSERT);
 $object->save(SqlTable::UPDATE);
 ```  
 
-# Object deserialization
+## Deserialization
 Whatever is your serialzation you just have to call a simple function to deserialize your object. Obviously the model associated to your object must have a serialization.
-## Via model
+### Via model
 ```PHP 
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = $model->loadObject('an_id');
@@ -224,7 +227,7 @@ $object = $model->loadObject(12);
 // and merge current object instance with serialized object
 $object = $model->loadObject(12, true);
 ```
-## Via object value
+### Via object value
 When an object is loaded, foreign properties of this object that have their own serialization are instanciate but are not loaded. Like in previous section, if a value has already been loaded it will not be loaded again (except if you force it).  
 
 For example you have loaded a `person`, values like `mother` or `children` are instanciated but are not loaded.
@@ -236,13 +239,13 @@ echo $person->isLoaded(); // output true
 echo $person->getValue('mother')->isLoaded(); // output false
 echo $person->getValue('children')->isLoaded(); // output false
 ```
-### Unique value
+#### Unique value
 To load a unique value call `loadValue` function : 
 ```PHP
 $person->loadValue('mother');
 echo $person->getValue('mother')->isLoaded(); // output true
 ```
-### Aggregation value
+#### Aggregation value
 * To fully load an aggregation value call `loadValue` function : 
 ```PHP
 $person->loadValue('children');
@@ -263,6 +266,9 @@ foreach ($person->getValue('children') as $child) {
     echo $child->isLoaded(); // output false
 }
 ```
+## Database time zone
+For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
+Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
 [Comhon!](https://github.com/comhon-project/comhon/wiki) provide three interfacer : 
@@ -887,8 +893,3 @@ echo $person === $person->getValue('bestFriend')->getValue('bestFriend') ? 'same
 // output 'same instance'
 ```
 In general, automatic casts are made during deserialization and import.
-### TODO serializationNameS
-### TODO move following section in right place
-# Database time zone
-For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
-Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
