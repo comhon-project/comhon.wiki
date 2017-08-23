@@ -10,6 +10,7 @@
    1. [serialization node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-node)
    1. [properties node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#properties-node)
       1. [Serialization name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-name)
+      1. [Serialization names](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-names)
       1. [Aggregation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#aggregation)
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#inheritance)
 1. [Serialization Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
@@ -229,7 +230,40 @@ some serialization doesn't manage certain characters so you can replace a proper
     }
 }
 ```
-
+`serializationName` can't coexist with `serializationNames`.
+### Serialization names
+Serialization names is available only for foreign properties that have a model with several id properties. It might be used when object is serialized in database table that contain composite foreign key(s) (foreign key with several columns).
+```XML
+<manifest version="2.0">
+    <serialization type="sqlTable" id="my_table"/>
+    <properties/>
+        <my_foreign_property_with_several_id>
+            <serializationNames>
+                <id1>my_column_foreign_id_one</id1>
+                <id2>my_column_foreign_id_two</id2>
+            </serializationNames>
+        </my_foreign_property_with_several_id>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "version": "2.0",
+    "serialization": {
+        "type": "sqlTable",
+        "id": "my_table"
+    },
+    "properties": {
+        "my_foreign_property_with_several_id": {
+            "serializationNames": {
+                "id1": "my_column_foreign_id_one",
+                "id2": "my_column_foreign_id_one_two"
+            }
+        }
+    }
+}
+```
+`serializationNames` can't coexist with `serializationName`.
 ### Aggregation
 Aggregation is a way to associate a model to others models by matching properties. This information is used only for `slqTable` serialization, actually it permit to make automatic `join` between sql tables when it's needed (typically during [request](https://github.com/comhon-project/comhon/wiki/Objects-request-api)). For example model `Person` has a foreign property `homes` (see [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) example), model `home` has it own serialization and would have a property `owner` (serialized in a column like `owner_id` or `person_id`), so aggregation would refer `owner` and look like :   
 ```XML
