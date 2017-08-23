@@ -266,7 +266,7 @@ foreach ($person->getValue('children') as $child) {
 }
 ```
 ## Database time zone
-For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json]() (by default time zone connection is UTC).  
+For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json](https://github.com/comhon-project/comhon/wiki/Installation) (by default time zone connection is UTC).  
 Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
