@@ -133,11 +133,16 @@ $objectArray->unshiftValue(a_value); // Prepend one element to the beginning of 
 ```
 
 ## Extends from Object
-if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object) page). Your class must extends from `ExtendableObject` class
+if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object) page). Your class must extends from `ExtendableObject` class and contain `_getModelName` method that return model name associated to your class.
 ```PHP
 use Comhon\Object\ExtendableObject;
 
 class Person Extends ExtendableObject {
+
+  protected function _getModelName() {
+    return 'person';
+  }
+
   public function getName() {
     return $this->getValue('name');
   }
