@@ -8,7 +8,8 @@
 
 # Preamble
 [Comhon!]() api permit to retrieve any object that have an associated manifest. The entry point of api is the class `ObjectService`.  
-All requests returns will contain a success status and a result if success, otherwise a message error and stack trace error.
+All requests returns will contain a success status and a result if success, otherwise a message error and code error
+(All error codes are listed in class `Comhon\Exception\ConstantException`).
 ```JSON
 {
     "success": true,
@@ -20,7 +21,7 @@ All requests returns will contain a success status and a result if success, othe
     "success":false,
     "error":{
         "message":"request doesn't have model",
-        "trace":["...","..."]
+        "code": 700
     }
 }
 ```
@@ -30,22 +31,20 @@ To have a better comprehension we will define some manifest and serialized objec
 ## Person
 ### Manifest
 ```XML
-<manifest>
+<manifest version="2.0">
     <properties>
-        <property type="string" id="1">id</property>
-        <property type="string">firstName</property>
-        <property type="string">lastName</property>
-        <foreignProperty type="place">birthPlace</foreignProperty>
-        <foreignProperty type="person">father</foreignProperty>
-        <foreignProperty type="person">mother</foreignProperty>
-        <foreignProperty type="array">
-            <name>children</name>
-            <values type="person" name="child"/>
-        </foreignProperty>
-        <foreignProperty type="array">
-            <name>houses</name>
-            <values type="house" name="house"/>
-        </foreignProperty>
+        <property type="integer" is_id="1" name="id"/>
+        <property type="string" name="firstName"/>
+        <property type="string" name="lastName"/>
+        <property is_foreign="1" type="\place" name="birthPlace"/>
+        <property is_foreign="1" type="\man" name="father"/>
+        <property is_foreign="1" type="\woman" name="mother"/>
+        <property is_foreign="1" type="array" name="children">
+            <values type="\person" name="child"/>
+        </property>
+        <property is_foreign="1" type="array" name="houses">
+            <values type="\house" name="house"/>
+        </property>
     </properties>
 </manifest>
 ```
