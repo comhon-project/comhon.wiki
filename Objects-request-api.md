@@ -50,22 +50,22 @@ To have a better comprehension we will define some manifest and serialized objec
 ```
 ### Serialization
 ```XML
-<manifest>
-    <serialization type="sqlTable">person</serialization>
+<manifest version="2.0">
+    <serialization type="sqlTable" id="person"/>
     <properties>
-        <birthPlace serializationName="birthPlace_id"/>
+        <birthPlace serializationName="birth_place_id"/>
         <father serializationName="father_id"/>
         <mother serializationName="mother_id"/>
         <children>
-            <compositions>
-                <composition>mother</composition>
-                <composition>father</composition>
-            </compositions>
+            <aggregations>
+                <aggregation>mother</aggregation>
+                <aggregation>father</aggregation>
+            </aggregations>
         </children>
         <houses>
-            <compositions>
-                <composition>owner</composition>
-            </compositions>
+            <aggregations>
+                <aggregation>owner</aggregation>
+            </aggregations>
         </houses>
     </properties>
 </manifest>
@@ -86,17 +86,17 @@ To have a better comprehension we will define some manifest and serialized objec
 ```XML
 <manifest>
     <properties>
-        <property type="integer" id="1">id</property>
-        <property type="float">surface</property>
-        <property type="boolean">garden</property>
-        <foreignProperty type="person">owner</foreignProperty>
+        <property type="integer" name="id" is_id="1"/>
+        <property type="float" name="surface"/>
+        <property type="boolean" name="garden"/>
+        <property type="person" name="owner" is_foreign="1"/>
     </properties>
 </manifest>
 ```
 ### Serialization
 ```XML
 <manifest>
-    <serialization type="sqlTable">house</serialization>
+    <serialization type="sqlTable" id="house"/>
     <properties>
         <owner serializationName="owner_id"/>
     </properties>
@@ -114,18 +114,18 @@ To have a better comprehension we will define some manifest and serialized objec
 ```XML
 <manifest>
     <properties>
-        <property type="integer" id="1">id</property>
-        <property type="integer">number</property>
-        <property type="string">type</property>
-        <property type="string">name</property>
-        <property type="string">town</property>
+        <property type="integer" is_id="1" name="id"/>
+        <property type="integer" name="number"/>
+        <property type="string" name="type"/>
+        <property type="string" name="name"/>
+        <property type="string" name="town"/>
     </properties>
 </manifest>
 ```
 ### Serialization
 ```XML
 <manifest>
-    <serialization type="sqlTable">place</serialization>
+    <serialization type="sqlTable" id="place"/>
     <properties/>
 </manifest>
 ```
