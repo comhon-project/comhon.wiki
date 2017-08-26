@@ -344,7 +344,7 @@ Having literal must have following properties :
 - operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
 - value
 
-#### Limitations
+## Limitations
 - Imagine we want to add a property `address` to model `house` and this property would have type `place` (same type as property `birthPlace` in model `person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
