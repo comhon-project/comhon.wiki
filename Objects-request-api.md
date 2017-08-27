@@ -137,7 +137,7 @@ To have a better comprehension we will define some manifest and serialized objec
 | 3 | 10 | avenue | Jean Moulin | Paris |
 
 # Simple object request
-Simple object request permit to retrieve one object by its model name and its id. It manage all type of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
+Simple object request permit to retrieve one object by its model name and its id. It manage all types of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
 ```PHP
 $params        = new stdClass();
 $params->model = 'person';
@@ -152,16 +152,13 @@ Result will be something like :
         "id": 1,
         "firstName": "john",
         "lastName": "doe",
-        "birthPlace": "1",
-        "children":"__UNLOAD__",
-        "houses":"__UNLOAD__",
+        "birthPlace": "1"
     }
 }
 ```
-`__UNLOAD__` is a specific value that indicates compositions are not loaded
-
+As You can see returned person doesn't have values `children` and `houses`. Actually aggregations are not automatically loaded due to joins times cost.
 # Intermediate objects request
-Intermediate object request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).
+Intermediate objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and models specified in `filter` must be linked to an sql database serialization too.
 
 ## Use case 1
 ### States
@@ -173,12 +170,12 @@ I want houses
 ```JSON
 {
     "model" : "house",
-    "logicalJunction" : {
+    "filter" : {
         "type" : "conjunction",
-        "logicalJunctions" : [
+        "elements" : [
             {
                 "type" : "disjunction",
-                "literals" : [
+                "elements" : [
                     {
                         "model"    : "house",
                         "property" : "surface",
@@ -192,9 +189,7 @@ I want houses
                         "value"    : true
                     }
                 ]
-            }
-        ],
-        "literals" : [
+            },
             {
                 "model"    : "person",
                 "property" : "firstname",
@@ -240,22 +235,22 @@ I want houses
 ```
 
 ### Explanations
-In intermediate request you don't have to specify relations between differents models, [Comhon!]() api will find them automaticaly (relations between models permit to construct sql joins).
+In intermediate request you don't have to specify relations between differents models, [Comhon!]() api will find them automatically (relations between models permit to construct sql joins).
 Your request must have : 
-- a `model`
-- a `literal` or a `logicalJunction` (for a group of literals)
+- a `model` : the requested objects model name
+- a `filter` that is a `literal` or a `clause` : the filter to apply
 
 #### Literal
-A literal represent a condition in data base request, something like `WHERE ... (foo = 'bar')`  
+A literal represent a condition in data base request, something like `WHERE (foo = 'bar')`.  
 In intermediate request, literal must have following properties : 
 - model
 - property
 - operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
 - value
 
-#### Logical Junction
-A logical jonction is a group of several literals and/or sub logical jonctions, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
-The type determine if literals are linked by `AND` or `OR`
+#### Clause
+A clause is a group of several literals and/or sub clauses, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
+The type determine if elements in clause are linked by `AND` or `OR`
 - disjonction : `OR`
 - conjonction : `AND`
 
@@ -272,9 +267,9 @@ I want persons
 ```JSON
 {
     "model" : "house",
-    "logicalJunction" : {
+    "filter" : {
     "type" : "conjunction",
-        "literals" : [
+        "elements" : [
             {
                 "model"    : "person",
                 "property" : "firstName",
@@ -289,9 +284,9 @@ I want persons
                         "property" : "children"
                     }
                 },
-                "havingLogicalJunction" : {
+                "having" : {
                     "type" : "conjunction",
-                    "literals" : [
+                    "elements" : [
                         {
                             "function" : "COUNT",
                             "operator" : ">",
@@ -319,25 +314,24 @@ I want persons
             "id": 1,
             "firstName": "john",
             "lastName": "doe",
-            "birthPlace": "1",
-            "children":"__UNLOAD__",
-            "houses":"__UNLOAD__",
+            "birthPlace": "1"
         }
      ]
 }
 ```
 
 ### Explanations
-A literal can contain "having literal(s)" instead of a simple desciption of condition (property, operator, value).
-To describe it, a literal must have : 
+A literal can contain "having literal(s)" instead of a simple description of condition (property, operator, value).
+To describe it, this kind of literal must have : 
 - a `queue`
-- a `havingLiteral` or a `havingLogicalJunction` (for a group of having literals)
+- a `having` that is a `having literal` or a `having clause`
 
 #### Queue
 A queue permit to know on which node you want to apply your having condition(s). The queue is an imbrication of several objects describing : a property (`property`) and its possible child (`child`)
-
-#### Having Literal
-A having literal represent a condition in data base request, something like `HAVING ... COUNT(foo) = bar`  
+#### Having clause
+A `having clause` is like a simple clause but can only contain `having literals` and `having clauses`.
+#### Having literal
+A `having literal` represent a condition in data base request, something like `HAVING ... COUNT(foo) = bar`  
 Having literal must have following properties : 
 - function (managed function : `SUM`,`AVG`,`MAX`,`MIN`,`COUNT`)
 - property (except for `COUNT` function)
@@ -349,10 +343,10 @@ Having literal must have following properties :
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
 # Advanced objects request
-Advanced objects request permit to retrieve several objects. **It manage only sql database serialization** (`sqlTable`).  
-In advanced objects request you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literals refer to a node of this graph.
+Advanced objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and properties specified in `tree` must be linked to an sql database serialization too.  
+In advanced objects request you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literal refer to a node of this graph.
 
-## Use case 2
+## Use case 1
 ### States
 I want persons  
 -that have a grandson named walter  
@@ -381,9 +375,9 @@ I want persons
             }
         ]
     },
-    "logicalJunction" : {
+    "filter" : {
         "type" : "conjunction",
-        "literals" : [
+        "elements" : [
             {
                 "node"     : "p3",
                 "property" : "firstName",
@@ -403,8 +397,8 @@ I want persons
 
 ### Explanations
 
-#### The graph (tree)
-
+#### The tree
+##### visualization
 To have a better compehension here is the tree in more visual way : 
 ```
                   person (p1)
@@ -414,12 +408,20 @@ To have a better compehension here is the tree in more visual way :
           |
     children (p3)
 ```
+##### node
+Each node tree has : 
+* a property `property` or `model`
+   * root node contain `model` that is the model name of requested objects. 
+   * other nodes contain `property` that is a property name of the model of the parent node. 
+* a property `id` that identify current node (must be unique).
+* a property `children` (optional) that contain children properties of current model node
 
+Note that in given example, you must differentiate property `children` of a node and the property name `children` of the model `person`.
 #### Literal
-As we can see in request, each node in tree has an id. Literals refere to this node id instead of model name like it's done in intermediate objects request. This permit to know exactly on wich node we want to apply literal.
+As we can see in request, each node in tree has an id. Literals refer to this node id instead of model name like it's done in intermediate objects request. This permit to know exactly on which node we want to apply literal.
 
 # Order, offset and limit
-- We can order result objects. Order can be applied on one or several properties of reqested model. We can order in ascendant or descendant way (`ASC` or `DESC`).
+- We can order returned objects. Order can be applied on one or several properties of requested model. We can order in ascendant or descendant way (`ASC` or `DESC`).
 - We can apply a limit of returned objects
 - We can apply an offset to return objects from a certain range
 
