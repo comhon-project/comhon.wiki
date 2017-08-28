@@ -1,8 +1,5 @@
 # Comhon!
-
-DOCUMENTATION DESCRIBE Comhon! VERSION 1.0.0  
-DOCUMENTATION WILL BE UPDATED PROGRESSIVELY FOR VERSION 2.0.0
-
+Following documentation describe [Comhon!]() framework version 2.0.0  or more.
 ## Synopsis
 
 [Comhon!]() (Common Object Manager, Hashmap Or Nothing!) is an object manager based on gess what ?... hashmap!
