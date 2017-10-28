@@ -123,7 +123,7 @@ Example of a right serialized sql serialization :
     "database": "my_db"
 }
 ```
-* A database file `/var/data/table/my_db/database.json`
+* A database file `/var/data/database/my_db/database.json`
 ```JSON
 {
     "id": "my_db",
