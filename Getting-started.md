@@ -3,7 +3,7 @@
 1. [Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model)
    1. [Simple Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#simple-model)
    1. [Complex Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#complex-model)
-   1. [Container Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#container-model)
+   1. [Model Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model-array)
 1. [ModelManager](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager)
 1. [Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-object)
    1. [Object Unique](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-unique)
@@ -40,8 +40,9 @@ A complex model is described by a manifest (please take a look at [Manifest](htt
 It contain a map of properties and each property has it own model
 
 ## Model Array
-ModelArray is a specific model that you will use when you will instanciate an ObjectArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model).  
-You have to specify the name of each array element. For example in a model `Person` we should have a property `children` and each element should have the name `child`.
+ModelArray is a specific model that is attached to an ObjectArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model). 
+For example in a model `Person` we might have a property `children` that have a model array that contain a model `Person` and each element should have the name `child`.  
+To instanciate a ModelArray you have to specify the contained model and the name of each array element. 
 ```PHP
 $modelArray = new ModelArray($model, 'element_name'); // $model is an instanciated simple model or complex model
 ```
