@@ -40,7 +40,7 @@ A complex model is described by a manifest (please take a look at [Manifest](htt
 It contain a map of properties and each property has it own model
 
 ## Model Array
-ModelArray is a specific model that is attached to an ObjectArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model). 
+ModelArray is a specific model that is attached to an ObjectArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model).  
 For example in a model `Person` we might have a property `children` that have a model array that contain a model `Person` and each element should have the name `child`.  
 To instanciate a ModelArray you have to specify the contained model and the name of each array element. 
 ```PHP
