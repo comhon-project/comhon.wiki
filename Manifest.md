@@ -163,7 +163,7 @@ Now we want to have a property `children`, and a child is a person that can exis
 ```XML
 <manifest>
     <properties>
-        <property type="array" name="children" is_foreign="true">
+        <property type="array" name="children" is_foreign="1">
             <values type="\person" name="child"/>
         </property>
     </properties>
