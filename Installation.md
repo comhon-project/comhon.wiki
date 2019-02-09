@@ -4,7 +4,7 @@
 
 # Linux / Mac OS X
 * Install [Comhon!]() with Composer ([comhon-project/comhon](https://packagist.org/packages/comhon-project/comhon)).
-* Create configuration (see [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration)).
+* Create configuration file (see [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration)).
 * Fill configuration file with needed informations.
 
 You're done! Now you can use [Comhon!]() framework.
