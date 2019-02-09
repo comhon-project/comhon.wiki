@@ -4,8 +4,8 @@
 
 # Linux / Mac OS X
 * Install [Comhon!]() with Composer ([comhon-project/comhon](https://packagist.org/packages/comhon-project/comhon)).
-* Create configuration file named `config.json`. By default [Comhon!]() will search it in folder where you have launched your script. But you may configure where configuration file must be searched.
-* Fill configuration file with some informations (explained in next chapter).
+* Create configuration (see [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration)).
+* Fill configuration file with needed informations.
 
 You're done! Now you can use [Comhon!]() framework.
 
