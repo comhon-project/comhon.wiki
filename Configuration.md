@@ -36,7 +36,7 @@ Configuration file looks like :
   }
 }
 ```
-## Explanation
+## List
 We will explain one by one each available configurations. But before we have to explain configurations that describe a path. Each path may be absolute or relative. A path is considered as relative only if path begin with a `.` (or `..`). A relative path is relative to configuration file.
 #### manifestFormat
 Define in wich format you have defined your [Manifests](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization).
