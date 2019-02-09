@@ -4,7 +4,7 @@
 1. [List](https://github.com/comhon-project/comhon/wiki/Configuration#list)
 
 # Summary
-[Comhon!]() allow you to set some configurations. They must be stored in a `json` file. By default [Comhon!]() will search the file `config.json` in folder where you have launched your script.  
+[Comhon!]() allow you to set some configurations. They must be stored in a `json` file. By default [Comhon!]() will search the file `config.json` in folder where you have launched your script.
 
 But you may configure where configuration file must be searched. To do so, in your entrypoint script just add following lines : 
 ```PHP
@@ -13,6 +13,8 @@ use Comhon\Object\Config\Config;
 // must be called before any Comhon functions
 Config::setLoadPath('my/absolute/or/relative/path/to/my_config.json');
 ```
+Warning!! Configuration file is required and an exception will be thrown if file is not found.
+
 # Example
 Configuration file looks like : 
 ```JSON
