@@ -13,8 +13,8 @@
    1. [Local property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#inheritance)
    1. [Associate a class object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#associate-a-class-object)
-1. [Autoloading](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#autoloading)
 1. [Namespace](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#namespace)
+1. [Autoloading](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#autoloading)
 1. [Manifest Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
 
 # Manifest description
@@ -22,7 +22,7 @@ A Manifest permit to describe a concept by listing its properties. Manifests can
 To explain what is a Manifest we will build a manifest that describe a `person` as example. In this chapter we will omit namespaces and autoloading to simplify explanations.
 
 ## Version
-You have to specify the manifest version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
+You have to specify the manifest version to determine which parser will be used to parse the document. There is currently only one version allowed `2.0`.
 ```XML
 <manifest version="2.0">
     <properties>
@@ -91,7 +91,8 @@ To define a property as id property, you just have to add an attribute `is_id` (
 }
 ```
 ### Foreign property
-A Foreign property is a property that contain the key `is_foreign`, it refers another Object that has an existence elsewhere. Like described before `Person` may have a property `home`, and this property is basically a foreign property because a house may exist without it's owner.
+A Foreign property is a property that contain the key `is_foreign`, it refers another Object that has an existence elsewhere. Like described before `Person` may have a property `home`, and this property is basically a foreign property because a house may exist without it's owner.  
+Often a foreign value is serialized in a different place, for example if we store `Person` and `House` in SQL database, they would be in different tables and `Person` table would only refer to a `House` id.
 ```XML
 <manifest>
     <properties>
@@ -194,7 +195,7 @@ We want to have a property `sex` and this property can have only 2 values : male
     ]
 }
 ```
-Enumerations are allowed on integer, float and string
+Enumerations are allowed on `integer`, `float` and `string`
 #### Interval
 We want to have a property `age` so type might be `integer` but there is only a reasonable range of possible values. Actually a person can't be 300 years old or -20 (negative). So we must add an interval of allowed values.  
 To define an interval, we use mathematic notation : 
@@ -222,7 +223,7 @@ To define an interval, we use mathematic notation :
     ]
 }
 ```
-Intervals are allowed on integer, float and ComhonDateTime
+Intervals are allowed on `integer`, `float` and `ComhonDateTime`
 #### Pattern
 Earlier we have defined properties `firstName` and `middleNames` with type string. But a name can only contain alphabetic characters and possibly a `-` (we suppose we use only latin script), so to restrict range of values we can define a `pattern` that will refer to a regular expression.
 ```XML
@@ -255,7 +256,7 @@ Earlier we have defined properties `firstName` and `middleNames` with type strin
     ]
 }
 ```
-At this point we have specified the pattern but we don't have defined the regular expression.
+At this point we have specified the pattern but we don't have defined the regular expression.  
 All regular expressions that you want to define must be regrouped in a unique json file.
 So regular expressions file content should at least look like this : 
 ```JSON
@@ -268,7 +269,7 @@ The regular expression must be compatible for function [preg_match](http://php.n
 You can register your regex file where you want on your system, you just have to reference it in `config` file (already seen in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) page).  
 
 ## Local property type
-We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In Another Manifest file ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a `local property type` inside `Person` manifest. By the way we could define another manifest file, but it's more efficient and more understandable to define a `local property type`.
+We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In Another Manifest file ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a `local property type` inside `Person` manifest. By the way we could define another manifest file, but it's more efficient and more understandable to define a `local property type` in this case.
 ```XML
 <manifest>
     <types>
@@ -280,7 +281,7 @@ We want to add a property `tattoos`. A tattoo is not a simple thing, we must def
             </properties>
 	</type>
         <!-- a local property type can contain another one -->
-        <type name="example">
+        <type name="Example">
             <properties>
                 <property name="tattoo" type="Tattoo" />
                 <property name="a_name" type="string"/>
@@ -292,7 +293,7 @@ We want to add a property `tattoos`. A tattoo is not a simple thing, we must def
         <property name="tattoos" type="array">
             <values name="tattoo" type="Tattoo"/>
         </property>
-        <property name="example" type="example"/>
+        <property name="example" type="Example"/>
     </properties>
 </manifest>
 ```
@@ -439,8 +440,44 @@ if you want to associate a class to your manifest you can define it in the attri
 ```
 Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started#extends-from-object) page to know how to define a class object and how to instanciate it.
 
+# Namespace
+All models described with manifests and local types have an associated namespace. All namespace are prefixed by a name that correspond to a specific autoloading (we will see why in next chapter). For example all [Comhon!]() models are prefixed by `Comhon\`. Here are some examples :
+* the Fully qualified name of model `Config` is `Comhon\Config`
+* the Fully qualified name of model `SqlDatabase` is `Comhon\SqlDatabase` 
+
+In a manifest you can refer to a model by using fully qualified name of a model or use name relative to current manifest namespace. A fully qualified name begin with a `\` and relative name don't. Simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)). Local types are concerned by namespace, they must be defined without namespace but you have to refer to them using fully qualified name or relative name.
+
+For example we suppose that model `Person` namespace is prefixed by `Test` and it's fully qualified name is `Test\Person`. The fully qualified name of model `Tattoo` might be `Test\Person\Tattoo` and we could refer to it in manifest `Person` be using fully qualified name `\Test\Person\Tattoo` or relative name `Tattoo`.
+```XML
+<type name="Tattoo" extends="\Test\Person\BodyArt">
+<!-- ... -->
+</type>
+<!-- ... -->
+<property name="tattoo" type="\Test\Person\Tattoo"/>
+```
+is equivalent to 
+```XML
+<type name="Tattoo" extends="BodyArt">
+<!-- ... -->
+</type>
+<!-- ... -->
+<property name="tattoo" type="Tattoo"/>
+```
+
+In php sources you have to always use fully qualified name and you have to omit first backslash : 
+```PHP
+$personModel = ModelManager::getInstance()->getInstanceModel('Test\Person');
+$tattooModel = ModelManager::getInstance()->getInstanceModel('Test\Person\Tattoo');
+
+$person = new Object('Test\Person');
+$tattoo = new Object('Test\Person\Tattoo');
+```
+
 # Autoloading
-[Comhon!]() use autoloading like PHP autoloading to found and load manifests. Actually manifests are loaded only if needed. To do so you have to define your autoloading in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file.
+[Comhon!]() use autoloading to find and load manifests (like PHP does to find classes). Actually manifests are loaded only if needed. To do so you have to define your autoloading in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file.
+
+#### Examples
+We want to have two different directories to store our manifests. We may have a config file that look like : 
 ```JSON
 {
   "autoload": {
@@ -456,10 +493,10 @@ Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/G
 
 In file system each manifest must respect following rules :
 * manifest is contained in directory and the directory name must correspond to the model name 
-* manifest must be named `manifest.json` or `manifest.xml` (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file)
+* manifest file must be named `manifest.json` or `manifest.xml` (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file)
 
 #### Examples
-* We want to add a manifest to describe model `Person` in namespace `Test`, it must be saved at : 
+* We want to add a manifest to describe model `Person` in namespace `Test`, it must be saved at: 
 ```
 ../relative/path/to/manifests/test/Person/manifest.json
 or
@@ -472,49 +509,24 @@ or
 /absolute/path/to/manifests/tutorial/Instrument/Guitare/manifest.xml
 ```
 
-# Namespace
-All models described with manifests and local types have an associated namespace.
-You have probably seen `\person` in previous examples, the backslash means that we have a fully qualified name. If there is no backslash that means it is an unqualified name and the current namespace is applied (for example in the manifest of person, the current namespace is `\person`). There is an exception, simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)).
-
-We have previously defined the local type `tattoo` in manifest of `person` so the fully qualified name of `tattoo` is `\person\tattoo`. 
-
-In manifest of `person` 
-```XML
-<property type="tattoo" name="tattoo"/>
-```
-is equivalent to 
-```XML
-<property type="\person\tattoo" name="tattoo"/>
-```
-
-If `tattoo` was defined in an external manifest and had its own local types, these models should have a fully qualified name like `\person\tattoo\a_name`
-
-In php sources you have to omit first backslash : 
-```PHP
-$personModel = ModelManager::getInstance()->getInstanceModel('person');
-$tattooModel = ModelManager::getInstance()->getInstanceModel('person\tattoo');
-
-$person = new Object('person');
-$tattoo = new Object('person\tattoo');
-```
 # Manifest Person example
 ```XML
-<manifest version="2.0" object="Comhon\Object\Person">
+<manifest version="2.0" object="\Comhon\Object\Person">
     <types>
-        <type name="bodyArt">
+        <type name="BodyArt">
             <properties>
                 <property type="string" name="type"/>
                 <property type="string" name="location"/>
             </properties>
         </type>
-        <type name="tattoo" extends="bodyArt">
+        <type name="Tattoo" extends="BodyArt">
             <properties>
-                <property is_foreign="1" type="\person" name="tattooArtist"/>
+                <property is_foreign="1" type="\Test\Person" name="tattooArtist"/>
             </properties>
         </type>
-        <type name="piercing" extends="bodyArt">
+        <type name="Piercing" extends="BodyArt">
             <properties>
-                <property is_foreign="1" type="\person" name="piercer"/>
+                <property is_foreign="1" type="\Test\Person" name="piercer"/>
             </properties>
         </type>
     </types>
@@ -523,18 +535,18 @@ $tattoo = new Object('person\tattoo');
         <property type="string" name="firstName"/>
         <property type="string" name="lastName"/>
         <property type="dateTime" name="birthDate"/>
-        <property is_foreign="1" type="\place" name="birthPlace"/>
-        <property is_foreign="1" type="\person" name="bestFriend"/>
-        <property is_foreign="1" type="\man" name="father"/>
-        <property is_foreign="1" type="\woman" name="mother"/>
+        <property is_foreign="1" type="\Test\Place" name="birthPlace"/>
+        <property is_foreign="1" type="\Test\Person" name="bestFriend"/>
+        <property is_foreign="1" type="\Test\Person\Man" name="father"/>
+        <property is_foreign="1" type="\Test\Person\Woman" name="mother"/>
         <property is_foreign="1" type="array" name="children">
-            <values type="\person" name="child"/>
+            <values type="\Test\Person" name="child"/>
         </property>
         <property is_foreign="1" type="array" name="homes">
-            <values type="\home" name="home"/>
+            <values type="\Test\Home" name="home"/>
         </property>
         <property type="array" name="bodyArts">
-            <values type="bodyArt" name="bodyArt"/>
+            <values type="BodyArt" name="bodyArt"/>
         </property>
     </properties>
 </manifest>
@@ -542,10 +554,10 @@ $tattoo = new Object('person\tattoo');
 ```JSON
 {
     "version": "2.0",
-    "object": "Comhon\\Object\\Person",
+    "object": "\\Comhon\\Object\\Person",
     "types": [
         {
-            "name": "bodyArt",
+            "name": "BodyArt",
             "properties": [
                 {
                     "name": "type",
@@ -558,23 +570,23 @@ $tattoo = new Object('person\tattoo');
             ]
         },
         {
-            "name": "tattoo",
-            "extends": "bodyArt",
+            "name": "Tattoo",
+            "extends": "BodyArt",
             "properties": [
                 {
                     "name": "tattooArtist",
-                    "type": "\\person",
+                    "type": "\\Test\\Person",
                     "is_foreign": true
                 }
             ]
         },
         {
-            "name": "piercing",
-            "extends": "bodyArt",
+            "name": "Piercing",
+            "extends": "BodyArt",
             "properties": [
                 {
                     "name": "piercer",
-                    "type": "\\person",
+                    "type": "\\Test\\Person",
                     "is_foreign": true
                 }
             ]
@@ -600,29 +612,29 @@ $tattoo = new Object('person\tattoo');
         },
         {
             "name": "birthPlace",
-            "type": "\\place",
+            "type": "\\Test\\Place",
             "is_foreign": true
         },
         {
             "name": "bestFriend",
-            "type": "\\person",
+            "type": "\\Test\\Person",
             "is_foreign": true
         },
         {
             "name": "father",
-            "type": "\\man",
+            "type": "\\Test\\Person\\Man",
             "is_foreign": true
         },
         {
             "name": "mother",
-            "type": "\\woman",
+            "type": "\\Test\\Person\\Woman",
             "is_foreign": true
         },
         {
             "name": "children",
             "type": "array",
             "values": {
-                "type": "\\person",
+                "type": "\\Test\\Person",
                 "name": "child"
             },
             "is_foreign": true
@@ -631,7 +643,7 @@ $tattoo = new Object('person\tattoo');
             "name": "homes",
             "type": "array",
             "values": {
-                "type": "\\home",
+                "type": "\\Test\\Home",
                 "name": "home"
             },
             "is_foreign": true
@@ -640,7 +652,7 @@ $tattoo = new Object('person\tattoo');
             "name": "bodyArts",
             "type": "array",
             "values": {
-                "type": "bodyArt",
+                "type": "BodyArt",
                 "name": "bodyArt"
             }
         }
