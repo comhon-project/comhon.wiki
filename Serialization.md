@@ -1,5 +1,4 @@
 # Table of Contents
-1. [Serialization list](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-list)
 1. [Serialization description](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-description)
    1. [Managed serializations settings](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#managed-serializations-settings)
       1. [File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#file)
@@ -14,35 +13,6 @@
       1. [Aggregation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#aggregation)
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#inheritance)
 1. [Serialization Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
-
-# Serialization list
-The list of all your serializations must be referenced in an XML or JSON file. The path to this file must be defined in the file `config.json` with the key `serializationList` (see [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation) page for more informations).  
-You have to specify the manifest serialization list version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
-
-If you decide to define your serialization list in XML format, your file must have "xml" extention and content must look like : 
-```XML
-<serializations version="2.0">
-    <list>
-        <person>relative/path/to/person/serialization/manifest.xml</person>
-        <house>relative/path/to/house/serialization/manifest.xml</house>
-        <town>relative/path/to/town/serialization/manifest.xml</town>
-    </list>
-</serializations>
-```
-
-If you decide to define your serialization list in JSON format, your file must have "json" extention and content must look like : 
-```JSON
-{
-    "version" : "2.0",
-    "list" : {
-        "person" : "relative/path/to/person/serialization/manifest.json",
-        "house"  : "relative/path/to/house/serialization/manifest.json",
-        "town"   : "relative/path/to/town/serialization/manifest.json"
-    }
-}
-```
-
-As you can see the list permit to associate a name to a serialization path. Each name is unique and each manifest path must have "xml" or "json" extention. Finally the serialization path must be relative to the folder that contain serialization list file.
 
 # Serialization description
 A Serialization is attached to a model and permit to serialize/deserialize (save/load) object in/from a specific input/output. For example I have defined a manifest `Person` and I want to serialize persons in sql database; I have to define table name and database connection.
