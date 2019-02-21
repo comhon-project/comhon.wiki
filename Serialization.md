@@ -85,7 +85,7 @@ In `SqlDatabase` manifest you can see a property `DBMS`, it permit to identify y
 * Sql databases must be saved in files named `database.json` in intermediate folder named with database id
 
 #### Example
-A right serialized sql serialization looks like : 
+A right sql serialization setting looks like : 
 * A table file `/var/data/table/my_table_name/table.json`
 ```JSON
 {
