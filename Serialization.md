@@ -17,7 +17,7 @@
 # Serialization description
 A Serialization is attached to a model and permit to serialize/deserialize (save/load) object in/from a specific input/output. For example I have defined a manifest `Person` and I want to serialize persons in sql database; I have to define table name and database connection.
 
-Serialization settings are described by their own manifest (for example for sql database serialization, there is a manifest `sqlDatabase` and a manifest `sqlTable`). All allowed serializations are described in next section.  
+Serialization settings are described by their own manifest (for example for sql database serialization, there is a manifest `SqlDatabase` and a manifest `SqlTable`). All allowed serializations are described in next section.  
 
 You have to specify the manifest serialization version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
 
