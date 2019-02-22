@@ -1,5 +1,5 @@
 # Comhon!
-Following documentation describe [Comhon!]() framework version 3.0.0  or more.
+Following documentation describe [Comhon!]() framework version `3.0.0`  or more.
 ## Synopsis
 
 [Comhon!]() (Common Object Manager, Hashmap Or Nothing!) is an object manager based on gess what ?... hashmap!
