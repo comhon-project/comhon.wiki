@@ -13,6 +13,8 @@
    1. [Local property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#inheritance)
    1. [Associate a class object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#associate-a-class-object)
+   1. [Main](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#main)
+   1. [Serializable](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#serializable)
 1. [Namespace](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#namespace)
 1. [Autoloading](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#autoloading)
 1. [Manifest Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-person-example)
@@ -440,6 +442,32 @@ if you want to associate a class to your manifest you can define it in the attri
 ```
 Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started#extends-from-object) page to know how to define a class object and how to instanciate it.
 
+## Main
+The `is_main` attribute permit to identify model as `main model`. Objects with main model may be stored in [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection).
+```XML
+<manifest is_main="true">
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "is_main": true,
+    "properties": []
+}
+```
+## Serializable
+The `is_serializable` attribute permit to identify model as `serializable model`. Objects with serializable model may be serialized/deserialized (in sqlTable, JSON file, XML file...). A serializable model is automatically considered as main model.
+```XML
+<manifest is_serializable="true">
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "is_serializable": true,
+    "properties": []
+}
+```
 # Namespace
 All models described with manifests and local types have an associated namespace. All namespace are prefixed by a name that correspond to a specific autoloading (we will see why in next chapter). For example all [Comhon!]() models are prefixed by `Comhon\`. Here are some examples :
 * the Fully qualified name of model `Config` is `Comhon\Config`
