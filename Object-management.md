@@ -36,21 +36,21 @@
    1. [Limitation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#limitation)
    1. [Automatic cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#automatic-cast)
 # Preamble
-For the most of following examples we will use `person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `man` and `woman` too that inherit from `person`. We suppose that these three models have the same serialization.
+For the most of following examples we will use `Test\Person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `Test\Person\Man` and `Test\Person\Woman` too that inherit from `Test\Person`. We suppose that these three models have the same serialization.
 # Object Collection
 An Object Collection permit to store objects and find them quickly and easily. Objects are indexed by model and by id. Obviously an object without id property cannot be stored in Object Collection.
 
 Example of an Object Collection structure : 
 ```
 [
-    person : [
+    Test\Person : [
         an_id_one : person_object_one,
         an_id_two : person_object_two
     ],
-    town : [
+    Test\Town : [
         an_id_one : town_object_one
     ],
-    house : [
+    Test\House : [
         an_id_one : house_object_one,
         an_id_two : house_object_two
     ]
@@ -58,24 +58,24 @@ Example of an Object Collection structure :
 ```
 Example of usage : 
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setId(1);
 
 $objectCollection = new OjectCollection();
 $objectCollection->addObject($person);
 
-$objectCollection->hasObject(1, 'person');           // return true
-$object = $objectCollection->getObject(1, 'person'); // return object previously added
+$objectCollection->hasObject(1, 'Test\Person');           // return true
+$object = $objectCollection->getObject(1, 'Test\Person'); // return object previously added
 
-$objectCollection->hasObject(2, 'person');           // return false
-$object = $objectCollection->getObject(2, 'person'); // return null
+$objectCollection->hasObject(2, 'Test\Person');           // return false
+$object = $objectCollection->getObject(2, 'Test\Person'); // return null
 
-$objectCollection->hasObject(1, 'house');            // return false
-$object = $objectCollection->getObject(1, 'house');  // return null
+$objectCollection->hasObject(1, 'Test\House');            // return false
+$object = $objectCollection->getObject(1, 'Test\House');  // return null
 ```
 Be careful if you update your object id, it will not be reindexed (you have to do it yourself if necessary).
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setId(1);
 
 $objectCollection = new OjectCollection();
@@ -83,39 +83,41 @@ $objectCollection->addObject($person);
 
 $person->setId(2);
 
-$objectCollection->hasObject(1, 'person');           // return true
-$object = $objectCollection->getObject(1, 'person'); // return object previously added
+$objectCollection->hasObject(1, 'Test\Person');           // return true
+$object = $objectCollection->getObject(1, 'Test\Person'); // return object previously added
 
-$objectCollection->hasObject(2, 'person');           // return false
-$object = $objectCollection->getObject(2, 'person'); // return null
+$objectCollection->hasObject(2, 'Test\Person');           // return false
+$object = $objectCollection->getObject(2, 'Test\Person'); // return null
 ```
 ## Inheritance
-To explain inheritance in Object Collection let's start with an example. We remind that, `man` that inherit from `person` and these models have the same serialization.  
-If an Object with model `man` is added in Object Collection, you can access it by using model name `person`.
+To explain inheritance in Object Collection let's start with an example. We remind that, `Test\Person\Man` that inherit from `Test\Person` and these models have the same serialization.  
+If an Object with model `Test\Person\Man` is added in Object Collection, you can access it by using model name `Test\Person`.
 ```PHP
-$man = new Object('man');
+$man = new Object('Test\Person\Man');
 $man->setId(1);
 
 $objectCollection = new OjectCollection();
 $objectCollection->addObject($man);
 
-$objectCollection->hasObject(1, 'person'); // return true
-$object = $objectCollection->getObject(1, 'person'); // return object previously added
+$objectCollection->hasObject(1, 'Test\Person'); // return true
+$object = $objectCollection->getObject(1, 'Test\Person'); // return object previously added
 ```
 It works in the other way
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setId(2);
 
 $objectCollection = new OjectCollection();
 $objectCollection->addObject($person);
 
-$objectCollection->hasObject(2, 'man'); // return true
-$object = $objectCollection->getObject(2, 'man'); // return object previously added
+$objectCollection->hasObject(2, 'Test\Person\Man'); // return true
+$object = $objectCollection->getObject(2, 'Test\Person\Man'); // return object previously added
 ```
 Note that it is possible only if models have the same serialization.
 # Main Object Collection
 `MainObjectCollection` is a singleton that extends `ObjectCollection`. It store automatically objects with `MainModel` having id property(ies). This singleton is useful to know which object already exists and avoid redundant deserializations.  
+
+**Important !!!** Only objects, with models that have been described by manifests with `is_main` or `is_serializable` attributes, are stored in singleton `MainObjectCollection` ([see Manifest pages](https://github.com/comhon-project/comhon/wiki/Manifest#main)).
 
 To retrieve an object call : 
 ```PHP
@@ -124,57 +126,57 @@ $object = MainObjectCollection::getInstance()->getObject('an_id', 'a_model_name'
 Objects are automatically added when : 
 * object is deserialized (see [deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization) section)
 ```PHP
-$model = ModelManager::getInstance()->getInstanceModel('person');
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 
-$person1 = MainObjectCollection::getInstance()->getObject(1, 'person'); // null
+$person1 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // null
 $person2 = $model->loadObject(1);
-$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
 
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
 ```
 * when import interfaced object (see [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing) section)
 ```PHP
-$model = ModelManager::getInstance()->getInstanceModel('person');
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdInterfacer = new StdObjectInterfacer();
 $stdOject = json_decode('{"id":1,"firstName":"John"}');
 
-$person1 = MainObjectCollection::getInstance()->getObject(1, 'person'); // null
+$person1 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // null
 $person2 = $stdInterfacer->import($stdOject, $model);
-$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
 
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
 ```
 * when you set id of an object
 ```PHP
-$person1 = MainObjectCollection::getInstance()->getObject(1, 'person'); // null
-$person2 = new Object('person');
+$person1 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // null
+$person2 = new Object('Test\Person');
 $person2->setValue('id', 1);
-$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
 
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
 ```
 Contrary to an instance of `ObjectCollection` that you have instanciated yourself, [Comhon!]() is able to reindex objects in `MainObjectCollection` if their id have been updated.
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1);
-$person2 = MainObjectCollection::getInstance()->getObject(1, 'person'); // return same instance as $person
+$person2 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // return same instance as $person
 
 $person->setValue('id', 2);
-$person2 = MainObjectCollection::getInstance()->getObject(1, 'person'); // return null
-$person2 = MainObjectCollection::getInstance()->getObject(2, 'person'); // return same instance as $person
+$person2 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // return null
+$person2 = MainObjectCollection::getInstance()->getObject(2, 'Test\Person'); // return same instance as $person
 ```
 Note that if an instance is already added in `MainObjectCollection` it will not be replaced.
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1);
 
-$person2 = new Object('person');
+$person2 = new Object('Test\Person');
 $person2->setValue('id', 1);
 
-$person3 = MainObjectCollection::getInstance()->getObject(1, 'person');
+$person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
 
 echo $person === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
@@ -229,9 +231,9 @@ $object = $model->loadObject(12, true);
 ### Via object value
 When an object is loaded, foreign properties of this object that have their own serialization are instanciate but are not loaded. Like in previous section, if a value has already been loaded it will not be loaded again (except if you force it).  
 
-For example you have loaded a `person`, values like `mother` or `children` are instanciated but are not loaded.
+For example you have loaded a `Test\Person`, values like `mother` or `children` are instanciated but are not loaded.
 ```PHP
-$model = ModelManager::getInstance()->getInstanceModel('person');
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $person = $model->loadObject(1);
 echo $person->isLoaded(); // output true
 
@@ -283,23 +285,23 @@ All interfacers extends `Interfacer` so they are very similar and have the same 
 Let's start with an example
 ```PHP
 // create object that will be exported and add simple values
-$person = new Object('man');
+$person = new Object('Test\Person\Man');
 $person->setValue('id', 1); // by setting id, object is added in MainObjectCollection
 $person->setValue('firstName', 'John');
 $person->setValue('lastName', 'Doe');
 
 // create and add mother value
-$woman = new Object('woman');
+$woman = new Object('Test\Person\Woman');
 $woman->setValue('id', 2); // by setting id, object is added in MainObjectCollection
 $woman->setValue('firstName', 'Jane');
 $woman->setValue('lastName', 'Doe');
 $person->setValue('mother', $woman);
 
 // create and add children values
-$childOne = new Object('woman');
+$childOne = new Object('Test\Person\Woman');
 $childOne->setValue('id', 3); // by setting id, object is added in MainObjectCollection
 
-$childTwo = new Object('man');
+$childTwo = new Object('Test\Person\Man');
 $childTwo->setValue('id', 4); // by setting id, object is added in MainObjectCollection
 
 $children = $person->initValue('children');
@@ -307,11 +309,11 @@ $children->pushValue($childOne);
 $children->pushValue($childTwo);
 
 // create and add bodyArts values
-$tattooOne = new Object('tattoo');
+$tattooOne = new Object('Test\Person\Tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'back');
 
-$tattooTwo = new Object('tattoo');
+$tattooTwo = new Object('Test\Person\Tattoo');
 $tattooTwo->setValue('type', 'flower');
 $tattooTwo->setValue('location', 'arm');
 
@@ -338,29 +340,29 @@ echo $xml;
 ```
 output :
 ```XML
-<person id="1" firstName="John" lastName="Doe">
+<root id="1" firstName="John" lastName="Doe">
     <bodyArts>
-        <bodyArt type="dragon" location="back" __inheritance__="tattoo"/>
-        <bodyArt type="flower" location="arm" __inheritance__="tattoo"/>
+        <bodyArt type="dragon" location="back" __inheritance__="Test\Person\Tattoo"/>
+        <bodyArt type="flower" location="arm" __inheritance__="Test\Person\Tattoo"/>
     </bodyArts>
     <mother>2</mother>
     <children>
-        <child id="3" __inheritance__="man"/>
-        <child id="4" __inheritance__="woman"/>
+        <child id="3" __inheritance__="Test\Person\Man"/>
+        <child id="4" __inheritance__="Test\Person\Woman"/>
     </children>
-</person>
+</root>
 ```
 ### Foreign properties export
 As you can see in previous example, value `mother` is exported as a simple id even if `mother` is actually an object. Foreign properties are exported like that for a simple reason, value can be defined elsewhere, and if we describe all object, same value would be described several times, it can be ambiguous and dangerous. If exported object had several id properties, it would be exported has JSON encoded array.  
 Children are foreign too, but exported node is not a simple id value, we will explain why in following section.
 ### Inheritance
 #### Object properties
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `bodyArt` type. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `bodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `Test\Person\BodyArt` type. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `Test\Person\BodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
 #### Foreign properties
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `person` type. And In previous example we have added `woman` and `man` objects. Actually we can add them because they inherit from `person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `Test\Person` type. And In previous example we have added `Test\Person\Woman` and `Test\Person\Man` objects. Actually we can add them because they inherit from `Test\Person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
 ## import
 ```PHP
-$model = ModelManager::getInstance()->getInstanceModel('person');
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdOject = json_decode('{"id":1,"firstName":"John"}');
 
 $stdInterfacer = new StdObjectInterfacer();
@@ -382,21 +384,21 @@ echo $person->getValue('lastName'); // output 'Doe'
 ```
 ### Foreign properties import
 When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
-To explain described behavior we add an id property `id` to `bodyArt` and we add a foreign property `foreignTattoo` with type `tattoo` to `person`. It doesn't make sens in model but do not take this into account, it's just an example
+To explain described behavior we add an id property `id` to `Test\Person\BodyArt` and we add a foreign property `foreignTattoo` with type `Test\Person\Tattoo` to `Test\Person`. It doesn't make sens in model but do not take this into account, it's just an example.
 ```PHP
-$model = ModelManager::getInstance()->getInstanceModel('person');
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdOject = json_decode('{
     "id": 10,
     "firstName": "John",
     "lastName": "Doe",
     "mother": 20,
     "children": [
-        {"__inheritance__": "man","id": 30},
-        {"__inheritance__": "woman","id": 40}
+        {"__inheritance__": "Test\Person\Man","id": 30},
+        {"__inheritance__": "Test\Person\Woman","id": 40}
     ],
     "bodyArts": [
-        {"__inheritance__":"tattoo","id":1,"type":"dragon","location":"back"},
-        {"__inheritance__":"tattoo","id":2,"type":"flower","location":"arm"}
+        {"__inheritance__":"Test\Person\Tattoo","id":1,"type":"dragon","location":"back"},
+        {"__inheritance__":"Test\Person\Tattoo","id":2,"type":"flower","location":"arm"}
     ],
     "foreignTattoo":1
 }');
@@ -465,7 +467,7 @@ Private properties are interfaced only in private context.
 #### Example
 ```PHP
 // here we suppose 'id' is a private property 
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
@@ -504,13 +506,13 @@ Aggregation properties are not interfaced in serial context.
 ```PHP
 // here we suppose 'children' is an aggregation property 
 // and property 'firstName' has serialization name 'first_name'
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('firstName', 'John');
 
-$childOne = new Object('person');
+$childOne = new Object('Test\Person');
 $childOne->setValue('id', 2);
 
-$childTwo = new Object('person');
+$childTwo = new Object('Test\Person');
 $childTwo->setValue('id', 3);
 
 $children = $person->initValue('children');
@@ -540,7 +542,7 @@ Define date time format.
 | **constant** | `Interfacer::DATE_TIME_FORMAT` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('firstName', 'John');
 $birthDate = new ComhonDateTime('1988-09-16 16:30', new DateTimeZone('Europe/Paris'));
 $person->setValue('birthDate', $birthDate);
@@ -568,7 +570,7 @@ Define date time zone.
 | **constant** | `Interfacer::DATE_TIME_ZONE` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('firstName', 'John');
 $birthDate = new ComhonDateTime('1988-09-16 16:30', new DateTimeZone('Europe/Paris'));
 $person->setValue('birthDate', $birthDate);
@@ -609,7 +611,7 @@ This preference is used typically for sql serialization.
 | **constant** | `Interfacer::ONLY_UPDATED_VALUES` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 // third parameter of setValue() force status of value
 // if we specify false, value we be considered as not updated
 $person->setValue('id', 1, false);
@@ -635,16 +637,16 @@ Define a filter of values that will be exported.
 | **constant** | `Interfacer::PROPERTIES_FILTERS` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 $person->setValue('lastName', 'Doe');
 
-$tattooOne = new Object('tattoo');
+$tattooOne = new Object('Test\Person\Tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'back');
 
-$tattooTwo = new Object('tattoo');
+$tattooTwo = new Object('Test\Person\Tattoo');
 $tattooTwo->setValue('type', 'flower');
 $tattooTwo->setValue('location', 'arm');
 
@@ -654,13 +656,13 @@ $bodyArts->pushValue($tattooTwo);
 
 $stdInterfacer = new StdObjectInterfacer();
 $filter = [
-    'person' => ['id', 'bodyArts'],
-    'tattoo' => ['type'],
+    'Test\Person' => ['id', 'bodyArts'],
+    'Test\Person\Tattoo' => ['type'],
 ];
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::PROPERTIES_FILTERS => $filter]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"bodyArts":[{"type":"dragon","__inheritance__": "tattoo"},{"type":"flower","__inheritance__":"tattoo"}]}'
+// output '{"id":1,"bodyArts":[{"type":"dragon","__inheritance__": "Test\Person\Tattoo"},{"type":"flower","__inheritance__":"Test\Person\Tattoo"}]}'
 ```
 ## flattenValues
 #### Summary
@@ -675,11 +677,11 @@ This preference is used typically during sql serialization.
 | **constant** | `Interfacer::FLATTEN_VALUES` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
-$tattooOne = new Object('tattoo');
+$tattooOne = new Object('Test\Person\Tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'arm');
 
@@ -690,7 +692,7 @@ $stdInterfacer = new StdObjectInterfacer();
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::FLATTEN_VALUES => true]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"tattoo\"}]"}'
+// output '{"id":1,"firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"Test\Person\Tattoo\"}]"}'
 ```
 ## exportMainForeignObjects
 #### Summary
@@ -708,11 +710,11 @@ exportedObjects = $interfacer->getMainForeignObjects();
 | **constant** | `Interfacer::EXPORT_MAIN_FOREIGN_OBJECTS` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
-$mother = new Object('person');
+$mother = new Object('Test\Person');
 $mother->setValue('id', 2);
 $mother->setValue('firstName', 'Jane');
 
@@ -725,7 +727,7 @@ echo $stdInterfacer->toString($stdObject);
 // output '{"id":1,"firstName":"John","mother":2}'
 
 echo json_encode($stdInterfacer->getMainForeignObjects());
-// output '{"person":{"2":{"id":2,"firstName":"Jane"}}}'
+// output '{"Test\Person":{"2":{"id":2,"firstName":"Jane"}}}'
 ```
 ## flagValuesAsUpdated
 #### Summary
@@ -741,12 +743,12 @@ Define if imported values will be flagged as updated.
 ```PHP
 $stdInterfacer = new StdObjectInterfacer();
 
-$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
+$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject);
 echo $person->isUpdatedValue('firstName'); // output true
 echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output true
 
-$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
+$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_VALUES_AS_UPDATED => false]);
 echo $person->isUpdatedValue('firstName'); // output false
 echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output false
@@ -766,12 +768,12 @@ In fact the real name of this preference in source code is `flagObjectAsUpdated`
 ```PHP
 $stdInterfacer = new StdObjectInterfacer();
 
-$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
+$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject);
 echo $person->isLoaded(); // output true
 echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
 
-$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"tattoo"}]}');
+$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_OBJECT_AS_LOADED => false]);
 echo $person->isLoaded(); // output false
 echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
@@ -799,7 +801,7 @@ Create new instance and populate it even if instance with same id already exists
 | **constant** | `Interfacer::MERGE_TYPE` |
 #### Example
 ```PHP
-$person = new Object('person');
+$person = new Object('Test\Person');
 $person->setValue('id', 1); // object is added to MainObjectCollection
 $person->setValue('firstName', 'John');
 
@@ -826,18 +828,18 @@ echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
 # Object cast
-[Comhon!]() allow a kind of cast by affecting a new model to object. The new model must inherit from previous object model. For example you have instanciate an object with model `person` you might cast this object with model `woman`. It's often used automatically with foreign properties and sql serialization.
+[Comhon!]() allow a kind of cast by affecting a new model to object. The new model must inherit from previous object model. For example you have instanciate an object with model `Test\Person` you might cast this object with model `Test\Person\Woman`. It's often used automatically with foreign properties and sql serialization.
 ## Example
-For this example we will assume that model `woman` has an additional property than `person`. This property is `maidenName`.
+For this example we will assume that model `Test\Person\Woman` has an additional property than `Test\Person`. This property is `maidenName`.
 ```PHP
-$person = new Object('person');
-$person->getModel()->getName(); // output 'person'
-$person->setValue('maidenName', 'Doe'); // throw exception because 'maidenName' doesn't exist in model 'person'
+$person = new Object('Test\Person');
+$person->getModel()->getName(); // output 'Test\Person'
+$person->setValue('maidenName', 'Doe'); // throw exception because 'maidenName' doesn't exist in model 'Test\Person'
 
-$modelWoman = ModelManager::getInstance()->getInstanceModel('woman');
+$modelWoman = ModelManager::getInstance()->getInstanceModel('Test\Person\Woman');
 
 $person->cast($modelWoman);
-echo $person->getModel()->getName(); // output 'woman'
+echo $person->getModel()->getName(); // output 'Test\Person\Woman'
 $person->setValue('maidenName', 'Doe');
 echo $person->getValue('maidenName'); // output 'Doe'
 ```
@@ -845,21 +847,21 @@ echo $person->getValue('maidenName'); // output 'Doe'
 If you have defined your own class `Person` and `Woman`. Model will be updated like we said before but Object will keep same class and it can be confusing.
 ```PHP
 $person = new Person();
-$person->getModel()->getName(); // output 'person'
+$person->getModel()->getName(); // output 'Test\Person'
 echo get_class($person); // output 'Your\Namespace\Person'
 
-$modelWoman = ModelManager::getInstance()->getInstanceModel('woman');
+$modelWoman = ModelManager::getInstance()->getInstanceModel('Test\Person\Woman');
 
 $person->cast($modelWoman);
-echo $person->getModel()->getName(); // output 'woman'
+echo $person->getModel()->getName(); // output 'Test\Person\Woman'
 echo get_class($person); // output 'Your\Namespace\Person'
 ```
 ## Automatic cast
 As we have mentioned before, some cast might be made automatically. Let's take an example :  
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example), model `person` has a property `bestFriend` with type `person` (actually it might be a `man` or a `woman`).
-Objects with models `person`, `man` and `woman` are serialized in same sql table `person`. This table have a column `best_friend_id` (with integer type) that is a foreign key of `person` `id`.  
-If we load a person we are not able to know if his best friend is a `woman` or a `man` except with an other database request. So best friend will be instanciated with model `person`.  
-If later we load best friend object, it will be automatically casted to `woman` or a `man`.  
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example), model `Test\Person` has a property `bestFriend` with type `Test\Person` (actually it might be a `Test\Person\Man` or a `Test\Person\Woman`).
+Objects with models `Test\Person`, `Test\Person\Man` and `Test\Person\Woman` are serialized in same sql table `person`. This table have a column `best_friend_id` (with integer type) that is a foreign key of `person.id`.  
+If we load a person we are not able to know if his best friend is a `woman` or a `man` except with an other database request. So best friend will be instanciated with model `Test\Person`.  
+If later we load best friend object, it will be automatically casted to `Test\Person\Woman` or a `Test\Person\Man`.  
 
 Here a simplified example of serialized persons : 
 
@@ -870,12 +872,12 @@ Here a simplified example of serialized persons :
 
 First we load person with id `1` and then person with id `2`
 ```PHP
-$modelPerson = ModelManager::getInstance()->getInstanceModel('person');
+$modelPerson = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $modelPerson->loadObject(1);
 echo $person->getValue('lastName'); // output 'doe'
 
 echo $person->getValue('bestFriend')->isLoaded(); // output false
-echo $person->getValue('bestFriend')->getModel()->getName(); // output 'person'
+echo $person->getValue('bestFriend')->getModel()->getName(); // output 'Test\Person'
 echo $person->getValue('bestFriend')->getValue('id'); // output 2
 echo $person->getValue('bestFriend')->getValue('lastName'); // output NULL
 
@@ -884,7 +886,7 @@ $person->loadValue('bestFriend');
 $modelPerson->loadObject($person->getValue('bestFriend')->getId());
 
 echo $person->getValue('bestFriend')->isLoaded(); // output true
-echo $person->getValue('bestFriend')->getModel()->getName(); // output 'man'
+echo $person->getValue('bestFriend')->getModel()->getName(); // output 'Test\Person\Man'
 echo $person->getValue('bestFriend')->getValue('lastName'); // output 'smith'
 
 // bonus
