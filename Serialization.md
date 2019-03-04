@@ -314,6 +314,8 @@ If a model inherit from another, it will inherit it serialization too. So if you
 # Autoloading
 As [manifests](https://github.com/comhon-project/comhon/wiki/Manifest#autoloading), serializations manifests are autoloaded. All serializations manifests files must be named `serialization.json` or `serialization.xml` (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file).
 
+**Important !!!** A serialization manifest is loaded only if corresponding manifest has attribute `is_serializable` set to `true` (see [Manifest page](https://github.com/comhon-project/comhon/wiki/Manifest#serializable)). 
+
 By default [Comhon!]() will search serialization manifest file in same folder than manifest file.  
 For example if manifest is at : 
 ```
