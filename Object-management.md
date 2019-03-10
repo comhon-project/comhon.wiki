@@ -58,7 +58,7 @@ Example of an Object Collection structure :
 ```
 Example of usage : 
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setId(1);
 
 $objectCollection = new OjectCollection();
@@ -75,7 +75,7 @@ $object = $objectCollection->getObject(1, 'Test\House');  // return null
 ```
 Be careful if you update your object id, it will not be reindexed (you have to do it yourself if necessary).
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setId(1);
 
 $objectCollection = new OjectCollection();
@@ -93,7 +93,7 @@ $object = $objectCollection->getObject(2, 'Test\Person'); // return null
 To explain inheritance in Object Collection let's start with an example. We remind that, `Test\Person\Man` that inherit from `Test\Person` and these models have the same serialization.  
 If an Object with model `Test\Person\Man` is added in Object Collection, you can access it by using model name `Test\Person`.
 ```PHP
-$man = new Object('Test\Person\Man');
+$man = new ComhonObject('Test\Person\Man');
 $man->setId(1);
 
 $objectCollection = new OjectCollection();
@@ -104,7 +104,7 @@ $object = $objectCollection->getObject(1, 'Test\Person'); // return object previ
 ```
 It works in the other way
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setId(2);
 
 $objectCollection = new OjectCollection();
@@ -151,7 +151,7 @@ echo $person2 === $person3 ? 'same instance' : 'different instance';
 * when you set id of an object
 ```PHP
 $person1 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // null
-$person2 = new Object('Test\Person');
+$person2 = new ComhonObject('Test\Person');
 $person2->setValue('id', 1);
 $person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
 
@@ -160,7 +160,7 @@ echo $person2 === $person3 ? 'same instance' : 'different instance';
 ```
 Contrary to an instance of `ObjectCollection` that you have instanciated yourself, [Comhon!]() is able to reindex objects in `MainObjectCollection` if their id have been updated.
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 $person2 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person'); // return same instance as $person
 
@@ -170,10 +170,10 @@ $person2 = MainObjectCollection::getInstance()->getObject(2, 'Test\Person'); // 
 ```
 Note that if an instance is already added in `MainObjectCollection` it will not be replaced.
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 
-$person2 = new Object('Test\Person');
+$person2 = new ComhonObject('Test\Person');
 $person2->setValue('id', 1);
 
 $person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
@@ -285,23 +285,23 @@ All interfacers extends `Interfacer` so they are very similar and have the same 
 Let's start with an example
 ```PHP
 // create object that will be exported and add simple values
-$person = new Object('Test\Person\Man');
+$person = new ComhonObject('Test\Person\Man');
 $person->setValue('id', 1); // by setting id, object is added in MainObjectCollection
 $person->setValue('firstName', 'John');
 $person->setValue('lastName', 'Doe');
 
 // create and add mother value
-$woman = new Object('Test\Person\Woman');
+$woman = new ComhonObject('Test\Person\Woman');
 $woman->setValue('id', 2); // by setting id, object is added in MainObjectCollection
 $woman->setValue('firstName', 'Jane');
 $woman->setValue('lastName', 'Doe');
 $person->setValue('mother', $woman);
 
 // create and add children values
-$childOne = new Object('Test\Person\Woman');
+$childOne = new ComhonObject('Test\Person\Woman');
 $childOne->setValue('id', 3); // by setting id, object is added in MainObjectCollection
 
-$childTwo = new Object('Test\Person\Man');
+$childTwo = new ComhonObject('Test\Person\Man');
 $childTwo->setValue('id', 4); // by setting id, object is added in MainObjectCollection
 
 $children = $person->initValue('children');
@@ -309,11 +309,11 @@ $children->pushValue($childOne);
 $children->pushValue($childTwo);
 
 // create and add bodyArts values
-$tattooOne = new Object('Test\Person\Tattoo');
+$tattooOne = new ComhonObject('Test\Person\Tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'back');
 
-$tattooTwo = new Object('Test\Person\Tattoo');
+$tattooTwo = new ComhonObject('Test\Person\Tattoo');
 $tattooTwo->setValue('type', 'flower');
 $tattooTwo->setValue('location', 'arm');
 
@@ -376,7 +376,7 @@ $importedPerson = $model->import($stdOject, $stdInterfacer); // return instance 
 echo $importedPerson->getValue('firstName'); // output 'John'
 
 // via comhon object
-$person = new Object($model);
+$person = new ComhonObject($model);
 $person->setValue('lastName', 'Doe');
 $person->fill($stdOject, $stdInterfacer); // fill current instance of ComhonObject
 echo $person->getValue('firstName'); // output 'John'
@@ -403,7 +403,7 @@ $stdOject = json_decode('{
     "foreignTattoo":1
 }');
 
-$woman = new Object($model);
+$woman = new ComhonObject($model);
 $woman->setValue('id', 20); // by setting id, object is added in MainObjectCollection
 $woman->setValue('firstName', 'Jane');
 $woman->setValue('lastName', 'Doe');
@@ -467,7 +467,7 @@ Private properties are interfaced only in private context.
 #### Example
 ```PHP
 // here we suppose 'id' is a private property 
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
@@ -506,13 +506,13 @@ Aggregation properties are not interfaced in serial context.
 ```PHP
 // here we suppose 'children' is an aggregation property 
 // and property 'firstName' has serialization name 'first_name'
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('firstName', 'John');
 
-$childOne = new Object('Test\Person');
+$childOne = new ComhonObject('Test\Person');
 $childOne->setValue('id', 2);
 
-$childTwo = new Object('Test\Person');
+$childTwo = new ComhonObject('Test\Person');
 $childTwo->setValue('id', 3);
 
 $children = $person->initValue('children');
@@ -542,7 +542,7 @@ Define date time format.
 | **constant** | `Interfacer::DATE_TIME_FORMAT` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('firstName', 'John');
 $birthDate = new ComhonDateTime('1988-09-16 16:30', new DateTimeZone('Europe/Paris'));
 $person->setValue('birthDate', $birthDate);
@@ -570,7 +570,7 @@ Define date time zone.
 | **constant** | `Interfacer::DATE_TIME_ZONE` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('firstName', 'John');
 $birthDate = new ComhonDateTime('1988-09-16 16:30', new DateTimeZone('Europe/Paris'));
 $person->setValue('birthDate', $birthDate);
@@ -611,7 +611,7 @@ This preference is used typically for sql serialization.
 | **constant** | `Interfacer::ONLY_UPDATED_VALUES` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 // third parameter of setValue() force status of value
 // if we specify false, value we be considered as not updated
 $person->setValue('id', 1, false);
@@ -637,16 +637,16 @@ Define a filter of values that will be exported.
 | **constant** | `Interfacer::PROPERTIES_FILTERS` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 $person->setValue('lastName', 'Doe');
 
-$tattooOne = new Object('Test\Person\Tattoo');
+$tattooOne = new ComhonObject('Test\Person\Tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'back');
 
-$tattooTwo = new Object('Test\Person\Tattoo');
+$tattooTwo = new ComhonObject('Test\Person\Tattoo');
 $tattooTwo->setValue('type', 'flower');
 $tattooTwo->setValue('location', 'arm');
 
@@ -677,11 +677,11 @@ This preference is used typically during sql serialization.
 | **constant** | `Interfacer::FLATTEN_VALUES` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
-$tattooOne = new Object('Test\Person\Tattoo');
+$tattooOne = new ComhonObject('Test\Person\Tattoo');
 $tattooOne->setValue('type', 'dragon');
 $tattooOne->setValue('location', 'arm');
 
@@ -710,11 +710,11 @@ exportedObjects = $interfacer->getMainForeignObjects();
 | **constant** | `Interfacer::EXPORT_MAIN_FOREIGN_OBJECTS` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 
-$mother = new Object('Test\Person');
+$mother = new ComhonObject('Test\Person');
 $mother->setValue('id', 2);
 $mother->setValue('firstName', 'Jane');
 
@@ -801,7 +801,7 @@ Create new instance and populate it even if instance with same id already exists
 | **constant** | `Interfacer::MERGE_TYPE` |
 #### Example
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->setValue('id', 1); // object is added to MainObjectCollection
 $person->setValue('firstName', 'John');
 
@@ -832,7 +832,7 @@ echo $person === $importedPerson ? 'same instance' : 'different instance';
 ## Example
 For this example we will assume that model `Test\Person\Woman` has an additional property than `Test\Person`. This property is `maidenName`.
 ```PHP
-$person = new Object('Test\Person');
+$person = new ComhonObject('Test\Person');
 $person->getModel()->getName(); // output 'Test\Person'
 $person->setValue('maidenName', 'Doe'); // throw exception because 'maidenName' doesn't exist in model 'Test\Person'
 
