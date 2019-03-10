@@ -175,7 +175,7 @@ $personModel = ModelManager::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance();
 
 // second way to instanciate a Comhon object
-$person = new ComhonObject('person');
+$person = new ComhonObject('Person');
 
 // third way to instanciate a comhon object only if you have defined a class
 $person = new Person();
