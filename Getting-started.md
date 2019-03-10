@@ -7,7 +7,7 @@
 1. [ModelManager](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager)
 1. [Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-object)
    1. [Unique Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#unique-object)
-   1. [Comhon Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-array)
+   1. [Comhon Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-array)
    1. [Extends from Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-comhon-object)
    1. [Comhon DateTime Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-datetime-object)
 1. [Code Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#code-example)
