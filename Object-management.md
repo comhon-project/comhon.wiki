@@ -17,7 +17,7 @@
       1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance-1)
          1. [Object properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-properties)
          1. [Foreign properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties)
-   1. [import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
+   1. [Import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
       1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
    1. [Interfacing preferences](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#interfacing-preferences)
       1. [privateContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#privatecontext)
@@ -32,6 +32,7 @@
       1. [flagValuesAsUpdated](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagvaluesasupdated)
       1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
       1. [mergeType](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#mergetype)
+   1. [Exception management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#exception-management)
 1. [Object cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-cast)
    1. [Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#example)
    1. [Limitation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#limitation)
@@ -361,7 +362,7 @@ Children are foreign too, but exported node is not a simple id value, we will ex
 Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `Test\Person\BodyArt` type. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `Test\Person\BodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
 #### Foreign properties
 Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `Test\Person` type. And In previous example we have added `Test\Person\Woman` and `Test\Person\Man` objects. Actually we can add them because they inherit from `Test\Person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
-## import
+## Import
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdOject = json_decode('{"id":1,"firstName":"John"}');
@@ -861,6 +862,35 @@ echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
+## Exception management
+An interfaced object may come from an unknown source and may contain errors (for example a REST API that accept JSON content to create resources).
+To avoid any irrelevant values, [Comhon!]() import is strongly strict and may throw exception if any error is detected.
+
+Import Exception is formatted to permit to know what kind of error is detected on which property. The import Exception thrown is always an instance of `ImportException`, has a code (one of [code list](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Exception/ConstantException.php)), a message, and contain original exception. Actually import exception encapsulate original exception, and property where error is detected.
+
+Example : we try to import a person with `boolean` value on a tatoo `type` property instead of `string` value.
+```PHP
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
+$stdOject = json_decode('{"id":1,"bodyArts":[{"type":true,"__inheritance__":"Test\\\\Person\\\\Tattoo"}]}');
+
+$stdInterfacer = new StdObjectInterfacer();
+
+try {
+    $importedPerson = $stdInterfacer->import($stdOject, $model);
+} catch(ImportException $e) {
+    echo $e->getCode(); 
+        // output => 203
+    echo $e->getMessage(); 
+        // output => value must be a string, boolean 'true' given
+    echo json_encode($e->getStackProperties()); 
+        // output => ["type",0,"bodyArts"] (note that stack start from property and rewind to root object)
+    echo $e->getStringifiedProperties(); 
+        // output => .arts.0.type
+    echo get_class($e->getOriginalException());
+        // output => Comhon\Exception\UnexpectedValueTypeException
+}
+```
+
 # Object cast
 [Comhon!]() allow a kind of cast by affecting a new model to object. The new model must inherit from previous object model. For example you have instanciate an object with model `Test\Person` you might cast this object with model `Test\Person\Woman`. It's often used automatically with foreign properties and sql serialization.
 ## Example
