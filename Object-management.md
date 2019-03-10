@@ -868,7 +868,7 @@ To avoid any irrelevant values, [Comhon!]() import is strongly strict and may th
 
 Import Exception is formatted to permit to know what kind of error is detected on which property. The import Exception thrown is always an instance of `ImportException`, has a code (one of [code list](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Exception/ConstantException.php)), a message, and contain original exception. Actually import exception encapsulate original exception, and property where error is detected.
 
-Example : we try to import a person with `boolean` value on a tatoo `type` property instead of `string` value.
+Example : we try to import a person with `boolean` value on a tattoo `type` property instead of `string` value.
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdOject = json_decode('{"id":1,"bodyArts":[{"type":true,"__inheritance__":"Test\\\\Person\\\\Tattoo"}]}');
