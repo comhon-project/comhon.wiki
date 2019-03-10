@@ -6,23 +6,23 @@
    1. [Model Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model-array)
 1. [ModelManager](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager)
 1. [Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-object)
-   1. [Object Unique](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-unique)
-   1. [Object Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-array)
-   1. [Extends from Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-object)
+   1. [Unique Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#unique-object)
+   1. [Comhon Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#object-array)
+   1. [Extends from Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-comhon-object)
    1. [Comhon DateTime Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-datetime-object)
 1. [Code Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#code-example)
 
 # How it works ?
-[Comhon!]() has two main concepts to understand : Object and Model.
-* A Model contain properties 
+[Comhon!]() has two main concepts to understand : `Comhon Object` and `Comhon Model`.
+* A `Comhon Model` contain properties 
    * A property has a name and a type
    * A type can be (string, boolean, another model ...)
-* An Object contain values and a model
+* An `Comhon Object` contain values and a model
    * Values is a map of values [a_property_name => a_value]
 
 In other words map of values replace class attributes and model properties replace attributes types.
 
-For exemple, a Model `Person` might have properties `first_name, last_name, age ...` and an Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
+For exemple, a Model `Person` might have properties `first_name, last_name, age ...` and a Comhon Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
 
 # Model
 ## Simple Model
@@ -40,7 +40,7 @@ A complex model is described by a manifest (please take a look at [Manifest](htt
 It contain a map of properties and each property has it own model
 
 ## Model Array
-ModelArray is a specific model that is attached to an ObjectArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model).  
+ModelArray is a specific model that is attached to an ComhonArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model).  
 For example in a model `Person` we might have a property `children` that have a model array that contain a model `Person` and each element should have the name `child`.  
 To instanciate a ModelArray you have to specify the contained model and the name of each array element. 
 ```PHP
@@ -59,27 +59,27 @@ $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 # Comhon Object
 First, we have to describe how different object classes are organized 
 ```
-                            ComhonObject (abstract)
+                            AbstractComhonObject (abstract)
                        __________|__________
                       |                     |
-            ObjectUnique (abstract)    ObjectArray (final)
+            UniqueObject (abstract)    ComhonArray (final)
             __________|__________
            |                     |
-      Object (final)          ExtendableObject (abstract)
+      ComhonObject (final)    ExtendableObject (abstract)
 ``` 
-## Object Unique
-Like we said before, an Object contain a Model so when you instanciate an Object you have to specify an instance of Model or a model name. 
+## Unique Object
+Like we said before, a ComhonObject contain a Model so when you instanciate a ComhonObject you have to specify an instance of Model or a model name. 
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
-$object = new Object($model);
+$object = new ComhonObject($model);
 // or
-$object = new Object('a_model_name');
+$object = new ComhonObject('a_model_name');
 ```
 you can also use model and call function `getObjectInstance()`.  
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $object = $model->getObjectInstance();
-// return an instance of Object if no associated class
+// return an instance of ComhonObject if no associated class
 // return an instance of ExtendableObject otherwise
 ```
 To verify if object has a value set you have to call function `hasValue` : 
@@ -96,44 +96,44 @@ $object->setValue('property_name', a_value);
 ```
 To get a new instance of complex property you can call function `getInstanceValue` : 
 ```PHP
-$complexValue = $object->getInstanceValue('property_name'); // return instance of ComhonObject
+$complexValue = $object->getInstanceValue('property_name'); // return instance of AbstractComhonObject
 ```
 To initialize (instanciate and affect) a complex value you can call function `initValue` : 
 ```PHP
-$complexValue = $object->initValue('property_name'); // return instance of ComhonObject
+$complexValue = $object->initValue('property_name'); // return instance of AbstractComhonObject
 ```
-## Object Array
-in Comhon! framework, arrays are not simple php arrays. Arrays are objects that contain a ModelArray. An ObjectArray is like a typed array and implements [Iterator](http://php.net/manual/fr/class.iterator.php).  
-You have four ways to instanciate an ObjectArray yourself : 
+## Comhon Array
+in Comhon! framework, arrays are not simple php arrays. Arrays are objects that contain a ModelArray. A ComhonArray is like a typed array and implements [Iterator](http://php.net/manual/fr/class.iterator.php).  
+You have four ways to instanciate a ComhonArray yourself : 
 ```PHP
 // 1. by specifying a ModelArray 
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
 $modelArray = new ModelArray($model, 'element_name');
-$objectArray = new ObjectArray($modelArray);
+$comhonArray = new ComhonArray($modelArray);
 
 // 2. by specifying a Model (the ModelArray is instanciated automaticaly)
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
-$objectArray = new ObjectArray($model);
+$comhonArray = new ComhonArray($model);
 
 // 3. by specifying a Model name (the ModelArray is instanciated automaticaly)
-$objectArray = new ObjectArray('a_model_name');
+$comhonArray = new ComhonArray('a_model_name');
 
 // 4. by using ModelArray
-$objectArray = $modelArray->getObjectInstance(); // $modelArray is an instanciated ModelArray
+$comhonArray = $modelArray->getObjectInstance(); // $modelArray is an instanciated ModelArray
 ```
 
 To access value you have to call getter  
 ```PHP
-$objectArray->getValue('a_key_or_index');
+$comhonArray->getValue('a_key_or_index');
 ```
 To set a value you have to call setter  
 ```PHP
-$objectArray->setValue('index_or_key', a_value); // set element in values at specified index/key
-$objectArray->pushValue(a_value); // Push one element onto the end of values
-$objectArray->unshiftValue(a_value); // Prepend one element to the beginning of values
+$comhonArray->setValue('index_or_key', a_value); // set element in values at specified index/key
+$comhonArray->pushValue(a_value); // Push one element onto the end of values
+$comhonArray->unshiftValue(a_value); // Prepend one element to the beginning of values
 ```
 
-## Extends from Object
+## Extends from Comhon Object
 if you want to associate a class to your object you can create one and define it in your manifest (see [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object) page). Your class must extends from `ExtendableObject` class and contain `_getModelName` method that return model name associated to your class.
 ```PHP
 use Comhon\Object\ExtendableObject;
@@ -173,7 +173,7 @@ $personModel = ModelManager::getInstance()->getInstanceModel('person');
 $person = $personModel->getObjectInstance();
 
 // second way to instanciate a Comhon object
-$person = new Object('person');
+$person = new ComhonObject('person');
 
 // third way to instanciate a comhon object only if you have defined a class
 $person = new Person();
