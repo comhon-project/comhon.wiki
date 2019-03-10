@@ -167,6 +167,31 @@ Now we want to have a property `children`, and a child is a person that can exis
     ]
 }
 ```
+By default, an array property describes an indexed array, but you can define an associative array by adding `is_associative` attribute.
+```XML
+<manifest>
+    <properties>
+        <property name="middleNames" type="array" is_associative="1">
+            <values name="middleName" type="string"/>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "middleNames",
+            "type": "array",
+            "is_associative": true,
+            "values": {
+                "name": "middleName",
+                "type": "string"
+            }
+        }
+    ]
+}
+```
 ### Restricted property
 A restricted property  is a property with a simple type (integer, string ....) but with a restricted range of allowed values
 #### Enumeration
