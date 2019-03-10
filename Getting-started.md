@@ -22,7 +22,9 @@
 
 In other words map of values replace class attributes and model properties replace attributes types.
 
-For exemple, a Model `Person` might have properties `first_name, last_name, age ...` and a Comhon Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
+For example, a Model `Person` might have properties `first_name, last_name, age ...` and a Comhon Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
+
+**Important** ! Normally, model names contain namespaces, but in this chapter we will omit namespaces to simplify explanations.
 
 # Model
 ## Simple Model
@@ -141,7 +143,7 @@ use Comhon\Object\ExtendableObject;
 class Person Extends ExtendableObject {
 
   protected function _getModelName() {
-    return 'person';
+    return 'Person';
   }
 
   public function getName() {
@@ -160,7 +162,7 @@ $person = $personModel->getObjectInstance(); // return an instance of Person if 
 ```
 ## Comhon DateTime Object
 `ComhonDateTime` is the Object linked to model `dateTime`. `ComhonDateTime` extends from [DateTime](http://php.net/manual/fr/class.datetime.php).  
-For example if we have defined a property `birth_date` with type `dateTime` on model `person`: 
+For example if we have defined a property `birth_date` with type `dateTime` on model `Person`: 
 ```PHP
 $dateTime = new ComhonDateTime('1976-03-20 07:14:33');
 // set ComhonDateTime value
@@ -169,7 +171,7 @@ $person->setValue('birth_date', $dateTime);
 # Code Example
 ```PHP
 // first way to instanciate a Comhon object
-$personModel = ModelManager::getInstance()->getInstanceModel('person');
+$personModel = ModelManager::getInstance()->getInstanceModel('Person');
 $person = $personModel->getObjectInstance();
 
 // second way to instanciate a Comhon object
