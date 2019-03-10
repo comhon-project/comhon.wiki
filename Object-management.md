@@ -27,6 +27,7 @@
       1. [updatedValueOnly](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#updatedvalueonly)
       1. [propertiesFilters](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#propertiesfilters)
       1. [flattenValues](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flattenvalues)
+      1. [stringifiedValues](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#stringifiedvalues)
       1. [exportMainForeignObjects](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#exportmainforeignobjects)
       1. [flagValuesAsUpdated](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagvaluesasupdated)
       1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
@@ -695,6 +696,38 @@ $stdObject = $stdInterfacer->export($person, [Interfacer::FLATTEN_VALUES => true
 echo $stdInterfacer->toString($stdObject);
 // output '{"id":1,"firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"Test\Person\Tattoo\"}]"}'
 ```
+
+## stringifiedValues
+#### Summary
+Define if all interfaced values are stringified.  
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | false |
+| **availability** | export and import |
+| **constant** | `Interfacer::STRINGIFIED_VALUES` |
+#### Example
+```PHP
+$person = new ComhonObject('Test\Person');
+$person->setValue('id', 1);
+$person->setValue('firstName', 'John');
+
+$tattooOne = new ComhonObject('Test\Person\Tattoo');
+$tattooOne->setValue('type', 'dragon');
+$tattooOne->setValue('location', 'arm');
+
+$bodyArts = $person->initValue('bodyArts');
+$bodyArts->pushValue($tattooOne);
+
+$stdInterfacer = new StdObjectInterfacer();
+
+$stdObject = $stdInterfacer->export($person, [Interfacer::STRINGIFIED_VALUES => true]);
+echo $stdInterfacer->toString($stdObject);
+// output '{"id":"1","firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"Test\Person\Tattoo\"}]"}'
+// as you can see id is exported as string even if it is defined a integer
+```
+
 ## exportMainForeignObjects
 #### Summary
 Define if foreign values with a main model have to be exported aside to current exported object.  
