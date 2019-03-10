@@ -495,6 +495,7 @@ echo $person->getValue('Jane'); // output 'Jane'
 Define serial context. This preference is used implicitly for serialization/deserialization.  
 Properties are interfaced with their serialization name.  
 Aggregation properties are not interfaced in serial context.  
+If exists, interface inheritance value as defined in serialization manifest.  
 #### Description
 |||
 | :--- | :--- |
@@ -506,7 +507,7 @@ Aggregation properties are not interfaced in serial context.
 ```PHP
 // here we suppose 'children' is an aggregation property 
 // and property 'firstName' has serialization name 'first_name'
-$person = new ComhonObject('Test\Person');
+$person = new ComhonObject('Test\Person\Woman');
 $person->setValue('firstName', 'John');
 
 $childOne = new ComhonObject('Test\Person');
@@ -527,7 +528,7 @@ echo $stdInterfacer->toString($stdObject);
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::SERIAL_CONTEXT => true]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"first_name":"John"}'
+// output '{"first_name":"John","sex":"Test\\Person\\Woman"}'
 ```
 ## dateTimeFormat
 #### Summary
