@@ -36,14 +36,14 @@ To have a better comprehension we will define some manifest and serialized objec
         <property type="integer" is_id="1" name="id"/>
         <property type="string" name="firstName"/>
         <property type="string" name="lastName"/>
-        <property is_foreign="1" type="\place" name="birthPlace"/>
-        <property is_foreign="1" type="\man" name="father"/>
-        <property is_foreign="1" type="\woman" name="mother"/>
+        <property is_foreign="1" type="\Test\Place" name="birthPlace"/>
+        <property is_foreign="1" type="\Test\Man" name="father"/>
+        <property is_foreign="1" type="\Test\Woman" name="mother"/>
         <property is_foreign="1" type="array" name="children">
-            <values type="\person" name="child"/>
+            <values type="\Test\Person" name="child"/>
         </property>
         <property is_foreign="1" type="array" name="houses">
-            <values type="\house" name="house"/>
+            <values type="\Test\House" name="house"/>
         </property>
     </properties>
 </manifest>
@@ -140,8 +140,12 @@ To have a better comprehension we will define some manifest and serialized objec
 Simple object request permit to retrieve one object by its model name and its id. It manage all types of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
 ```PHP
 $params        = new stdClass();
-$params->model = 'person';
-$params->id    = '1'; // for a model with several id properties -> $params->id = '[1,"id2",456]';
+$params->model = 'Test\Person';
+$params->id    = 1;
+// for a model with several id properties 
+// you have to JSON encode all id values in same order than model properties.
+// example : $params->id = '[1,"id2",456]';
+
 $result        = ObjectService::getObject($params);
 ```
 Result will be something like : 
@@ -169,7 +173,7 @@ I want houses
 ### Request 
 ```JSON
 {
-    "model" : "house",
+    "model" : "Test\\House",
     "filter" : {
         "type" : "conjunction",
         "elements" : [
@@ -177,13 +181,13 @@ I want houses
                 "type" : "disjunction",
                 "elements" : [
                     {
-                        "model"    : "house",
+                        "model"    : "Test\\House",
                         "property" : "surface",
                         "operator" : ">",
                         "value"    : 90
                     },
                     {
-                        "model"    : "house",
+                        "model"    : "Test\\House",
                         "property" : "garden",
                         "operator" : "=",
                         "value"    : true
@@ -191,19 +195,19 @@ I want houses
                 ]
             },
             {
-                "model"    : "person",
+                "model"    : "Test\\Person",
                 "property" : "firstname",
                 "operator" : "=",
                 "value"    : ["marie","jane"]
             },
             {
-                "model"    : "place",
+                "model"    : "Test\\Place",
                 "property" : "name",
                 "operator" : "=",
                 "value"    : "second street"
             },
             {
-                "model"    : "place",
+                "model"    : "Test\\Place",
                 "property" : "town",
                 "operator" : "=",
                 "value"    : "New York"
@@ -266,18 +270,18 @@ I want persons
 ### Request 
 ```JSON
 {
-    "model" : "house",
+    "model" : "Test\\Person",
     "filter" : {
     "type" : "conjunction",
         "elements" : [
             {
-                "model"    : "person",
+                "model"    : "Test\\Person",
                 "property" : "firstName",
                 "operator" : "=",
                 "value"    : ["Paul", "john"]
             },
             {
-                "model"     : "person",
+                "model"     : "Test\\Person",
                 "queue"     : {
                     "property" : "children", 
                     "child" : {
@@ -339,7 +343,7 @@ Having literal must have following properties :
 - value
 
 ## Limitations
-- Imagine we want to add a property `address` to model `house` and this property would have type `place` (same type as property `birthPlace` in model `person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
+- Imagine we want to add a property `address` to model `Test\House` and this property would have type `Test\Place` (same type as property `birthPlace` in model `Test\Person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
 # Advanced objects request
@@ -356,7 +360,7 @@ I want persons
 ```JSON
 {
     "tree" : {
-        "model"   : "person",
+        "model"   : "Test\\Person",
         "id"      : "p1",
         "children" : [
             {
@@ -416,7 +420,7 @@ Each node tree has :
 * a property `id` that identify current node (must be unique).
 * a property `children` (optional) that contain children properties of current model node
 
-Note that in given example, you must differentiate property `children` of a node and the property name `children` of the model `person`.
+Note that in given example, you must differentiate property `children` of a node and the property name `children` of the model `Test\Person`.
 #### Literal
 As we can see in request, each node in tree has an id. Literals refer to this node id instead of model name like it's done in intermediate objects request. This permit to know exactly on which node we want to apply literal.
 
@@ -430,7 +434,7 @@ To apply limit or offset we must specify order too. Actually if order is not spe
 Example : I want five persons maximum, from third person, order by their firstname
 ```JSON
 {
-    "model" : "person",
+    "model" : "Test\\Person",
     "maxLength" : 5,
     "offset" : 3,
     "order" : [{"property":"firstName", "type":"ASC"}]
