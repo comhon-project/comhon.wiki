@@ -497,8 +497,8 @@ In php sources you have to always use fully qualified name and you have to omit 
 $personModel = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $tattooModel = ModelManager::getInstance()->getInstanceModel('Test\Person\Tattoo');
 
-$person = new Object('Test\Person');
-$tattoo = new Object('Test\Person\Tattoo');
+$person = new ComhonObject('Test\Person');
+$tattoo = new ComhonObject('Test\Person\Tattoo');
 ```
 
 # Autoloading
