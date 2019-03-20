@@ -190,7 +190,10 @@ Note that value in `inheritanceKey` must be an existing model name.
 `properties` node is a list of properties. Each property node refer to a property in corresponding Model.  
 For the following explanations we will build a serialization `Person` like example.
 ### Serialization name
-some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase, so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
+some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase (*), so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
+
+(*) **Important** ! In fact `pgsql` allow columns names with uppercase by adding `"` to escape column name. But [Comhon]() will not escape columns names during request because it would complicate execution and there's no reason not to follow `pgsql` standard.
+
 ```XML
 <manifest version="2.0">
     <serialization type="Comhon\SqlTable" id="person"/>
