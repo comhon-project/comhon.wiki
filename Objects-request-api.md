@@ -435,7 +435,7 @@ Example : I want five persons maximum, from third person, order by their firstna
 ```JSON
 {
     "model" : "Test\\Person",
-    "maxLength" : 5,
+    "limit" : 5,
     "offset" : 3,
     "order" : [{"property":"firstName", "type":"ASC"}]
 }
