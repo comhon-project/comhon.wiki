@@ -500,7 +500,7 @@ All models described with manifests and local types have an associated namespace
 
 In a manifest you can refer to a model by using fully qualified name of a model or use name relative to current manifest namespace. A fully qualified name begin with a `\` and relative name don't. Simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)). Local types are concerned by namespace, they must be defined without namespace but you have to refer to them using fully qualified name or relative name.
 
-For example we suppose that model `Person` namespace is prefixed by `Test` and it's fully qualified name is `Test\Person`. The fully qualified name of model `Tattoo` might be `Test\Person\Tattoo` and we could refer to it in manifest `Person` be using fully qualified name `\Test\Person\Tattoo` or relative name `Tattoo`.
+For example we suppose that model `Person` namespace is prefixed by `Test` and it's fully qualified name is `Test\Person`. The fully qualified name of model `Tattoo` might be `Test\Person\Tattoo` and we could refer to it in manifest `Person` by using fully qualified name `\Test\Person\Tattoo` or relative name `Tattoo`.
 ```XML
 <type name="Tattoo" extends="\Test\Person\BodyArt">
 <!-- ... -->
