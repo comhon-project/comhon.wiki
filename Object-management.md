@@ -885,7 +885,7 @@ try {
     echo json_encode($e->getStackProperties()); 
         // output => ["type",0,"bodyArts"] (note that stack start from property and rewind to root object)
     echo $e->getStringifiedProperties(); 
-        // output => .arts.0.type
+        // output => .bodyArts.0.type (note that string start from root object to final property)
     echo get_class($e->getOriginalException());
         // output => Comhon\Exception\UnexpectedValueTypeException
 }
