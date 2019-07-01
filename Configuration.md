@@ -52,7 +52,7 @@ Define path to directory that contain all your sql tables informations. By defau
 #### sqlDatabase
 Define path to directory that contain all your sql databases informations. By default [Comhon!]() will look into folder named `database` in folder where your script is launched.
 #### dateTimeFormat
-Define default date time format to use when import/export datetimes values (default '[c](http://php.net/manual/fr/function.date.php)' à savoir [ISO 8601](https://fr.wikipedia.org/wiki/ISO_8601)).
+Define default date time format to use when import/export datetimes values (default '[c](http://php.net/manual/fr/function.date.php)' that is [ISO 8601](https://fr.wikipedia.org/wiki/ISO_8601)).
 #### database
 Define some informations to configure database connection : 
 * charset
