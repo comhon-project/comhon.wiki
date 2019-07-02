@@ -2,29 +2,17 @@
 1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#preamble)
 1. [Dataset](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#dataset)
 1. [Simple object request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#simple-object-request)
-1. [Intermediate objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
-1. [Advanced objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
-1. [Order, offset and limit](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
+1. [Complex objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#complex-objects-request)
+   1. [Intermediate objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
+   1. [Advanced objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
+   1. [Order, offset and limit](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
+1. [Load Foreign values](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#load-foreign-values)
 
 # Preamble
-[Comhon!]() api permit to retrieve any object that have an associated manifest. The entry point of api is the class `ObjectService`.  
-All requests returns will contain a success status and a result if success, otherwise a message error and code error
-(All error codes are listed in class `Comhon\Exception\ConstantException`).
-```JSON
-{
-    "success": true,
-    "result": "..."
-}
-```
-```JSON
-{
-    "success":false,
-    "error":{
-        "message":"request doesn't have model",
-        "code": 700
-    }
-}
-```
+[Comhon!]() request api permit to retrieve any object that have an associated manifest. It allow to build complex requestes in unique [Comhon!]() request format and it will transform requestes in language understandable by your "serialization system" (for example sql database).  
+First, the request must be built, and second, it must be executed. The execution will return a `ComhonObject` (for simple requestes) or a `ComhonArray` (for complex requestes).  
+If any error appears, for example a malformed request, a `ComhonException` will be thrown (All error codes are listed in class [`Comhon\Exception\ConstantException`](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Exception/ConstantException.php)).
+
 # Dataset
 To have a better comprehension we will define some manifest and serialized object
 
@@ -137,7 +125,7 @@ To have a better comprehension we will define some manifest and serialized objec
 | 3 | 10 | avenue | Jean Moulin | Paris |
 
 # Simple object request
-Simple object request permit to retrieve one object by its model name and its id. It manage all types of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
+Simple object request permit to retrieve one object by its model name and its id. The entrypoint is `Comhon\Request\SimpleLoadRequest`. It manage all types of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
 ```PHP
 $params        = new stdClass();
 $params->model = 'Test\Person';
@@ -146,31 +134,23 @@ $params->id    = 1;
 // you have to JSON encode all id values in same order than model properties.
 // example : $params->id = '[1,"id2",456]';
 
-$result        = ObjectService::getObject($params);
+$request = SimpleLoadRequest::buildObjectLoadRequest($params);
+$result = $request->execute();
 ```
-Result will be something like : 
-```JSON
-{
-    "success": true,
-    "result": {
-        "id": 1,
-        "firstName": "john",
-        "lastName": "doe",
-        "birthPlace": "1"
-    }
-}
-```
-As You can see returned person doesn't have values `children` and `houses`. Actually aggregations are not automatically loaded due to joins times cost.
-# Intermediate objects request
+**Important!!!** Only requested object is loaded, Aggregations and foreign values are not automatically loaded. For example if you request a `Person`, `Mother` value will have only id, and `children` will not be set.
+
+# Complex objects request
+
+## Intermediate objects request
 Intermediate objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and models specified in `filter` must be linked to an sql database serialization too.
 
-## Use case 1
-### States
+### Use case 1
+#### States
 I want houses  
 -that have a surface supperior than 90 m“ or with a garden  
 -and that have an owner called marie or jane, and born in second street New York  
 
-### Request 
+#### Request 
 ```JSON
 {
     "model" : "Test\\House",
@@ -217,7 +197,7 @@ I want houses
 }
 ```
 
-### Result 
+#### Result 
 ```JSON
 {
     "success": true,
@@ -238,13 +218,13 @@ I want houses
 }
 ```
 
-### Explanations
+#### Explanations
 In intermediate request you don't have to specify relations between differents models, [Comhon!]() api will find them automatically (relations between models permit to construct sql joins).
 Your request must have : 
 - a `model` : the requested objects model name
 - a `filter` that is a `literal` or a `clause` : the filter to apply
 
-#### Literal
+##### Literal
 A literal represent a condition in data base request, something like `WHERE (foo = 'bar')`.  
 In intermediate request, literal must have following properties : 
 - model
@@ -252,22 +232,22 @@ In intermediate request, literal must have following properties :
 - operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
 - value
 
-#### Clause
+##### Clause
 A clause is a group of several literals and/or sub clauses, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
 The type determine if elements in clause are linked by `AND` or `OR`
 - disjonction : `OR`
 - conjonction : `AND`
 
-#### Logical Form
+##### Logical Form
 the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
 
-## Use case 2
-### States
+### Use case 2
+#### States
 I want persons  
 -named Paul or john  
 -and which have between 2 and 6 grandchildren
 
-### Request 
+#### Request 
 ```JSON
 {
     "model" : "Test\\Person",
@@ -309,7 +289,7 @@ I want persons
 }
 ```
 
-### Result 
+#### Result 
 ```JSON
 {
     "success": true,
@@ -324,17 +304,17 @@ I want persons
 }
 ```
 
-### Explanations
+#### Explanations
 A literal can contain "having literal(s)" instead of a simple description of condition (property, operator, value).
 To describe it, this kind of literal must have : 
 - a `queue`
 - a `having` that is a `having literal` or a `having clause`
 
-#### Queue
+##### Queue
 A queue permit to know on which node you want to apply your having condition(s). The queue is an imbrication of several objects describing : a property (`property`) and its possible child (`child`)
-#### Having clause
+##### Having clause
 A `having clause` is like a simple clause but can only contain `having literals` and `having clauses`.
-#### Having literal
+##### Having literal
 A `having literal` represent a condition in data base request, something like `HAVING ... COUNT(foo) = bar`  
 Having literal must have following properties : 
 - function (managed function : `SUM`,`AVG`,`MAX`,`MIN`,`COUNT`)
@@ -342,21 +322,21 @@ Having literal must have following properties :
 - operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
 - value
 
-## Limitations
+### Limitations
 - Imagine we want to add a property `address` to model `Test\House` and this property would have type `Test\Place` (same type as property `birthPlace` in model `Test\Person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
-# Advanced objects request
+## Advanced objects request
 Advanced objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and properties specified in `tree` must be linked to an sql database serialization too.  
 In advanced objects request you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literal refer to a node of this graph.
 
-## Use case 1
-### States
+### Use case 1
+#### States
 I want persons  
 -that have a grandson named walter  
 -and that have a house without garden
 
-### Request 
+#### Request 
 ```JSON
 {
     "tree" : {
@@ -399,10 +379,10 @@ I want persons
 }
 ```
 
-### Explanations
+#### Explanations
 
-#### The tree
-##### visualization
+##### The tree
+###### visualization
 To have a better compehension here is the tree in more visual way : 
 ```
                   person (p1)
@@ -412,7 +392,7 @@ To have a better compehension here is the tree in more visual way :
           |
     children (p3)
 ```
-##### node
+###### node
 Each node tree has : 
 * a property `property` or `model`
    * root node contain `model` that is the model name of requested objects. 
@@ -421,10 +401,10 @@ Each node tree has :
 * a property `children` (optional) that contain children properties of current model node
 
 Note that in given example, you must differentiate property `children` of a node and the property name `children` of the model `Test\Person`.
-#### Literal
+##### Literal
 As we can see in request, each node in tree has an id. Literals refer to this node id instead of model name like it's done in intermediate objects request. This permit to know exactly on which node we want to apply literal.
 
-# Order, offset and limit
+## Order, offset and limit
 - We can order returned objects. Order can be applied on one or several properties of requested model. We can order in ascendant or descendant way (`ASC` or `DESC`).
 - We can apply a limit of returned objects
 - We can apply an offset to return objects from a certain range
@@ -440,3 +420,16 @@ Example : I want five persons maximum, from third person, order by their firstna
     "order" : [{"property":"firstName", "type":"ASC"}]
 }
 ```
+
+# Load foreign values
+By default, only requested objects are loaded, Aggregations and foreign values are not loaded. For example if you request a `Person`, `mother` value (foreign value) will have only id, and `children` (aggregation) will not be set.
+
+There are two settings that you can add to your request parameters to load these values :
+* `requestChildren` (boolean)
+* `loadForeignProperties` (boolean)
+
+There are several possible configurations : 
+* `loadForeignProperties` and `requestChildren` are set to `false`. This is the default case explained before.
+* `loadForeignProperties` and `requestChildren` are set to `true`. Foreign values and aggregations are fully loaded.
+* `loadForeignProperties` is set to `true` and `requestChildren` is set to `false`. Foreign values are loaded and aggregations are not.
+* `loadForeignProperties` is set to `false` and `requestChildren` is set to `true`. Foreign values are not loaded and only aggregations ids are loaded.
