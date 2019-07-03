@@ -432,6 +432,12 @@ Instead of retrieve objects, it is possible to count objects that match built re
 $request = ComplexLoadRequest::buildObjectLoadRequest($params);
 $result = $request->count(); // return integer
 ```
+It is possible to call `count` and `execute` on same built request.
+```PHP
+$request = ComplexLoadRequest::buildObjectLoadRequest($params);
+$collection = $request->execute(); // return ComhonArray
+$count = $request->count(); // return integer
+```
 
 # Load foreign values
 By default, only requested objects are loaded, Aggregations and foreign values are not loaded. For example if you request a `Person`, `mother` value (foreign value) will have only id, and `children` (aggregation) will not be set.
