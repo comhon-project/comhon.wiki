@@ -6,6 +6,7 @@
    1. [Intermediate objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
    1. [Advanced objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
    1. [Order, offset and limit](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
+   1. [Count](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#count)
 1. [Load Foreign values](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#load-foreign-values)
 
 # Preamble
@@ -125,22 +126,31 @@ To have a better comprehension we will define some manifest and serialized objec
 | 3 | 10 | avenue | Jean Moulin | Paris |
 
 # Simple object request
-Simple object request permit to retrieve one object by its model name and its id. The entrypoint is `Comhon\Request\SimpleLoadRequest`. It manage all types of serialization. You cannot use it if your model doesn't have id property(ies). If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
+Simple object request permit to retrieve one object by its model name and its id. The entrypoint is `Comhon\Request\SimpleLoadRequest`. It manage all types of serialization. You cannot use it if your model doesn't have id property. 
 ```PHP
 $params        = new stdClass();
 $params->model = 'Test\Person';
 $params->id    = 1;
-// for a model with several id properties 
-// you have to JSON encode all id values in same order than model properties.
-// example : $params->id = '[1,"id2",456]';
 
 $request = SimpleLoadRequest::buildObjectLoadRequest($params);
-$result = $request->execute();
+$result = $request->execute(); // return ComhonObject or null if not found
 ```
-**Important!!!** Only requested object is loaded, Aggregations and foreign values are not automatically loaded. For example if you request a `Person`, `Mother` value will have only id, and `children` will not be set.
+If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
+```PHP
+$params        = new stdClass();
+$params->model = 'Test\MyModel';
+$params->id    = '[1,"id2",456]';
 
+$request = SimpleLoadRequest::buildObjectLoadRequest($params);
+$result = $request->execute(); // return ComhonObject or null if not found
+```
 # Complex objects request
-
+The entrypoint to build and execute complex requetes is `Comhon\Request\ComplexLoadRequest`.
+```PHP
+$request = ComplexLoadRequest::buildObjectLoadRequest($params);
+$result = $request->execute(); // return ComhonArray
+```
+The parameters of request will determine if request is an intermediate or advanced request.
 ## Intermediate objects request
 Intermediate objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and models specified in `filter` must be linked to an sql database serialization too.
 
@@ -198,24 +208,22 @@ I want houses
 ```
 
 #### Result 
+Stringified `ComhonArray` : 
 ```JSON
-{
-    "success": true,
-    "result": [
-        {
-            "id": 2,
-            "surface": 130,
-            "garden": true,
-            "owner": 2
-        },
-        {
-            "id": 3,
-            "surface": 120,
-            "garden": true,
-            "owner": 2
-        }
-    ]
-}
+[
+    {
+        "id": 2,
+        "surface": 130,
+        "garden": true,
+        "owner": 2
+    },
+    {
+        "id": 3,
+        "surface": 120,
+        "garden": true,
+        "owner": 2
+    }
+]
 ```
 
 #### Explanations
@@ -290,18 +298,16 @@ I want persons
 ```
 
 #### Result 
+Stringified `ComhonArray` : 
 ```JSON
-{
-    "success": true,
-    "result": [
-        {
-            "id": 1,
-            "firstName": "john",
-            "lastName": "doe",
-            "birthPlace": "1"
-        }
-     ]
-}
+[
+    {
+        "id": 1,
+        "firstName": "john",
+        "lastName": "doe",
+        "birthPlace": "1"
+    }
+]
 ```
 
 #### Explanations
@@ -419,6 +425,12 @@ Example : I want five persons maximum, from third person, order by their firstna
     "offset" : 3,
     "order" : [{"property":"firstName", "type":"ASC"}]
 }
+```
+## Count
+Instead of retrieve objects, it is possible to count objects that match built request. `count` function return the global count of object and ignore `limit` and `offset` even if they are set on built request. This function is usefull for pagination.
+```PHP
+$request = ComplexLoadRequest::buildObjectLoadRequest($params);
+$result = $request->count(); // return integer
 ```
 
 # Load foreign values
