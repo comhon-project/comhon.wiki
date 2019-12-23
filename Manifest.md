@@ -30,9 +30,9 @@ A Manifest permit to describe a concept by listing its properties. Manifests can
 To explain what is a Manifest we will build a manifest that describe a `person` as example. In this chapter we will omit namespaces and autoloading to simplify explanations.
 
 ## Version
-You have to specify the manifest version to determine which parser will be used to parse the document. There is currently only one version allowed `2.0`.
+You have to specify the manifest version to determine which parser will be used to parse the document. There is currently two allowed version `2.0` and `3.0`. Only version `3.0` is documented. 
 ```XML
-<manifest version="2.0">
+<manifest version="3.0">
     <properties>
         ...
     </properties>
@@ -40,7 +40,7 @@ You have to specify the manifest version to determine which parser will be used 
 ```
 ```JSON
 {
-    "version": "2.0",
+    "version": "3.0",
     "properties": []
 }
 ```
@@ -461,6 +461,8 @@ We can define restriction `is_model_name`. This restriction may be defined if pr
 
 ## Local property type
 We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In Another Manifest file ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a `local property type` inside `Person` manifest. By the way we could define another manifest file, but it's more efficient and more understandable to define a `local property type` in this case.
+
+A local type follow exactly the same structure as a manifest except that it can't contain its local types
 ```XML
 <manifest>
     <types>
@@ -527,13 +529,16 @@ As you can see in `xml` example, a local type can contain other local types.
 Use local types if they are not too complex and if they are (almost) always used. Otherwise It's preferable to define other manifests that are loaded only if needed and it avoid to have too complex manifest.
 
 ## Inheritance
-A model can extends another one. All properties of parent model are added to inherited model. Inherited model can override an existing property in parent model. Inheritance can be defined on manifests and on local types.
+A model can extends another one. Multiple inheritance is managed so model may extends several models. All properties of parent model(s) are added to inherited model. Inherited model can't redefine an existing property in parent model. Inheritance can be defined on manifests and on local types.
 
 Before we have defined a property `sex` with an enumeration, but another way to do is to define two new manifests `Man` and `Woman` that extends `Person`.  
 
 `Woman` manifest may look like :
 ```XML
-<manifest extends="Person">
+<manifest>
+    <extends>
+        <type>Person</type>
+    </extends>
     <properties>
         <property name="pregnant" type="boolean">
     </properties>
@@ -541,7 +546,7 @@ Before we have defined a property `sex` with an enumeration, but another way to 
 ```
 ```JSON
 {
-    "extends": "Person",
+    "extends": ["Person"],
     "properties": [
         {
             "name": "pregnant",
@@ -560,12 +565,18 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                 <property name="location" type="string"/>
             </properties>
         </type>
-        <type name="Tattoo" extends="BodyArt">
+        <type name="Tattoo">
+            <extends>
+                <type>BodyArt</type>
+            </extends>
             <properties>
                 <property name="tattooArtist" type="Person" is_foreign="1"/>
             </properties>
         </type>
-        <type name="Piercing" extends="BodyArt">
+        <type name="Piercing">
+            <extends>
+                <type>BodyArt</type>
+            </extends>
             <properties>
                 <property name="piercer" type="Person" is_foreign="1"/>
             </properties>
@@ -592,7 +603,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
         },
         {
             "name": "Tattoo",
-            "extends": "BodyArt",
+            "extends": ["BodyArt"],
             "properties": [
                 {
                     "name": "tattooArtist",
@@ -603,7 +614,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
         },
         {
             "name": "Piercing",
-            "extends": "BodyArt",
+            "extends": ["BodyArt"],
             "properties": [
                 {
                     "name": "piercer",
@@ -613,6 +624,22 @@ Before we have defined a property `tattoos` but we can add a property `piercings
             ]
         }
     ],
+    "properties": []
+}
+```
+for multiple inheritance we just have to indicate several model names.
+```XML
+<manifest>
+    <extends>
+        <type>FirstParent</type>
+        <type>SecondParent</type>
+    </extends>
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "extends": ["FirstParent","SecondParent"],
     "properties": []
 }
 ```
@@ -728,7 +755,7 @@ or
 
 # Manifest Person example
 ```XML
-<manifest version="2.0" object="\Comhon\Object\Person">
+<manifest version="3.0" object="\Comhon\Object\Person">
     <types>
         <type name="BodyArt">
             <properties>
@@ -736,12 +763,18 @@ or
                 <property type="string" name="location"/>
             </properties>
         </type>
-        <type name="Tattoo" extends="BodyArt">
+        <type name="Tattoo">
+            <extends>
+                <type>BodyArt</type>
+            </extends>
             <properties>
                 <property is_foreign="1" type="\Test\Person" name="tattooArtist"/>
             </properties>
         </type>
-        <type name="Piercing" extends="BodyArt">
+        <type name="Piercing">
+            <extends>
+                <type>BodyArt</type>
+            </extends>
             <properties>
                 <property is_foreign="1" type="\Test\Person" name="piercer"/>
             </properties>
@@ -770,7 +803,7 @@ or
 ```
 ```JSON
 {
-    "version": "2.0",
+    "version": "3.0",
     "object": "\\Comhon\\Object\\Person",
     "types": [
         {
@@ -788,7 +821,7 @@ or
         },
         {
             "name": "Tattoo",
-            "extends": "BodyArt",
+            "extends": ["BodyArt"],
             "properties": [
                 {
                     "name": "tattooArtist",
@@ -799,7 +832,7 @@ or
         },
         {
             "name": "Piercing",
-            "extends": "BodyArt",
+            "extends": ["BodyArt"],
             "properties": [
                 {
                     "name": "piercer",
