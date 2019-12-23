@@ -439,7 +439,7 @@ Even if a property is required, it can be set as null, so if you want a required
 }
 ```
 ### Model name
-We can define restriction `is_model_name`. This restriction may be defined if property value is a model name. model existence will be check automatically.
+We can define restriction `is_model_name`. This restriction may be defined if property value is a model name. model existence will be checked automatically.
 ```XML
 <manifest>
     <properties>
