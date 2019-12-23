@@ -21,6 +21,7 @@ A Serialization is attached to a model and permit to serialize/deserialize (save
 
 When it's done, you're able to serialize/deserialize objects. for more details see [Object serialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-serialization) chapter. 
 
+**Important !** A serialization is "activated" only if you have defined the related manifest as [serializable](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#serializable).
 
 # Serialization manifest
 Serialization manifest is a file that describe how to serialize/deserialize objects. In this file you have to specify the serialization manifest  version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
@@ -160,7 +161,7 @@ A right sql serialization setting looks like :
 
 this information is used if you have several models that have the same serialization. It permit to bind model with deserialized object.
 
-For example you have a table `person` with a column `sex` that permit to differentiate men and women, and you have defined manifests of `Woman` and `Man` that extends `Person`. You have to define inheritance key as `sex` to bind `Namespace\Woman` or `Namespace\Man` model to deserialized object.
+For example you have a table `person` with a column `sex` that permit to differentiate men and women, and you have defined manifests of `Woman` and `Man` that extends `Person`. You have to define inheritance key as `sex` to bind `Woman` or `Man` model to deserialized object.
 ```XML
 <manifest version="2.0">
     <serialization type="Comhon\SqlTable" inheritanceKey="sex" id="person"/>
@@ -177,7 +178,8 @@ For example you have a table `person` with a column `sex` that permit to differe
     }
 }
 ```
-Note that value in `inheritanceKey` must be an existing model name.
+`inheritanceKey` will be automatically set during serialization (save) and automatically taken in account during deserialzation (load).
+Note that `inheritanceKey` value must be an existing model name.
 ```
 /----------------------------------------------\
 | firstname | lastname | age | sex             |
@@ -192,7 +194,7 @@ For the following explanations we will build a serialization `Person` like examp
 ### Serialization name
 some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase (*), so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
 
-(*) **Important** ! In fact `pgsql` allow columns names with uppercase by adding `"` to escape column name. But [Comhon]() will not escape columns names during request because it would complicate execution and there's no reason not to follow `pgsql` standard.
+(*) **Important !** In fact `pgsql` allow columns names with uppercase by adding `"` to escape column name. But [Comhon]() will not escape columns names during request because it would complicate execution and there's no reason not to follow `pgsql` standard.
 
 ```XML
 <manifest version="2.0">
@@ -312,7 +314,11 @@ A property can refer to several aggregations :
 }
 ```
 ## Inheritance
-If a model inherit from another, it will inherit it serialization too. So if you want to keep same serialization you don't have to create a serialization manifest for inherited model. If you want a different serialization for inherited model you just have to create a serialization manifest and define serialization settings for this model, it will overwrite parent serialization.
+If a model inherit from another, it will inherit it serialization automatically. So if you want to keep same serialization you don't have to create a serialization manifest for inherited model. For example We can define a serialization on `Person` model, and `Woman` and `Man` will have automatically same serialization. Model `Person` shouldn't be serializable (attribute `is_serializable` should be omited  or set to false on `Person` manifest). 
+
+If you want a different serialization for inherited model you just have to create a serialization manifest and define serialization settings for this model, it will overwrite parent serialization.
+
+If a model inherit from several models (multiple inheritance), it will inherit the serialtization of the first parent model.
 
 # Autoloading
 As [manifests](https://github.com/comhon-project/comhon/wiki/Manifest#autoloading), serializations manifests are autoloaded. All serializations manifests files must be named `serialization.json` or `serialization.xml` (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file).
