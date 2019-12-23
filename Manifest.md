@@ -6,7 +6,7 @@
       1. [Id property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#id-property)
       1. [Foreign property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#foreign-property)
       1. [Array property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#array-property)
-   1. [Restriction](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#restriction)
+   1. [Restrictions](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#restrictions)
       1. [Enumeration](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#enumeration)
       1. [Interval](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#interval)
       1. [Pattern](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#pattern)
