@@ -661,7 +661,7 @@ Take a look at [Getting started](https://github.com/comhon-project/comhon/wiki/G
 ## Main
 The `is_main` attribute permit to identify model as `main model`. Objects with main model may be stored in [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection).
 ```XML
-<manifest is_main="true">
+<manifest is_main="1">
     <properties/>
 </manifest>
 ```
@@ -674,7 +674,7 @@ The `is_main` attribute permit to identify model as `main model`. Objects with m
 ## Serializable
 The `is_serializable` attribute permit to identify model as `serializable model`. Objects with serializable model may be serialized/deserialized (in sqlTable, JSON file, XML file...). A serializable model is automatically considered as main model.
 ```XML
-<manifest is_serializable="true">
+<manifest is_serializable="1">
     <properties/>
 </manifest>
 ```
