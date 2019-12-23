@@ -1,15 +1,21 @@
 # Table of Contents
 1. [Manifest description](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#manifest-description)
-   1. [Properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#properties)
    1. [Version](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#version)
+   1. [Properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#properties)
       1. [Basic property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#basic-property)
       1. [Id property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#id-property)
       1. [Foreign property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#foreign-property)
       1. [Array property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#array-property)
-      1. [Restricted property](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#restricted-property)
-         1. [Enumeration](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#enumeration)
-         1. [Interval](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#interval)
-         1. [Pattern](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#pattern)
+   1. [Restriction](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#restriction)
+      1. [Enumeration](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#enumeration)
+      1. [Interval](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#interval)
+      1. [Pattern](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#pattern)
+      1. [Length](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#length)
+      1. [Size](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#size)
+      1. [Not null](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#not-null)
+      1. [Not empty](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#not-empty)
+      1. [Required](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#required)
+      1. [Model name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#model-name)
    1. [Local property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#inheritance)
    1. [Associate a class object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#associate-a-class-object)
@@ -192,9 +198,10 @@ By default, an array property describes an indexed array, but you can define an 
     ]
 }
 ```
-### Restricted property
-A restricted property  is a property with a simple type (integer, string ....) but with a restricted range of allowed values
-#### Enumeration
+## Restrictions
+Some restrictions may be applied on properties. A restriction is a rule that a property value must satisfy. 
+A property may have several restrictions.
+### Enumeration
 We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration.
 ```XML
 <manifest>
@@ -223,7 +230,7 @@ We want to have a property `sex` and this property can have only 2 values : male
 }
 ```
 Enumerations are allowed on `integer`, `float` and `string`
-#### Interval
+### Interval
 We want to have a property `age` so type might be `integer` but there is only a reasonable range of possible values. Actually a person can't be 300 years old or -20 (negative). So we must add an interval of allowed values.  
 To define an interval, we use mathematic notation : 
  * `[a,b]` means `a <= value <= b`
@@ -251,7 +258,7 @@ To define an interval, we use mathematic notation :
 }
 ```
 Intervals are allowed on `integer`, `float` and `ComhonDateTime`
-#### Pattern
+### Pattern
 Earlier we have defined properties `firstName` and `middleNames` with type string. But a name can only contain alphabetic characters and possibly a `-` (we suppose we use only latin script), so to restrict range of values we can define a `pattern` that will refer to a regular expression.
 ```XML
 <manifest>
@@ -288,12 +295,169 @@ All regular expressions that you want to define must be regrouped in a unique js
 So regular expressions file content should at least look like this : 
 ```JSON
 {
-    "name": "/^[a-zA-Z0-9_-]$/"
+    "name": "/^[a-zA-Z0-9_-]*$/"
 }
 ```
 The regular expression must be compatible for function [preg_match](http://php.net/manual/en/function.preg-match.php).
 
 You can register your regex file where you want on your system, you just have to reference it in `config` file (already seen in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) page).  
+
+### Length
+We can define a range for string length by adding restriction `length` on property. Length follow same syntaxe than `interval`. If you want an exact `length`, it may look like `[x,x]`
+```XML
+<manifest>
+    <properties>
+        <property name="name" type="string" length="[2,20]"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "name",
+            "type": "string",
+            "length": "[2,20]"
+        }
+    ]
+}
+```
+### Size
+We can define a range for array size by adding restriction `size` on array property. Size follow same syntaxe than `interval`. If you want an exact `size`, it may look like `[x,x]`
+```XML
+<manifest>
+    <properties>
+        <property name="middleNames" type="array" size="[0,3]">
+            <values name="middleName" type="string" length="[2,20]"/>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "middleNames",
+            "type": "array",
+            "values": {
+                "name": "middleName",
+                "type": "string",
+                "length": "[2,20]"
+            },
+            "size": "[0,3]"
+        }
+    ]
+}
+```
+### Not null
+We can define a property as not null by adding restriction `not_null` on property to prevent to set a null value.  
+```XML
+<manifest>
+    <properties>
+        <property name="firstName" type="string" not_null="1"/>
+        <property name="middleNames" type="array" not_null="1">
+            <values name="middleName" type="string" not_null="1"/>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "firstName",
+            "type": "string",
+            "not_null": true
+        },
+        {
+            "name": "middleNames",
+            "type": "array",
+            "values": {
+                "name": "middleName",
+                "type": "string",
+                "not_null": true
+            },
+            "not_null": true
+        }
+    ]
+}
+```
+### Not empty
+We can define a property as not empty by adding restriction `not_empty` on :  
+* string property to prevent to set an empty string (`''`).  
+* array property to prevent to set an empty array (`[]`).  
+```XML
+<manifest>
+    <properties>
+        <property name="firstName" type="string" not_empty="1"/>
+        <property name="middleNames" type="array" not_empty="1">
+            <values name="middleName" type="string" not_empty="1"/>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "firstName",
+            "type": "string",
+            "not_empty": true
+        },
+        {
+            "name": "middleNames",
+            "type": "array",
+            "values": {
+                "name": "middleName",
+                "type": "string",
+                "not_empty": true
+            },
+            "not_empty": true
+        }
+    ]
+}
+```
+### Required
+We can define a property as required by adding restriction `is_required`. A required value has to be set.
+Even if a property is required, it can be set as null, so if you want a required not null value, you have to define `is_required` AND `not_null` restrictions. 
+```XML
+<manifest>
+    <properties>
+        <property name="firstName" type="string" is_required="1"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "firstName",
+            "type": "string",
+            "is_required": true
+        }
+    ]
+}
+```
+### Model name
+We can define restriction `is_model_name`. This restriction may be defined if property value is a model name. model existence will be check automatically.
+```XML
+<manifest>
+    <properties>
+        <property name="my_value" type="string" is_model_name="1"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "my_value",
+            "type": "string",
+            "is_model_name": true
+        }
+    ]
+}
+```
 
 ## Local property type
 We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In Another Manifest file ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a `local property type` inside `Person` manifest. By the way we could define another manifest file, but it's more efficient and more understandable to define a `local property type` in this case.
