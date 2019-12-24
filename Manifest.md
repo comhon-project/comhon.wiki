@@ -18,6 +18,7 @@
       1. [Model name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#model-name)
    1. [Local property type](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#local-property-type)
    1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#inheritance)
+   1. [Share id](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#share-id)
    1. [Associate a class object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#associate-a-class-object)
    1. [Main](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#main)
    1. [Serializable](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#serializable)
@@ -640,6 +641,45 @@ for multiple inheritance we just have to indicate several model names.
 ```JSON
 {
     "extends": ["FirstParent","SecondParent"],
+    "properties": []
+}
+```
+## Share id
+Here we will just define how to set a share id. For more informations about what is share id, take a look at [Share id]() chapter.
+
+There are two way to define a share id :
+* With `share_parent_id` attribute. If model inherit from another one, it will share id with parent model. If a model inherit from several models (multiple inheritance), it will share id with the first parent model. Models may have same share id in cascade.
+
+For example following manifest example will share it id with `FirstParent` model
+```XML
+<manifest share_parent_id="1">
+    <extends>
+        <type>FirstParent</type>
+        <type>SecondParent</type>
+    </extends>
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "share_parent_id": true,
+    "extends": ["FirstParent","SecondParent"],
+    "properties": []
+}
+```
+* With `shared_id` attribute. You can define directly the model that will share id with current defined model. You can't specify any model, current model must inherit from specified model.
+```XML
+<manifest shared_id="GrandParent">
+    <extends>
+        <type>Parent</type>
+    </extends>
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "shared_id": "GrandParent",
+    "extends": ["Parent"],
     "properties": []
 }
 ```
