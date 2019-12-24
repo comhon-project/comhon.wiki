@@ -645,7 +645,7 @@ for multiple inheritance we just have to indicate several model names.
 }
 ```
 ## Share id
-Here we will just define how to set a share id. For more informations about what is share id, take a look at [Share id]() chapter.
+Here we will just define how to set a share id. For more informations about what is share id, take a look at [Share id](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#share-id) chapter.
 
 There are two way to define a share id :
 * With `share_parent_id` attribute. If model inherit from another one, it will share id with parent model. If a model inherit from several models (multiple inheritance), it will share id with the first parent model. Models may have same share id in cascade.
