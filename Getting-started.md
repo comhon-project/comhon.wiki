@@ -14,15 +14,25 @@
 
 # How it works ?
 [Comhon!]() has two main concepts to understand : `Comhon Object` and `Comhon Model`.
-* A `Comhon Model` contain properties 
-   * A property has a name and a type
-   * A type can be (string, boolean, another model ...)
-* An `Comhon Object` contain values and a model
+* A `Comhon Model` (actually complex models) contain properties 
+   * A property has a name and a it own model
+   * A property model can be (string, boolean, another complex model ...)
+* A `Comhon Object` is attached to a model and contain values
    * Values is a map of values [a_property_name => a_value]
 
 In other words map of values replace class attributes and model properties replace attributes types.
 
-For example, a Model `Person` might have properties `first_name, last_name, age ...` and a Comhon Object with model `Person` might have values `[first_name => 'John', last_name => 'Doe', age => 21]`
+For example, a Model `Person` might have properties : 
+* `first_name` with model `string`,
+* `last_name` with model `string`,
+* `age` with model `integer`,
+* ...
+
+And a Comhon Object with model `Person` might have values 
+* `first_name` set to 'John',
+* `last_name` set to 'Doe',
+* `age` set to 21,
+* ... 
 
 **Important** ! Normally, model names contain namespaces, but in this chapter we will omit namespaces to simplify explanations.
 
@@ -42,11 +52,22 @@ A complex model is described by a manifest (please take a look at [Manifest](htt
 It contain a map of properties and each property has it own model
 
 ## Model Array
-ModelArray is a specific model that is attached to an ComhonArray. ModelArray is actually a container that contain it own Model (could be simple model or complex model).  
-For example in a model `Person` we might have a property `children` that have a model array that contain a model `Person` and each element should have the name `child`.  
-To instanciate a ModelArray you have to specify the contained model and the name of each array element. 
+ModelArray is a specific model that is attached to a ComhonArray. ModelArray is actually a container that contain it own Model that may be : 
+* a simple model
+* a complex model
+* another model array for multi dimensionnal arrays
+
+For example in a model `Person` we might have a property `homes` that have a model array that contain a model `House` and each element should have the name `home`.  
+
+To instanciate a ModelArray you have to specify 
+* the contained model
+* if array is an associative array 
+* the name of each array element
+
+Others optional settings are available, they will be explained later.
 ```PHP
-$modelArray = new ModelArray($model, 'element_name'); // $model is an instanciated simple model or complex model
+$modelArray = new ModelArray($model, false, 'element_name'); for indexed comhon array
+$modelArray = new ModelArray($model, true, 'element_name'); for associative comhon array
 ```
 
 
@@ -88,6 +109,10 @@ To verify if object has a value set you have to call function `hasValue` :
 ```PHP
 $object->hasValue('property_name'); // return boolean
 ```
+To verify if object has a NOT NULL value set you have to call function `issetValue` : 
+```PHP
+$object->issetValue('property_name'); // return boolean
+```
 To access value you have to call function `getValue` : 
 ```PHP
 $object->getValue('property_name'); // return null if object doesn't have specified value set
@@ -96,7 +121,11 @@ To set a value you have to call function `setValue` :
 ```PHP
 $object->setValue('property_name', a_value);
 ```
-To get a new instance of complex property you can call function `getInstanceValue` : 
+To unset a value you have to call function `unsetValue` (value is removed from values map) : 
+```PHP
+$object->unsetValue('property_name');
+```
+To get a new instance object of a complex property you can call function `getInstanceValue` : 
 ```PHP
 $complexValue = $object->getInstanceValue('property_name'); // return instance of AbstractComhonObject
 ```
@@ -110,7 +139,7 @@ You have four ways to instanciate a ComhonArray yourself :
 ```PHP
 // 1. by specifying a ModelArray 
 $model = ModelManager::getInstance()->getInstanceModel('a_model_name');
-$modelArray = new ModelArray($model, 'element_name');
+$modelArray = new ModelArray($model, false, 'element_name');
 $comhonArray = new ComhonArray($modelArray);
 
 // 2. by specifying a Model (the ModelArray is instanciated automaticaly)
@@ -123,16 +152,31 @@ $comhonArray = new ComhonArray('a_model_name');
 // 4. by using ModelArray
 $comhonArray = $modelArray->getObjectInstance(); // $modelArray is an instanciated ModelArray
 ```
+Comhon arrays may be multidimentionnal : 
+```PHP
+$modelArray = new ModelArray(
+    new ModelArray('string', false, 'second_level'),
+    false,  
+    'first_level' 
+);
+$comhonArray = new ComhonArray($modelArray);
+```
 
 To access value you have to call getter  
 ```PHP
 $comhonArray->getValue('a_key_or_index');
 ```
-To set a value you have to call setter  
+To set a value, you may call  
 ```PHP
 $comhonArray->setValue('index_or_key', a_value); // set element in values at specified index/key
 $comhonArray->pushValue(a_value); // Push one element onto the end of values
 $comhonArray->unshiftValue(a_value); // Prepend one element to the beginning of values
+```
+To unset a value, you may call  
+```PHP
+$comhonArray->unsetValue('index_or_key'); // set element in values at specified index/key
+$comhonArray->popValue(); // Pop the element off the end of array and return it
+$comhonArray->shiftValue(); // Shift an element off the beginning of array and return it
 ```
 
 ## Extends from Comhon Object
@@ -170,20 +214,25 @@ $person->setValue('birth_date', $dateTime);
 ```
 # Code Example
 ```PHP
-// first way to instanciate a Comhon object
-$personModel = ModelManager::getInstance()->getInstanceModel('Person');
-$person = $personModel->getObjectInstance();
-
-// second way to instanciate a Comhon object
 $person = new ComhonObject('Person');
-
-// third way to instanciate a comhon object only if you have defined a class
-$person = new Person();
-
-// set Comhon object values
-$person->setValue('age', 21);
-$person->setValue('foo', 'bar'); // will not work because person doesn't have property 'foo'
 
 // get Comhon object value
 $age = $person->getValue('age');
+// $age = null because 'age' is not set
+
+// set Comhon object values
+$person->setValue('age', 21);
+
+// get Comhon object value
+$age = $person->getValue('age');
+// $age = 21
+
+
+// initialize Comhon array value
+$person->initValue('homes');
+
+// set first home
+$person->getValue('homes')->pushValue(
+    new ComhonObject('House');
+);
 ```
