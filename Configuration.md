@@ -22,12 +22,16 @@ Configuration file looks like :
   "manifestFormat": "json",
   "autoload": {
     "manifest":{
-      "Test":"../manifests/manifest"
+      "Test":"../manifests/test/manifest"
     },
     "serialization":{
-      "Test":"../manifests/serialization_pgsql"
+      "Test":"../manifests/test/serialization"
+    },
+    "options":{
+      "Test":"../manifests/test/options"
     }
   },
+  "request_collection_limit":20,
   "regexList":"./regex.json",
   "sqlTable": "./table",
   "sqlDatabase": "./database",
@@ -44,7 +48,10 @@ We will explain one by one each available configurations. But before we have to 
 Define in wich format you have defined your [Manifests](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization).
 Allowed format are `json` and `xml` (default `json`)
 #### autoload
-Define namespaces prefixes and path where Manifests and Serialization must be found. See [Manifests](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) and [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) pages for more informations.
+Define namespaces prefixes and path where Manifests, Serialization and Options must be found. See [Manifests](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest), [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization) and [Options](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Options) pages for more informations.
+#### request_collection_limit
+Default limit that is applied when requesting objects collection with complex requester in public context.
+This limit may be overridden for each model.
 #### regexList
 Define path where regex list file must be found. Actually you may define some regex to validate values (see [pattern](https://github.com/comhon-project/comhon/wiki/Manifest#pattern)). 
 #### sqlTable
