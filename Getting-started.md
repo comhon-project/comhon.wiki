@@ -174,7 +174,7 @@ $comhonArray->unshiftValue(a_value); // Prepend one element to the beginning of 
 ```
 To unset a value, you may call  
 ```PHP
-$comhonArray->unsetValue('index_or_key'); // set element in values at specified index/key
+$comhonArray->unsetValue('index_or_key'); // unset element in values at specified index/key
 $comhonArray->popValue(); // Pop the element off the end of array and return it
 $comhonArray->shiftValue(); // Shift an element off the beginning of array and return it
 ```
