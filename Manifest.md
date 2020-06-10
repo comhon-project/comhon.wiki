@@ -10,6 +10,9 @@
       1. [Array property](https://github.com/comhon-project/comhon/wiki/Manifest#array-property)
       1. [Aggregation property](https://github.com/comhon-project/comhon/wiki/Manifest#aggregation-property)
       1. [Auto increment property](https://github.com/comhon-project/comhon/wiki/Manifest#auto-increment-property)
+      1. [Required property](https://github.com/comhon-project/comhon/wiki/Manifest#required-property)
+      1. [Dependencies](https://github.com/comhon-project/comhon/wiki/Manifest#dependencies)
+      1. [Conflicts](https://github.com/comhon-project/comhon/wiki/Manifest#conflicts)
    1. [Restrictions](https://github.com/comhon-project/comhon/wiki/Manifest#restrictions)
       1. [Enumeration](https://github.com/comhon-project/comhon/wiki/Manifest#enumeration)
       1. [Interval](https://github.com/comhon-project/comhon/wiki/Manifest#interval)
@@ -19,12 +22,12 @@
       1. [Size](https://github.com/comhon-project/comhon/wiki/Manifest#size)
       1. [Not null](https://github.com/comhon-project/comhon/wiki/Manifest#not-null)
       1. [Not empty](https://github.com/comhon-project/comhon/wiki/Manifest#not-empty)
-      1. [Required](https://github.com/comhon-project/comhon/wiki/Manifest#required)
       1. [Model name](https://github.com/comhon-project/comhon/wiki/Manifest#model-name)
-   1. [Local property type](https://github.com/comhon-project/comhon/wiki/Manifest#local-property-type)
+   1. [Local manifest](https://github.com/comhon-project/comhon/wiki/Manifest#local-manifest)
    1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Manifest#inheritance)
    1. [Abstract model](https://github.com/comhon-project/comhon/wiki/Manifest#abstract-model)
    1. [Share id](https://github.com/comhon-project/comhon/wiki/Manifest#share-id)
+   1. [Isolated value](https://github.com/comhon-project/comhon/wiki/Manifest#isolated-value)
    1. [Associate a class object](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object)
    1. [Main](https://github.com/comhon-project/comhon/wiki/Manifest#main)
 1. [Namespace](https://github.com/comhon-project/comhon/wiki/Manifest#namespace)
@@ -136,7 +139,7 @@ To define a property as id property, you just have to add an attribute `is_id` (
 }
 ```
 ### Object property
-An object property is a property that refer to an object defined in a manifest (or a local type).  
+An object property is a property that refer to an object defined in a manifest.  
 For example, a person may have a `home`. And a `home` would be described by a manfiest named `Test\House`.
 ```XML
 <manifest version="3.0" name="Test\Person">
@@ -332,6 +335,117 @@ For example if we store `Test\Person` objects in SQL table, the id column could 
             "__inheritance__": "Comhon\\Manifest\\Property\\Index"
         }
     ]
+}
+```
+### Required property
+We can define a property as required by adding restriction `is_required`. A required value has to be set.
+Even if a property is required, it can be set as null, so if you want a required not null value, you have to define `is_required` AND `not_null` restriction. 
+```XML
+<manifest version="3.0" name="Test\Person">
+    <properties>
+        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" is_required="1"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "version": "3.0",
+    "name": "Test\\Person",
+    "properties": [
+        {
+            "name": "firstName",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "is_required": true
+        }
+    ]
+}
+```
+### Dependencies
+A property may depends on another one (other several). In other words, a property may be set only if another is set to. To define this behaviour you have to set `depends` node.
+```XML
+<manifest>
+    <properties>
+        <property name="first_property" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="second_property" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="third_property" __inheritance__="Comhon\Manifest\Property\String">
+            <depends>
+                <property>first_property</property>
+                <property>second_property</property>
+            </depends>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "first_property",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+        },
+        {
+            "name": "second_property",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+        },
+        {
+            "name": "third_property",
+            "depends": [
+                "first_property",
+                "second_property"
+            ],
+            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+        },
+    ]
+}
+```
+### Conflicts
+A conflict between two properties means that they can't be set in same time. To define conflicts you have to set `conflicts` node.
+```XML
+<manifest>
+    <properties>
+        <property name="first_property" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="second_property" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="third_property" __inheritance__="Comhon\Manifest\Property\String"/>
+        </property>
+    </properties>
+    <conflicts>
+        <properties>
+            <property>first_property</property>
+            <property>second_property</property>
+        </properties>
+        <properties>
+            <property>first_property</property>
+            <property>third_property</property>
+        </properties>
+  </conflicts>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "first_property",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+        },
+        {
+            "name": "second_property",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+        },
+        {
+            "name": "third_property",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+        },
+    ],
+    "conflicts": [
+        [
+            "first_property",
+            "second_property"
+        ],
+        [
+            "first_property",
+            "third_property"
+        ]
+    ],
 }
 ```
 ## Restrictions
@@ -614,32 +728,6 @@ We can define properties and array values as not empty by adding restriction `no
     ]
 }
 ```
-### Required
-| all | 
-| :---: |
-
-We can define a property as required by adding restriction `is_required`. A required value has to be set.
-Even if a property is required, it can be set as null, so if you want a required not null value, you have to define `is_required` AND `not_null` restrictions. 
-```XML
-<manifest version="3.0" name="Test\Person">
-    <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" is_required="1"/>
-    </properties>
-</manifest>
-```
-```JSON
-{
-    "version": "3.0",
-    "name": "Test\\Person",
-    "properties": [
-        {
-            "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
-            "is_required": true
-        }
-    ]
-}
-```
 ### Model name
 | string |
 | :---: |
@@ -664,10 +752,10 @@ We can define restriction `is_model_name`. This restriction may be defined if pr
 }
 ```
 
-## Local property type
-We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In Another Manifest file ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a `local property type` inside `Person` manifest. By the way we could define another manifest file, but it's more efficient and more understandable to define a `local property type` in this case.
+## Local manifest
+We want to add a property `tattoos`. A tattoo is not a simple thing, we must define a model to define it. But where define this model ? In Another Manifest file ? no because a tattoo exists only on `Person` body (on domestic animal too but to simply we ignore it). So we define a `local manifest` inside `Person` manifest. By the way we could define another manifest file, but it's more efficient and more understandable to define a `local manifest` in this case.
 
-A local type follow exactly the same structure as a manifest except that it can't contain its local types
+A local manifest follow exactly the same structure as a manifest except that it can't contain its own local manifests. Local manifests are defined in `types` node.
 ```XML
 <manifest version="3.0" name="Test\Person">
     <types>
@@ -731,23 +819,23 @@ A local type follow exactly the same structure as a manifest except that it can'
     ]
 }
 ```
-As you can see in `xml` example, a local type can contain other local types.  
+As you can see in `xml` example, a local manifest can contain model defined in another local manifest.  
 
-Use local types if they are not too complex and if they are (almost) always used. Otherwise It's preferable to define other manifests that are loaded only if needed and it avoid to have too complex manifest.
+Use local manifests if they are not too complex and if they are often used. Otherwise It's preferable to define other manifest files, it avoid to have too complex manifests.
 
 ## Inheritance
-A model can extends another one. Multiple inheritance is managed so model may extends several models. All properties of parent model(s) are added to inherited model. Inherited model can't redefine an existing property in parent model. Inheritance can be defined on manifests and on local types.
+A model can extends another one. Multiple inheritance is managed so model may extends several models. All properties of parent model(s) are added to inherited model. Inherited model can't redefine an existing property in parent model.
 
 If you don't specify a parent model, your model will automatically extends from the "root" model `Comhon\Root`.
 It is a special model that doesn't have properties, it permit to have a unique parent model for all defined models.
 
-Before we have defined a property `gender` with an enumeration, but another way to do is to define two new manifests `Man` and `Woman` that extends `Person`.  
+Before we have defined a property `gender` with an enumeration, but another way to do is to define two new manifests `Test\Man` and `Test\Woman` that extends `Test\Person`.  
 
-`Woman` manifest may look like :
+`Test\Woman` manifest may look like :
 ```XML
 <manifest version="3.0" name="Test\Person\Woman">
     <extends>
-        <type>Person</type>
+        <type>\Test\Person</type>
     </extends>
     <properties>
         <property name="pregnant" __inheritance__="Comhon\Manifest\Property\Boolean">
@@ -758,7 +846,7 @@ Before we have defined a property `gender` with an enumeration, but another way 
 {
     "version": "3.0",
     "name": "Test\\Person\\Woman",
-    "extends": ["Person"],
+    "extends": ["\\Test\\Person"],
     "properties": [
         {
             "name": "pregnant",
@@ -881,12 +969,12 @@ Here we will just define how to set a share id. For more informations about what
 There are two way to define a share id :
 * With `share_parent_id` attribute. If model inherit from another one, it will share id with parent model. If a model inherit from several models (multiple inheritance), it will share id with the first parent model. Models may have same share id in cascade.
 
-For example following manifest example will share it id with `FirstParent` model
+For example following manifest example will share it id with `Test\FirstParent` model
 ```XML
 <manifest share_parent_id="1">
     <extends>
-        <type>FirstParent</type>
-        <type>SecondParent</type>
+        <type>\Test\FirstParent</type>
+        <type>\Test\SecondParent</type>
     </extends>
     <properties/>
 </manifest>
@@ -894,24 +982,59 @@ For example following manifest example will share it id with `FirstParent` model
 ```JSON
 {
     "share_parent_id": true,
-    "extends": ["FirstParent","SecondParent"],
+    "extends": ["\\Test\\FirstParent","\\Test\\SecondParent"],
     "properties": []
 }
 ```
 * With `shared_id` attribute. You can define directly the model that will share id with current defined model. You can't specify any model, current model must inherit from specified model.
 ```XML
-<manifest shared_id="GrandParent">
+<manifest shared_id="\Test\GrandParent">
     <extends>
-        <type>Parent</type>
+        <type>\Test\Parent</type>
     </extends>
     <properties/>
 </manifest>
 ```
 ```JSON
 {
-    "shared_id": "GrandParent",
-    "extends": ["Parent"],
+    "shared_id": "\\Test\\GrandParent",
+    "extends": ["\\Test\\Parent"],
     "properties": []
+}
+```
+## Isolated value
+Here we will just define how to set an isolated value. For more informations about what is an isolated value, take a look at [Isolated value](https://github.com/comhon-project/comhon/wiki/Object-management#isolated-value) chapter.  
+To defined a property or an array value as isolated, you have to set `is_isolated` attribute.
+```XML
+<manifest>
+    <properties>
+        <property name="my_obj" model="\Test\Object"  is_isolated="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="my_objs" __inheritance__="Comhon\Manifest\Property\Array">
+            <values name="my_obj_bis" model="\Test\ObjectBis" is_isolated="1" __inheritance__="Comhon\Manifest\Value\Object"/>
+        </property>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "my_obj",
+            "model": "\\Test\\Object",
+            "is_isolated": true,
+            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+        },
+        {
+            "name": "my_objs",
+            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "values": {
+                "name": "my_obj_bis",
+                "model": "\\Test\\ObjectBis",
+                "is_isolated": true,
+                "__inheritance__": "Comhon\\Manifest\\Value\\Object"
+            }
+        }
+    ]
 }
 ```
 ## Associate a class object
@@ -943,30 +1066,36 @@ The `is_main` attribute permit to identify model as `main model`. Objects with m
 }
 ```
 # Namespace
-All models described with manifests and local types have an associated namespace. All namespace are prefixed by a name that correspond to a specific autoloading (we will see why in next chapter). For example all [Comhon!]() models are prefixed by `Comhon\`. Here are some examples :
+All models described with manifests have an associated namespace. All namespace are prefixed by a name that correspond to a specific autoloading (we will see why in next chapter). For example all [Comhon!]() models are prefixed by `Comhon\`. Here are some examples :
 * the Fully qualified name of model `Config` is `Comhon\Config`
 * the Fully qualified name of model `SqlDatabase` is `Comhon\SqlDatabase` 
 
-In a manifest you can refer to a model by using fully qualified name of a model or use name relative to current manifest namespace. A fully qualified name begin with a `\` and relative name don't. Simple models doesn't have backslash and are not concerned by namespace (see list of [simple models](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)). Local types are concerned by namespace, they must be defined without namespace but you have to refer to them using fully qualified name or relative name.
+In a manifest you can refer to a model by using fully qualified name of a model or use name relative to current manifest namespace. A fully qualified name begin with a `\` and relative name don't. Local manifests are concerned by namespace, they must be defined without namespace but you have to refer to them using fully qualified name or relative name.
 
-For example we suppose that model `Person` namespace is prefixed by `Test` and it's fully qualified name is `Test\Person`. The fully qualified name of model `Tattoo` might be `Test\Person\Tattoo` and we could refer to it in manifest `Person` by using fully qualified name `\Test\Person\Tattoo` or relative name `Tattoo`.
+For example we suppose that model `Person` namespace is prefixed by `Test` and it's fully qualified name is `Test\Person`. The fully qualified name of model `Tattoo` might be `Test\Person\Tattoo` and we could refer to it in manifest `Test\Person` by using fully qualified name `\Test\Person\Tattoo` or relative name `Tattoo`.
 ```XML
-<type name="Tattoo" extends="\Test\Person\BodyArt">
-<!-- ... -->
+<type name="Tattoo">
+    <extends>
+        <type>\Test\Person\BodyArt</type>
+    </extends>
+    <!-- ... -->
 </type>
 <!-- ... -->
-<property name="tattoo" __inheritance__="\Test\Person\Tattoo"/>
+<property name="tattoo" model="\Test\Person\Tattoo" __inheritance__="Comhon\Manifest\Property\Object"/>
 ```
 is equivalent to 
 ```XML
-<type name="Tattoo" extends="BodyArt">
-<!-- ... -->
+<type name="Tattoo">
+    <extends>
+        <type>BodyArt</type>
+    </extends>
+    <!-- ... -->
 </type>
 <!-- ... -->
-<property name="tattoo" __inheritance__="Tattoo"/>
+<property name="tattoo" model="Tattoo" __inheritance__="Comhon\Manifest\Property\Object"/>
 ```
 
-In php sources you have to always use fully qualified name and you have to omit first backslash : 
+In PHP sources you have to always use fully qualified name and you have to omit first backslash : 
 ```PHP
 $personModel = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $tattooModel = ModelManager::getInstance()->getInstanceModel('Test\Person\Tattoo');
@@ -998,13 +1127,13 @@ In file system each manifest must respect following rules :
 * manifest file must be named `manifest.json` or `manifest.xml` (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file)
 
 #### Examples
-* We want to add a manifest to describe model `Person` in namespace `Test`, it must be saved at: 
+* We want to add a manifest to describe model `Test\Person`, it must be saved at: 
 ```
 ../relative/path/to/manifests/test/Person/manifest.json
 or
 ../relative/path/to/manifests/test/Person/manifest.xml
 ```
-* We want to add a manifest to describe model `Guitare` in namespace `Tutorial\Instrument`, it must be saved at : 
+* We want to add a manifest to describe model `Tutorial\Instrument\Guitare`, it must be saved at : 
 ```
 /absolute/path/to/manifests/tutorial/Instrument/Guitare/manifest.json
 or
@@ -1013,12 +1142,12 @@ or
 
 # Manifest Person example
 ```XML
-<manifest version="3.0" object="\Comhon\Object\Person">
+<manifest version="3.0" name="Test\Person" object="\Comhon\Object\Person">
     <types>
         <type name="BodyArt">
             <properties>
-                <property __inheritance__="Comhon\Manifest\Property\String" name="type"/>
-                <property __inheritance__="Comhon\Manifest\Property\String" name="location"/>
+                <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
+                <property name="location" __inheritance__="Comhon\Manifest\Property\String"/>
             </properties>
         </type>
         <type name="Tattoo">
@@ -1026,7 +1155,7 @@ or
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property is_foreign="1" __inheritance__="\Test\Person" name="tattooArtist"/>
+                <property name="tattooArtist" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
         <type name="Piercing">
@@ -1034,27 +1163,34 @@ or
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property is_foreign="1" __inheritance__="\Test\Person" name="piercer"/>
+                <property name="piercer" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
     </types>
     <properties>
-        <property __inheritance__="Comhon\Manifest\Property\Integer" is_id="1" name="id"/>
-        <property __inheritance__="Comhon\Manifest\Property\String" name="firstName"/>
-        <property __inheritance__="Comhon\Manifest\Property\String" name="lastName"/>
-        <property __inheritance__="Comhon\Manifest\Property\DateTime" name="birthDate"/>
-        <property is_foreign="1" __inheritance__="\Test\Place" name="birthPlace"/>
-        <property is_foreign="1" __inheritance__="\Test\Person" name="bestFriend"/>
-        <property is_foreign="1" __inheritance__="\Test\Person\Man" name="father"/>
-        <property is_foreign="1" __inheritance__="\Test\Person\Woman" name="mother"/>
-        <property is_foreign="1" __inheritance__="Comhon\Manifest\Property\Array" name="children">
-            <values __inheritance__="\Test\Person" name="child"/>
+        <property name="id" is_id="1" __inheritance__="Comhon\Manifest\Property\Integer"/>
+        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="lastName" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="birthDate" __inheritance__="Comhon\Manifest\Property\DateTime"/>
+        <property name="birthPlace" model="\Test\Place" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="bestFriend" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="father" model="\Test\Person\Man" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="mother" model="\Test\Person\Woman" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="children" __inheritance__="Comhon\Manifest\Property\Aggregation">
+            <values model="\Test\Person" name="child"/>
+            <aggregations>
+                <property>mother</property>
+                <property>father</property>
+            </aggregations>
         </property>
-        <property is_foreign="1" __inheritance__="Comhon\Manifest\Property\Array" name="homes">
-            <values __inheritance__="\Test\Home" name="home"/>
+        <property name="homes" __inheritance__="Comhon\Manifest\Property\Aggregation">
+            <values name="home" model="\Test\House"/>
+            <aggregations>
+                <property>owner</property>
+            </aggregations>
         </property>
-        <property __inheritance__="Comhon\Manifest\Property\Array" name="bodyArts">
-            <values __inheritance__="BodyArt" name="bodyArt"/>
+        <property name="bodyArts" __inheritance__="Comhon\Manifest\Property\Array">
+            <values name="bodyArt" model="BodyArt" __inheritance__="Comhon\Manifest\Value\Object"/>
         </property>
     </properties>
 </manifest>
@@ -1063,7 +1199,6 @@ or
 {
     "version": "3.0",
     "name": "Test\\Person",
-    "object": "\\Comhon\\Object\\Person",
     "types": [
         {
             "name": "BodyArt",
@@ -1080,23 +1215,29 @@ or
         },
         {
             "name": "Tattoo",
-            "extends": ["BodyArt"],
+            "extends": [
+                "BodyArt"
+            ],
             "properties": [
                 {
                     "name": "tattooArtist",
-                    "__inheritance__": "\\Test\\Person",
-                    "is_foreign": true
+                    "model": "\\Test\\Person",
+                    "is_foreign": true,
+                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         },
         {
             "name": "Piercing",
-            "extends": ["BodyArt"],
+            "extends": [
+                "BodyArt"
+            ],
             "properties": [
                 {
                     "name": "piercer",
-                    "__inheritance__": "\\Test\\Person",
-                    "is_foreign": true
+                    "model": "\\Test\\Person",
+                    "is_foreign": true,
+                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         }
@@ -1104,8 +1245,8 @@ or
     "properties": [
         {
             "name": "id",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Integer",
-            "is_id": true
+            "is_id": true,
+            "__inheritance__": "Comhon\\Manifest\\Property\\Integer"
         },
         {
             "name": "firstName",
@@ -1121,49 +1262,59 @@ or
         },
         {
             "name": "birthPlace",
-            "__inheritance__": "\\Test\\Place",
-            "is_foreign": true
+            "model": "\\Test\\Place",
+            "is_foreign": true,
+            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "bestFriend",
-            "__inheritance__": "\\Test\\Person",
-            "is_foreign": true
+            "model": "\\Test\\Person",
+            "is_foreign": true,
+            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "father",
-            "__inheritance__": "\\Test\\Person\\Man",
-            "is_foreign": true
+            "model": "\\Test\\Person\\Man",
+            "is_foreign": true,
+            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "mother",
-            "__inheritance__": "\\Test\\Person\\Woman",
-            "is_foreign": true
+            "model": "\\Test\\Person\\Woman",
+            "is_foreign": true,
+            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "children",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
             "values": {
-                "__inheritance__": "\\Test\\Person",
-                "name": "child"
+                "name": "child",
+                "model": "\\Test\\Person"
             },
-            "is_foreign": true
+            "aggregations": [
+                "mother",
+                "father"
+            ],
+            "__inheritance__": "Comhon\\Manifest\\Property\\Aggregation"
         },
         {
             "name": "homes",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
             "values": {
-                "__inheritance__": "\\Test\\Home",
-                "name": "home"
+                "name": "home",
+                "model": "\\Test\\House"
             },
-            "is_foreign": true
+            "aggregations": [
+                "owner"
+            ],
+            "__inheritance__": "Comhon\\Manifest\\Property\\Aggregation"
         },
         {
             "name": "bodyArts",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
             "values": {
-                "__inheritance__": "BodyArt",
-                "name": "bodyArt"
-            }
+                "name": "bodyArt",
+                "model": "BodyArt",
+                "__inheritance__": "Comhon\\Manifest\\Value\\Object"
+            },
+            "__inheritance__": "Comhon\\Manifest\\Property\\Array"
         }
     ]
 }
