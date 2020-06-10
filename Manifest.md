@@ -5,14 +5,16 @@
    1. [Properties](https://github.com/comhon-project/comhon/wiki/Manifest#properties)
       1. [Basic property](https://github.com/comhon-project/comhon/wiki/Manifest#basic-property)
       1. [Id property](https://github.com/comhon-project/comhon/wiki/Manifest#id-property)
-      1. [Object property](https://github.com/comhon-project/comhon/wiki/Manifest#foreign-property)
-      1. [Foreign property](https://github.com/comhon-project/comhon/wiki/Manifest#object-property)
+      1. [Object property](https://github.com/comhon-project/comhon/wiki/Manifest#object-property)
+      1. [Foreign property](https://github.com/comhon-project/comhon/wiki/Manifest#foreign-property)
       1. [Array property](https://github.com/comhon-project/comhon/wiki/Manifest#array-property)
       1. [Aggregation property](https://github.com/comhon-project/comhon/wiki/Manifest#aggregation-property)
+      1. [Auto increment property](https://github.com/comhon-project/comhon/wiki/Manifest#auto-increment-property)
    1. [Restrictions](https://github.com/comhon-project/comhon/wiki/Manifest#restrictions)
       1. [Enumeration](https://github.com/comhon-project/comhon/wiki/Manifest#enumeration)
       1. [Interval](https://github.com/comhon-project/comhon/wiki/Manifest#interval)
       1. [Pattern](https://github.com/comhon-project/comhon/wiki/Manifest#pattern)
+      1. [Regular Expression](https://github.com/comhon-project/comhon/wiki/Manifest#regular-expression)
       1. [Length](https://github.com/comhon-project/comhon/wiki/Manifest#length)
       1. [Size](https://github.com/comhon-project/comhon/wiki/Manifest#size)
       1. [Not null](https://github.com/comhon-project/comhon/wiki/Manifest#not-null)
@@ -21,6 +23,7 @@
       1. [Model name](https://github.com/comhon-project/comhon/wiki/Manifest#model-name)
    1. [Local property type](https://github.com/comhon-project/comhon/wiki/Manifest#local-property-type)
    1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Manifest#inheritance)
+   1. [Abstract model](https://github.com/comhon-project/comhon/wiki/Manifest#abstract-model)
    1. [Share id](https://github.com/comhon-project/comhon/wiki/Manifest#share-id)
    1. [Associate a class object](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object)
    1. [Main](https://github.com/comhon-project/comhon/wiki/Manifest#main)
@@ -308,15 +311,43 @@ In aggregation property, the value is necessarily a foreign object, so no need t
     ]
 }
 ```
+### Auto increment property
+An index property may be defined as auto incremental. It permit to a public client to know if a property is automatically set when creating resource. The auto incremental setting is only available for index property.  
+For example if we store `Test\Person` objects in SQL table, the id column could be defined as auto incremental.
+```XML
+<manifest version="3.0" name="Test\Person">
+  <properties>
+    <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
+  </properties>
+</manifest>
+```
+```JSON
+{
+    "version": "3.0",
+    "name": "Test\\Person",
+    "properties": [
+        {
+            "name": "id",
+            "is_id": true,
+            "auto": "incremental",
+            "__inheritance__": "Comhon\\Manifest\\Property\\Index"
+        }
+    ]
+}
+```
 ## Restrictions
-Some restrictions may be applied on properties. A restriction is a rule that a property value must satisfy. 
-A property may have several restrictions.
+Some restrictions may be applied on properties or values in array. A restriction is a rule that a value must satisfy. if an array has restrictions on its values, each value must satisfy restrictions.
+Properties and values in array may have several restrictions.  
+For each restriction we will indicate on which value it may be defined and we will explain what the value must satisfy.
 ### Enumeration
-We want to have a property `sex` and this property can have only 2 values : male or female. So we must define an enumeration.
+| string | integer | float  | 
+| :---: | :---: | :---: |
+
+We want to have a property `gender` and this property can have only 2 values : male or female. So we must define an enumeration.
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="sex" __inheritance__="Comhon\Manifest\Property\String">
+        <property name="gender" __inheritance__="Comhon\Manifest\Property\String">
             <enum>
                 <value>male</value>
                 <value>female</value>
@@ -331,7 +362,7 @@ We want to have a property `sex` and this property can have only 2 values : male
     "name": "Test\\Person",
     "properties": [
         {
-            "name": "sex",
+            "name": "gender",
             "__inheritance__": "Comhon\\Manifest\\Property\\String",
             "enum": [
                 "male",
@@ -341,8 +372,10 @@ We want to have a property `sex` and this property can have only 2 values : male
     ]
 }
 ```
-Enumerations are allowed on `integer`, `float` and `string`
 ### Interval
+| integer | float | dateTime | 
+| :---: | :---: | :---: |
+
 We want to have a property `age` so type might be `integer` but there is only a reasonable range of possible values. Actually a person can't be 300 years old or -20 (negative). So we must add an interval of allowed values.  
 To define an interval, we use mathematic notation : 
  * `[a,b]` means `a <= value <= b`
@@ -371,9 +404,11 @@ To define an interval, we use mathematic notation :
     ]
 }
 ```
-Intervals are allowed on `integer`, `float` and `ComhonDateTime`
 ### Pattern
-Earlier we have defined properties `firstName` and `middleNames` with type string. But a name can only contain alphabetic characters and possibly a `-` (we suppose we use only latin script), so to restrict range of values we can define a `pattern` that will refer to a regular expression.
+| string |
+| :---: |
+
+Earlier we have defined properties `firstName` and `middleNames` with type string. But a name can only contain alphabetic characters and possibly a `-` (we suppose we use only latin script), so to restrict values we can define a `pattern` that will refer to a regular expression.
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
@@ -418,8 +453,38 @@ The regular expression must be compatible for function [preg_match](http://php.n
 
 You can register your regex file where you want on your system, you just have to reference it in `config` file (already seen in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) page).  
 
+### Regular Expression
+| string |
+| :---: |
+
+Regular expression is the same restriction than Pattern but instead of put a name that refer to a defined regular expression in json file, the regular expression is directly defined in manifest with `regex` attribute.
+```XML
+<manifest version="3.0" name="Test\Person">
+    <properties>
+        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" regex="/^[a-zA-Z0-9_-]*$/"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "version": "3.0",
+    "name": "Test\\Person",
+    "properties": [
+        {
+            "name": "firstName",
+            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "regex": "/^[a-zA-Z0-9_-]*$/"
+        }
+    ]
+}
+```
+The regular expression must be compatible for function [preg_match](http://php.net/manual/en/function.preg-match.php).
+
 ### Length
-We can define a range for string length by adding restriction `length` on property. Length follow same syntaxe than `interval`. If you want an exact `length`, it may look like `[x,x]`
+| string |
+| :---: |
+
+We can define a range for string length by adding restriction `length`. Length follow same syntax than `interval`. If you want an exact `length`, it may look like `[x,x]`
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
@@ -441,7 +506,10 @@ We can define a range for string length by adding restriction `length` on proper
 }
 ```
 ### Size
-We can define a range for array size by adding restriction `size` on array property. Size follow same syntaxe than `interval`. If you want an exact `size`, it may look like `[x,x]`
+| array |
+| :---: |
+
+We can define a range for array size by adding restriction `size`. Size follow same syntax than `interval`. If you want an exact `size`, it may look like `[x,x]`
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
@@ -470,7 +538,10 @@ We can define a range for array size by adding restriction `size` on array prope
 }
 ```
 ### Not null
-We can define a property as not null by adding restriction `not_null` on property to prevent to set a null value.  
+| all |
+| :---: |
+
+We can define properties and array values as not null by adding restriction `not_null` on property to prevent to set a null value.  
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
@@ -505,9 +576,12 @@ We can define a property as not null by adding restriction `not_null` on propert
 }
 ```
 ### Not empty
-We can define a property as not empty by adding restriction `not_empty` on :  
-* string property to prevent to set an empty string (`''`).  
-* array property to prevent to set an empty array (`[]`).  
+| string | array | 
+| :---: | :---: |
+
+We can define properties and array values as not empty by adding restriction `not_empty` on :  
+* string : to prevent to set an empty string (`''`).  
+* array : to prevent to set an empty array (`[]`).  
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
@@ -542,6 +616,9 @@ We can define a property as not empty by adding restriction `not_empty` on :
 }
 ```
 ### Required
+| all | 
+| :---: |
+
 We can define a property as required by adding restriction `is_required`. A required value has to be set.
 Even if a property is required, it can be set as null, so if you want a required not null value, you have to define `is_required` AND `not_null` restrictions. 
 ```XML
@@ -565,6 +642,9 @@ Even if a property is required, it can be set as null, so if you want a required
 }
 ```
 ### Model name
+| string |
+| :---: |
+
 We can define restriction `is_model_name`. This restriction may be defined if property value is a model name. model existence will be checked automatically.
 ```XML
 <manifest>
@@ -659,7 +739,10 @@ Use local types if they are not too complex and if they are (almost) always used
 ## Inheritance
 A model can extends another one. Multiple inheritance is managed so model may extends several models. All properties of parent model(s) are added to inherited model. Inherited model can't redefine an existing property in parent model. Inheritance can be defined on manifests and on local types.
 
-Before we have defined a property `sex` with an enumeration, but another way to do is to define two new manifests `Man` and `Woman` that extends `Person`.  
+If you don't specify a parent model, your model will automatically extends from the "root" model `Comhon\Root`.
+It is a special model that doesn't have properties, it permit to have a unique parent model for all defined models.
+
+Before we have defined a property `gender` with an enumeration, but another way to do is to define two new manifests `Man` and `Woman` that extends `Person`.  
 
 `Woman` manifest may look like :
 ```XML
@@ -773,6 +856,27 @@ for multiple inheritance we just have to indicate several model names.
 {
     "extends": ["FirstParent","SecondParent"],
     "properties": []
+}
+```
+## Abstract model
+You can define model as `abstract`. Objects with abstract model may be instanciated but can't be : 
+* flagged as loaded
+* exported/serialized
+* imported/deserialized
+```XML
+<manifest version="3.0" name="Test\Person" is_abstract="1">
+    <extends>
+        <type>FirstParent</type>
+        <type>SecondParent</type>
+    </extends>
+    <properties/>
+</manifest>
+```
+```JSON
+{
+    "version": "3.0",
+    "name": "Test\\Person",
+    "is_abstract": true
 }
 ```
 ## Share id
