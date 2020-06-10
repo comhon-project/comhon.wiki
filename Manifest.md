@@ -1168,7 +1168,7 @@ or
         </type>
     </types>
     <properties>
-        <property name="id" is_id="1" __inheritance__="Comhon\Manifest\Property\Integer"/>
+        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
         <property name="firstName" __inheritance__="Comhon\Manifest\Property\String"/>
         <property name="lastName" __inheritance__="Comhon\Manifest\Property\String"/>
         <property name="birthDate" __inheritance__="Comhon\Manifest\Property\DateTime"/>
@@ -1246,7 +1246,8 @@ or
         {
             "name": "id",
             "is_id": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Integer"
+            "auto": "incremental",
+            "__inheritance__": "Comhon\\Manifest\\Property\\Index"
         },
         {
             "name": "firstName",
