@@ -10,6 +10,7 @@
       1. [Array property](https://github.com/comhon-project/comhon/wiki/Manifest#array-property)
       1. [Aggregation property](https://github.com/comhon-project/comhon/wiki/Manifest#aggregation-property)
       1. [Auto increment property](https://github.com/comhon-project/comhon/wiki/Manifest#auto-increment-property)
+      1. [Default property value](https://github.com/comhon-project/comhon/wiki/Manifest#default-property-value)
       1. [Required property](https://github.com/comhon-project/comhon/wiki/Manifest#required-property)
       1. [Dependencies](https://github.com/comhon-project/comhon/wiki/Manifest#dependencies)
       1. [Conflicts](https://github.com/comhon-project/comhon/wiki/Manifest#conflicts)
@@ -337,6 +338,26 @@ For example if we store `Test\Person` objects in SQL table, the id column could 
     ]
 }
 ```
+### Default property value
+A default value is automatically set when instanciating object. To define a default value on a property, you have to set `default` attribute. Default values may be defined on string, integer, index, float, percentage, boolean and dateTime.
+```XML
+<manifest>
+    <properties>
+        <property name="myDateTime" default="2016-11-13T20:04:05+01:00" __inheritance__="Comhon\Manifest\Property\DateTime"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "properties": [
+        {
+            "name": "myDateTime",
+            "default": "2016-11-13T20:04:05+01:00",
+            "__inheritance__": "Comhon\\Manifest\\Property\\DateTime"
+        }
+    ]
+}
+```
 ### Required property
 We can define a property as required by adding restriction `is_required`. A required value has to be set.
 Even if a property is required, it can be set as null, so if you want a required not null value, you have to define `is_required` AND `not_null` restriction. 
@@ -453,8 +474,8 @@ Some restrictions may be applied on properties or values in array. A restriction
 Properties and values in array may have several restrictions.  
 For each restriction we will indicate on which value it may be defined and we will explain what the value must satisfy.
 ### Enumeration
-| string | integer | float  | 
-| :---: | :---: | :---: |
+| string | integer | index | float | percentage | dateTime | 
+| :---: | :---: | :---: | :---: | :---: | :---: |
 
 We want to have a property `gender` and this property can have only 2 values : male or female. So we must define an enumeration.
 ```XML
@@ -486,8 +507,8 @@ We want to have a property `gender` and this property can have only 2 values : m
 }
 ```
 ### Interval
-| integer | float | dateTime | 
-| :---: | :---: | :---: |
+| integer | index | float | percentage | dateTime | 
+| :---: | :---: | :---: | :---: | :---: |
 
 We want to have a property `age` so type might be `integer` but there is only a reasonable range of possible values. Actually a person can't be 300 years old or -20 (negative). So we must add an interval of allowed values.  
 To define an interval, we use mathematic notation : 
@@ -763,23 +784,22 @@ A local manifest follow exactly the same structure as a manifest except that it 
             <properties>
                 <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
                 <property name="location" __inheritance__="Comhon\Manifest\Property\String"/>
-                <property name="tattooArtist" __inheritance__="Person" is_foreign="1"/>
+                <property name="tattooArtist" is_foreign="1" model="\Test\Person" __inheritance__="Comhon\Manifest\Property\Object"/>
             </properties>
 	</type>
         <!-- a local property type can contain another one -->
         <type name="Example">
             <properties>
-                <property name="tattoo" __inheritance__="Tattoo" />
+                <property name="tattoo" model="Tattoo" __inheritance__="Comhon\Manifest\Property\Object"/>
                 <property name="a_name" __inheritance__="Comhon\Manifest\Property\String"/>
             </properties>
         </type>
     </types>
-
     <properties>
         <property name="tattoos" __inheritance__="Comhon\Manifest\Property\Array">
-            <values name="tattoo" __inheritance__="Tattoo"/>
+            <values name="tattoo" model="Tattoo" __inheritance__="Comhon\Manifest\Value\Object"/>
         </property>
-        <property name="example" __inheritance__="Example"/>
+        <property name="example" model="Example" __inheritance__="Comhon\Manifest\Property\Object"/>
     </properties>
 </manifest>
 ```
@@ -801,8 +821,9 @@ A local manifest follow exactly the same structure as a manifest except that it 
                 },
                 {
                     "name": "tattooArtist",
-                    "__inheritance__": "Person",
-                    "is_foreign": true
+                    "model": "\\Test\\Person",
+                    "is_foreign": true,
+                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         }
@@ -813,7 +834,8 @@ A local manifest follow exactly the same structure as a manifest except that it 
             "__inheritance__": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "tattoo",
-                "__inheritance__": "Tattoo"
+                "model": "Tattoo",
+                "__inheritance__": "Comhon\\Manifest\\Value\\Object"
             }
         }
     ]
@@ -870,7 +892,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property name="tattooArtist" __inheritance__="Person" is_foreign="1"/>
+                <property name="tattooArtist" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
         <type name="Piercing">
@@ -878,7 +900,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property name="piercer" __inheritance__="Person" is_foreign="1"/>
+                <property name="piercer" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
     </types>
@@ -909,8 +931,9 @@ Before we have defined a property `tattoos` but we can add a property `piercings
             "properties": [
                 {
                     "name": "tattooArtist",
-                    "__inheritance__": "Person",
-                    "is_foreign": true
+                    "model": "\\Test\\Person",
+                    "is_foreign": true,
+                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         },
@@ -920,8 +943,9 @@ Before we have defined a property `tattoos` but we can add a property `piercings
             "properties": [
                 {
                     "name": "piercer",
-                    "__inheritance__": "Person",
-                    "is_foreign": true
+                    "model": "\\Test\\Person",
+                    "is_foreign": true,
+                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         }
@@ -933,15 +957,15 @@ for multiple inheritance we just have to indicate several model names.
 ```XML
 <manifest>
     <extends>
-        <type>FirstParent</type>
-        <type>SecondParent</type>
+        <type>\Test\FirstParent</type>
+        <type>\Test\SecondParent</type>
     </extends>
     <properties/>
 </manifest>
 ```
 ```JSON
 {
-    "extends": ["FirstParent","SecondParent"],
+    "extends": ["\\Test\\FirstParent","\\Test\\SecondParent"],
     "properties": []
 }
 ```
