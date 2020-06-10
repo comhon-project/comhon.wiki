@@ -27,7 +27,6 @@
    1. [Share id](https://github.com/comhon-project/comhon/wiki/Manifest#share-id)
    1. [Associate a class object](https://github.com/comhon-project/comhon/wiki/Manifest#associate-a-class-object)
    1. [Main](https://github.com/comhon-project/comhon/wiki/Manifest#main)
-   1. [Serializable](https://github.com/comhon-project/comhon/wiki/Manifest#serializable)
 1. [Namespace](https://github.com/comhon-project/comhon/wiki/Manifest#namespace)
 1. [Autoloading](https://github.com/comhon-project/comhon/wiki/Manifest#autoloading)
 1. [Manifest Person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example)
@@ -866,7 +865,7 @@ You can define model as `abstract`. Objects with abstract model may be instancia
 ```XML
 <manifest version="3.0" name="Test\Person" is_abstract="1">
     <properties/>
-</>
+</manifest>
 ```
 ```JSON
 {
@@ -940,19 +939,6 @@ The `is_main` attribute permit to identify model as `main model`. Objects with m
 ```JSON
 {
     "is_main": true,
-    "properties": []
-}
-```
-## Serializable
-The `is_serializable` attribute permit to identify model as `serializable model`. Objects with serializable model may be serialized/deserialized (in sqlTable, JSON file, XML file...). A serializable model is automatically considered as main model.
-```XML
-<manifest is_serializable="1">
-    <properties/>
-</manifest>
-```
-```JSON
-{
-    "is_serializable": true,
     "properties": []
 }
 ```
