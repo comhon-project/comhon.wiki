@@ -865,18 +865,15 @@ You can define model as `abstract`. Objects with abstract model may be instancia
 * imported/deserialized
 ```XML
 <manifest version="3.0" name="Test\Person" is_abstract="1">
-    <extends>
-        <type>FirstParent</type>
-        <type>SecondParent</type>
-    </extends>
     <properties/>
-</manifest>
+</>
 ```
 ```JSON
 {
     "version": "3.0",
     "name": "Test\\Person",
-    "is_abstract": true
+    "is_abstract": true,
+    "properties": []
 }
 ```
 ## Share id
