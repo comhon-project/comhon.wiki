@@ -13,10 +13,10 @@ For exemple you can describe a manifest that will match with an sql table and yo
 
 ## Table of contents
 
-1. [Installation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Installation)
-1. [Configuration](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Configuration)
-1. [Getting started](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started)
-1. [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest)
-1. [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization)
-1. [Object management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management)
-1. [Objects request api](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api)
+1. [Installation](https://github.com/comhon-project/comhon/wiki/Installation)
+1. [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration)
+1. [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started)
+1. [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest)
+1. [Serialization](https://github.com/comhon-project/comhon/wiki/Serialization)
+1. [Object management](https://github.com/comhon-project/comhon/wiki/Object-management)
+1. [Objects request api](https://github.com/comhon-project/comhon/wiki/Objects-request-api)
