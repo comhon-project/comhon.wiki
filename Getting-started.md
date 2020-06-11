@@ -1,16 +1,16 @@
 # Table of content
-1. [How it works ?](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#how-it-works-)
-1. [Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model)
-   1. [Simple Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#simple-model)
-   1. [Complex Model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#complex-model)
-   1. [Model Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#model-array)
-1. [ModelManager](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#modelmanager)
-1. [Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-object)
-   1. [Unique Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#unique-object)
-   1. [Comhon Array](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-array)
-   1. [Extends from Comhon Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#extends-from-comhon-object)
-   1. [Comhon DateTime Object](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#comhon-datetime-object)
-1. [Code Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Getting-started#code-example)
+1. [How it works ?](https://github.com/comhon-project/comhon/wiki/Getting-started#how-it-works-)
+1. [Model](https://github.com/comhon-project/comhon/wiki/Getting-started#model)
+   1. [Simple Model](https://github.com/comhon-project/comhon/wiki/Getting-started#simple-model)
+   1. [Complex Model](https://github.com/comhon-project/comhon/wiki/Getting-started#complex-model)
+   1. [Model Array](https://github.com/comhon-project/comhon/wiki/Getting-started#model-array)
+1. [ModelManager](https://github.com/comhon-project/comhon/wiki/Getting-started#modelmanager)
+1. [Comhon Object](https://github.com/comhon-project/comhon/wiki/Getting-started#comhon-object)
+   1. [Unique Object](https://github.com/comhon-project/comhon/wiki/Getting-started#unique-object)
+   1. [Comhon Array](https://github.com/comhon-project/comhon/wiki/Getting-started#comhon-array)
+   1. [Extends from Comhon Object](https://github.com/comhon-project/comhon/wiki/Getting-started#extends-from-comhon-object)
+   1. [Comhon DateTime Object](https://github.com/comhon-project/comhon/wiki/Getting-started#comhon-datetime-object)
+1. [Code Example](https://github.com/comhon-project/comhon/wiki/Getting-started#code-example)
 
 # How it works ?
 [Comhon!]() has two main concepts to understand : `Comhon Object` and `Comhon Model`.
@@ -48,7 +48,7 @@ list of simple model managed :
 * percentage
 
 ## Complex Model
-A complex model is described by a manifest (please take a look at [Manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest) page).
+A complex model is described by a manifest (please take a look at [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest) page).
 It contain a map of properties and each property has it own model
 
 ## Model Array
