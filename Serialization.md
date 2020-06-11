@@ -1,50 +1,54 @@
 # Table of Contents
-1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#preamble)
-1. [Serialization manifest](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-manifest)
-   1. [Serializations settings](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-settings)
-      1. [File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#file)
-         1. [JSON File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#json-file)
-         1. [XML File](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#xml-file)
-         1. [Manifest explanation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#manifest-explanation)
-      1. [Sql Table](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#sql-table)
-   1. [serialization node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-node)
-   1. [properties node](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#properties-node)
-      1. [Serialization name](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-name)
-      1. [Serialization names](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-names)
-      1. [Aggregation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#aggregation)
-   1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#inheritance)
-1. [Autoloading](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#autoloading)
-1. [Serialization Person example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serialization-person-example)
+1. [Preamble](https://github.com/comhon-project/comhon/wiki/Serialization#preamble)
+1. [Serialization manifest](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-manifest)
+   1. [Version](https://github.com/comhon-project/comhon/wiki/Serialization#version)
+   1. [Name](https://github.com/comhon-project/comhon/wiki/Serialization#name)
+   1. [Serializations settings](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-settings)
+      1. [File](https://github.com/comhon-project/comhon/wiki/Serialization#file)
+         1. [JSON File](https://github.com/comhon-project/comhon/wiki/Serialization#json-file)
+         1. [XML File](https://github.com/comhon-project/comhon/wiki/Serialization#xml-file)
+         1. [Manifest explanation](https://github.com/comhon-project/comhon/wiki/Serialization#manifest-explanation)
+      1. [Sql Table](https://github.com/comhon-project/comhon/wiki/Serialization#sql-table)
+   1. [serialization node](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-node)
+   1. [properties node](https://github.com/comhon-project/comhon/wiki/Serialization#properties-node)
+      1. [Serialization name](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-name)
+      1. [Serialization names](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-names)
+      1. [Aggregation](https://github.com/comhon-project/comhon/wiki/Serialization#aggregation)
+   1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Serialization#inheritance)
+1. [Autoloading](https://github.com/comhon-project/comhon/wiki/Serialization#autoloading)
+1. [Serialization Person example](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-person-example)
 
 # Preamble
-A Serialization is attached to a model and permit to serialize/deserialize (save/load) objects in/from a specific output/input. For example you have defined a manifest `Person` and you want to serialize persons in sql database. To do so, you have to define table name and database connection by building `serialization manifest` file. 
+A Serialization is attached to a model and permit to serialize/deserialize (save/load) objects in/from a specific output/input. For example you have defined a manifest `Test\Person` and you want to serialize persons in sql database. To do so, you have to define table name and database connection by building `serialization manifest` file. 
 
 When it's done, you're able to serialize/deserialize objects. for more details see [Object serialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-serialization) chapter. 
 
-**Important !** A serialization is "activated" only if you have defined the related manifest as [serializable](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Manifest#serializable).
-
 # Serialization manifest
-Serialization manifest is a file that describe how to serialize/deserialize objects. In this file you have to specify the serialization manifest  version to determine witch parser will be used to parse the document. There is currently only one version allowed `2.0`.
-
 Serializations manifests may be defined in XML or JSON format (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file). For each example we will illustrate XML and JSON format.  
+## Version
+In this file you have to specify the serialization manifest version to determine witch parser will be used to parse the document. There is currently two allowed version `2.0` and `3.0`. Only version `3.0` is documented.
 ```XML
-<manifest version="2.0">
-    <serialization/>
-    <properties/>
-</manifest>
+<manifest version="3.0"/>
 ```
 ```JSON
 {
-    "version": "2.0",
-    "serialization" : {},
-    "properties"    : []
+    "version": "3.0"
 }
 ```
-* `serialization` node that describe your [serialization settings](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Serialization#serializations-settings)
-* `properties` node that describe some needed properties informations for serialization
-
+## Name
+You have to specify the manifest `name`. The name must be a fully qualified name, in other words it must contain namespace.  
+```XML
+<manifest version="3.0" name="Test\Person"/>
+```
+```JSON
+{
+    "version": "3.0",
+    "name": "Test\\Person"
+}
+```
+Warning! due to JSON format you have to put double slash (`\\`).
 ## Serialization settings
-Serialization settings are described by their own manifest and are instanciated as Comhon Objets. Now we will describe and explain all availables serializations settings.
+Serialization settings are described by their own manifest and are instanciated as Comhon Objects. Now we will describe and explain all availables serializations settings.
 ### File 
 File serialization permit to store objects in files. It is attached to model `Comhon\File` that is described by manifest [here](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Manifest/Collection/Manifest/File/). In fact, `File` is not usable to serialize an object (consider it like an abstract class), but there are serializations that extends from this one : JSON and XML.
 #### JSON file 
@@ -53,8 +57,8 @@ This serialization permit to store objects in JSON files. It is attached to mode
 This serialization permit to store objects in XML files. It is attached to model `Comhon\XmlFile` that is described by manifest [here](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Manifest/Collection/Manifest/XmlFile/).
 #### Manifest explanation
 As said before, JSON and XML extends from File manifest. In fact they are exactly the same, they have two properties inherited from File : 
-* `saticPath` that define the folder where files will be stored
-* `staticName` that define the names of files that will store all serialized objects
+* `dir_path` that define the folder where files will be stored
+* `file_name` that define the names of files that will store all serialized objects
 
 Each object will be serialized in intermediate folder identified by the object id.
 
@@ -62,8 +66,8 @@ Each object will be serialized in intermediate folder identified by the object i
 You have an XML file serialization settings : 
 ```JSON
 {
-    "saticPath": "/asolute/path/to/a/folder",
-    "staticName": "file_name.json"
+    "dir_path": "/asolute/path/to/a/folder",
+    "file_name": "file_name.json"
 }
 ```
 and you want to serialize an object with id `an_id`, file will be saved at : 
@@ -81,7 +85,7 @@ Let's explain `database` property :
 It is attached to model `Comhon\SqlDatabase` that is described by manifest [here](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Manifest/Collection/Manifest/SqlDatabase/).  
 It is a foreign property so it contain only an id that refer to a database object serialized elsewhere. 
 
-In `SqlDatabase` manifest you can see a property `DBMS`, it permit to identify your database management system. [Comhon!]() currently manage followings DBMS : 
+In `Comhon\SqlDatabase` manifest you can see a property `DBMS`, it permit to identify your database management system. [Comhon!]() currently manage followings DBMS : 
 * mysql
 * pgsql
 
@@ -124,7 +128,7 @@ A right sql serialization setting looks like :
 ```XML
 <manifest version="2.0">
     <serialization type="Comhon\JsonFile">
-        <value saticPath="/asolute/path/to/a/folder" staticName="a_file_name.json"/>
+        <value dir_path="/asolute/path/to/a/folder" file_name="a_file_name.json"/>
     </serialization>
     <properties/>
 </manifest>
@@ -135,8 +139,8 @@ A right sql serialization setting looks like :
     "serialization": {
         "type": "Comhon\\JsonFile",
         "value": {
-            "saticPath": "/asolute/path/to/a/folder",
-            "staticName": "a_file_name.json"
+            "dir_path": "/asolute/path/to/a/folder",
+            "file_name": "a_file_name.json"
         }
     }
 }
@@ -356,7 +360,7 @@ serializations manifests in namespace `Test` are stored in directory :
 ```
 ../manifests/serialization
 ```
-If serialization manifest file is found, A serialization instance will be attached to model instance. And you will be able to serialize/deserialize objets.
+If serialization manifest file is found, A serialization instance will be attached to model instance. And you will be able to serialize/deserialize objects.
 
 # Serialization Person example
 ```XML
