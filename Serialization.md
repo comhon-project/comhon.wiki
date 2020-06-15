@@ -52,43 +52,9 @@ Warning! due to JSON format you have to put double slash (`\\`).
 ## Serialization node
 Serialization node contain the informations on the way you want to serialize objects (in SQL database, in json file...).
 There are three way to define the serialization to use for related model objects : 
-* the serialization settings with node `settings`.
-```JSON
-{
-    "name": "Test\\MyModel",
-    "version": "3.0",
-    "serialization": {
-        "settings": {
-            "dir_path": ".\/my_dir",
-            "file_name": "file.json",
-            "__inheritance__": "Comhon\\File\\JsonFile"
-        }
-    }
-}
-```
-* the serialization settings with node `foreign_settings`.
-```JSON
-{
-    "name": "Test\\MyModel",
-    "version": "3.0",
-    "serialization": {
-        "foreign_settings": {
-            "id": "`person`",
-            "__inheritance__": "Comhon\\SqlTable"
-        }
-    }
-}
-```
+* the serialization settings with node `settings` (for settings defined in current file).
+* the serialization settings with node `foreign_settings` (for settings defined in another file).
 * the serialization unit class with attribute `serialization_unit_class`.
-```JSON
-{
-    "name": "Test\\MyModel",
-    "version": "3.0",
-    "serialization": {
-        "serialization_unit_class": "\\My\\FullyQualifiedName\\Serialization\\Class"
-    }
-}
-```
 ## Serialization settings
 Serialization settings are described by their own manifest and are instanciated as Comhon Objects. Now we will describe and explain all availables serializations settings.
 ### File 
@@ -106,7 +72,14 @@ As said before, `Comhon\JsonFile` and `Comhon\XmlFile` extends from `Comhon\File
 Each object will be serialized in intermediate folder identified by the object id.
 
 #### Example
-Model `Test\\MyModel` has following serialization file : 
+Model `Test\MyModel` has following serialization file : 
+```XML
+<root name="Test\MyModel" version="3.0">
+  <serialization>
+    <settings dir_path="/asolute/path/to/folder" file_name="file_name.json" __inheritance__="Comhon\File\XmlFile"/>
+  </serialization>
+</root>
+```
 ```JSON
 {
     "name": "Test\\MyModel",
@@ -120,7 +93,7 @@ Model `Test\\MyModel` has following serialization file :
     }
 }
 ```
-An object attached to model `Test\\MyModel` with id `an_id`, will be saved in file at : 
+An object attached to model `Test\MyModel` with id `an_id`, will be saved in file at : 
 ```
 /asolute/path/to/folder/an_id/file_name.json
 ```
@@ -148,7 +121,14 @@ In `Comhon\SqlDatabase` manifest you can see a property `DBMS`, it permit to ide
 
 #### Example
 A right sql serialization file looks like : 
-
+* with `settings` node
+```XML
+<root name="Test\MyModel" version="3.0">
+  <serialization>
+    <settings table="my_table" database="my_db" __inheritance__="Comhon\SqlTable"/>
+  </serialization>
+</root>
+```
 ```JSON
 {
     "name": "Test\\MyModel",
@@ -162,7 +142,14 @@ A right sql serialization file looks like :
     }
 }
 ```
-or 
+* or with `foreign_settings` node
+```XML
+<root name="Test\MyModel" version="3.0">
+  <serialization>
+    <foreign_settings id="my_table" __inheritance__="Comhon\SqlTable"/>
+  </serialization>
+</root>
+```
 ```JSON
 {
     "name": "Test\\MyModel",
@@ -204,6 +191,11 @@ In both case, you must define the database informations in a file that would loo
 
 ## Serialization unit class
 You can define your own serialization by using a PHP class. To do so, you have to specify `serialization_unit_class` attribute.
+```XML
+<root name="Test\MyModel" version="3.0">
+  <serialization serialization_unit_class="\My\FullyQualifiedName\Serialization\Class"/>
+</root>
+```
 ```JSON
 {
     "name": "Test\\MyModel",
