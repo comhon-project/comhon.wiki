@@ -12,7 +12,8 @@
       1. [Sql Table](https://github.com/comhon-project/comhon/wiki/Serialization#sql-table)
    1. [Serialization unit class](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-unit-class)
    1. [Inheritance key](https://github.com/comhon-project/comhon/wiki/Serialization#inheritance-key)
-   1. [properties node](https://github.com/comhon-project/comhon/wiki/Serialization#properties-node)
+   1. [Properties](https://github.com/comhon-project/comhon/wiki/Serialization#properties)
+      1. [Serializable](https://github.com/comhon-project/comhon/wiki/Serialization#serializable)
       1. [Serialization name](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-name)
       1. [Serialization names](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-names)
 1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Serialization#inheritance)
@@ -250,62 +251,73 @@ Note that `inheritance_key` value must be an existing model name.
 | john      | doe      | 12  | Test\Person\Man   |
 \------------------------------------------------/
 ```
-## properties node
-`properties` node is a list of properties. Each property node refer to a property in corresponding Model.  
-For the following explanations we will build a serialization `Person` like example.
-### Serialization name
-some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase (*), so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
-
-(*) **Important !** In fact `pgsql` allow columns names with uppercase by adding `"` to escape column name. But [Comhon]() will not escape columns names during request because it would complicate execution and there's no reason not to follow `pgsql` standard.
-
+## Properties
+Some properties of a model may be (or not) serialized in a specific way. The `properties` node permit to list them. The `properties` node is an associative array and each key must be a property name defined in corresponding Model manfiest.  
+### Serializable
+By default all properties are serializable. But you may define a property in a model and don't want it to be serialized.To do so, you have to specify `is_serializable` attribute.
 ```XML
-<manifest version="2.0">
-    <serialization type="Comhon\SqlTable" id="person"/>
-    <properties/>
-        <firstName serializationName="first_name"/>
-    </properties>
-</manifest>
+<root name="Test\Person" version="3.0">
+  <properties>
+    <age is_serializable="0"/>
+  </properties>
+</root>
 ```
 ```JSON
 {
-    "version": "2.0",
-    "serialization": {
-        "type": "Comhon\\SqlTable",
-        "id": "person"
-    },
+    "name": "Test\\Person",
+    "version": "3.0",
     "properties": {
-        "firstName": {
-            "serializationName": "first_name"
+        "age": {
+            "is_serializable": false
         }
     }
 }
 ```
-`serializationName` can't coexist with `serializationNames`.
-### Serialization names
-Serialization names is available only for foreign properties that have a model with several id properties. It might be used when object is serialized in database table that contain composite foreign key(s) (foreign key with several columns).
+### Serialization name
+Some serialization doesn't manage certain characters so you can replace a property name when you serialize your Object. For example `pgsql` doesn't manage columns names with uppercase (*), so if you have a property name `APropertyName` you can define a serialization name `a_property_name` that will match with your column name.  
+
+(*) **Important !** In fact `pgsql` allow columns names with uppercase by adding `"` to escape column name. But [Comhon]() will not escape columns names during request because it would complicate execution and there's no reason not to follow `pgsql` standard.
 ```XML
-<manifest version="2.0">
-    <serialization type="Comhon\SqlTable" id="my_table"/>
+<root name="Test\Person" version="3.0">
+  <properties>
+    <firstName serialization_name="first_name"/>
+  </properties>
+</root>
+```
+```JSON
+{
+    "name": "Test\\Person",
+    "version": "3.0",
+    "properties": {
+        "firstName": {
+            "serialization_name": "first_name"
+        }
+    }
+}
+```
+`serialization_name` can't coexist with `serialization_names`.
+### Serialization names
+Serialization names is available only for foreign properties that have a model with several id properties. It might be used when object is serialized in database table that contain composite foreign key(s) (foreign key with several columns).  
+`serialization_names` node is an associative array, each key is the foreign property id name and each value is "local" serialization name (SQL column name for example).
+```XML
+<manifest name="Test\MyModel" version="3.0">
     <properties/>
         <my_foreign_property_with_several_id>
-            <serializationNames>
+            <serialization_names>
                 <id1>my_column_foreign_id_one</id1>
                 <id2>my_column_foreign_id_two</id2>
-            </serializationNames>
+            </serialization_names>
         </my_foreign_property_with_several_id>
     </properties>
 </manifest>
 ```
 ```JSON
 {
-    "version": "2.0",
-    "serialization": {
-        "type": "Comhon\\SqlTable",
-        "id": "my_table"
-    },
+    "name": "Test\\Person",
+    "version": "3.0",
     "properties": {
         "my_foreign_property_with_several_id": {
-            "serializationNames": {
+            "serialization_names": {
                 "id1": "my_column_foreign_id_one",
                 "id2": "my_column_foreign_id_one_two"
             }
@@ -313,19 +325,27 @@ Serialization names is available only for foreign properties that have a model w
     }
 }
 ```
-`serializationNames` can't coexist with `serializationName`.
+`serialization_names` can't coexist with `serialization_name`.
 
 # Inheritance
-If a model inherit from another, it will inherit it serialization automatically. So if you want to keep same serialization you don't have to create a serialization manifest for inherited model. For example We can define a serialization on `Person` model, and `Woman` and `Man` will have automatically same serialization. Model `Person` shouldn't be serializable (attribute `is_serializable` should be omited  or set to false on `Person` manifest). 
-
-If you want a different serialization for inherited model you just have to create a serialization manifest and define serialization settings for this model, it will overwrite parent serialization.
-
+If a model inherit from another, it will inherit it serialization automatically. So if you want to keep same serialization you don't have to create a serialization manifest for inherited model. For example We can define a serialization on `Test\Person` model, and `Test\Woman` and `Test\Man` will have automatically same serialization. If an inherited model have a serialization manifest file but without `serialization` node, it inherit serialization too.  
 If a model inherit from several models (multiple inheritance), it will inherit the serialtization of the first parent model.
 
+If you want a different serialization for inherited model you just have to create a serialization manifest and define `serialization` node for this model, it will overwrite parent serialization.
+
+If you don't want serialization but parent model has serialization, you have to specify `share_parent_serialization` attribute.
+```XML
+<root name="Test\MyModel" version="3.0" share_parent_serialization="0"/>
+```
+```JSON
+{
+    "name": "Test\\MyModel",
+    "version": "3.0",
+    "share_parent_serialization": false
+}
+```
 # Autoloading
 As [manifests](https://github.com/comhon-project/comhon/wiki/Manifest#autoloading), serializations manifests are autoloaded. All serializations manifests files must be named `serialization.json` or `serialization.xml` (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file).
-
-**Important !!!** A serialization manifest is loaded only if corresponding manifest has attribute `is_serializable` set to `true` (see [Manifest page](https://github.com/comhon-project/comhon/wiki/Manifest#serializable)). 
 
 By default [Comhon!]() will search serialization manifest file in same folder than manifest file.  
 For example if manifest is at : 
@@ -362,58 +382,57 @@ If serialization manifest file is found, A serialization instance will be attach
 
 # Serialization Person example
 ```XML
-<manifest version="2.0">
-        <serialization type="Comhon\SqlTable" inheritanceKey="gender" id="person"/>
-        <properties>
-            <firstName serializationName="first_name"/>
-            <birthPlace serializationName="birth_place"/>
-            <father serializationName="father_id"/>
-            <mother serializationName="mother_id"/>
-            <children>
-                <aggregations>
-                    <aggregation>mother</aggregation>
-                    <aggregation>father</aggregation>
-                </aggregations>
-            </children>
-            <homes>
-                <aggregations>
-                    <aggregation>owner</aggregation>
-                </aggregations>
-            </homes>
-        </properties>
-</manifest>
+<root name="Test\Person" version="3.0">
+  <serialization inheritance_key="gender">
+    <foreign_settings id="person" __inheritance__="Comhon\SqlTable"/>
+  </serialization>
+  <properties>
+    <firstName serialization_name="first_name"/>
+    <lastName serialization_name="last_name"/>
+    <birthDate serialization_name="birth_date"/>
+    <age is_serializable="0"/>
+    <birthPlace serialization_name="birth_place"/>
+    <bestFriend serialization_name="best_friend"/>
+    <father serialization_name="father_id"/>
+    <mother serialization_name="mother_id"/>
+  </properties>
+</root>
 ```
 ```JSON
 {
-    "version": "2.0",
+    "name": "Test\\Person",
+    "version": "3.0",
     "serialization": {
-        "type": "Comhon\\SqlTable",
-        "inheritanceKey": "gender",
-        "id": "person"
+        "inheritance_key": "sex",
+        "foreign_settings": {
+            "id": "`person`",
+            "__inheritance__": "Comhon\\SqlTable"
+        }
     },
     "properties": {
         "firstName": {
-            "serializationName": "first_name"
+            "serialization_name": "first_name"
+        },
+        "lastName": {
+            "serialization_name": "last_name"
+        },
+        "birthDate": {
+            "serialization_name": "birth_date"
+        },
+        "age": {
+            "is_serializable": false
         },
         "birthPlace": {
-            "serializationName": "birth_place"
+            "serialization_name": "birth_place"
+        },
+        "bestFriend": {
+            "serialization_name": "best_friend"
         },
         "father": {
-            "serializationName": "father_id"
+            "serialization_name": "father_id"
         },
         "mother": {
-            "serializationName": "mother_id"
-        },
-        "children": {
-            "aggregations": [
-                "mother",
-                "father"
-            ]
-        },
-        "homes": {
-            "aggregations": [
-                "owner"
-            ]
+            "serialization_name": "mother_id"
         }
     }
 }
