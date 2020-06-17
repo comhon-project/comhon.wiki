@@ -1,44 +1,56 @@
 # Table of contents
-1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#preamble)
-1. [Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-collection)
-   1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance)
-1. [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection)
-1. [Object serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-serialization)
-   1. [Serialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#serialization)
-   1. [Deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#deserialization)
-      1. [Via model](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#via-model)
-      1. [Via object value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#via-object-value)
-         1. [Unique value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#unique-value)
-         1. [Aggregation value](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#aggregation-value)
-   1. [Database time zone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#database-time-zone)
-1. [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing)
-   1. [Export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#export)
-      1. [Foreign properties export](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-export)
-      1. [Inheritance](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#inheritance-1)
-         1. [Object properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-properties)
-         1. [Foreign properties](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties)
-   1. [Import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#import)
-      1. [Foreign properties import](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#foreign-properties-import)
-   1. [Interfacing preferences](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#interfacing-preferences)
-      1. [privateContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#privatecontext)
-      1. [serialContext](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#serialcontext)
-      1. [dateTimeFormat](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#datetimeformat)
-      1. [dateTimeZone](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#datetimezone)
-      1. [updatedValueOnly](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#updatedvalueonly)
-      1. [propertiesFilters](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#propertiesfilters)
-      1. [flattenValues](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flattenvalues)
-      1. [stringifiedValues](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#stringifiedvalues)
-      1. [exportMainForeignObjects](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#exportmainforeignobjects)
-      1. [flagValuesAsUpdated](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagvaluesasupdated)
-      1. [flagObjectAsLoaded](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#flagobjectasloaded)
-      1. [mergeType](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#mergetype)
-   1. [Exception management](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#exception-management)
-1. [Object cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-cast)
-   1. [Example](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#example)
-   1. [Limitation](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#limitation)
-   1. [Automatic cast](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#automatic-cast)
+1. [Preamble](https://github.com/comhon-project/comhon/wiki/Object-management#preamble)
+1. [Share id](https://github.com/comhon-project/comhon/wiki/Object-management#share-id)
+1. [Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#object-collection)
+   1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Object-management#inheritance)
+1. [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection)
+1. [Object serialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-serialization)
+   1. [Serialization](https://github.com/comhon-project/comhon/wiki/Object-management#serialization)
+   1. [Deserialization](https://github.com/comhon-project/comhon/wiki/Object-management#deserialization)
+      1. [Via model](https://github.com/comhon-project/comhon/wiki/Object-management#via-model)
+      1. [Via object](https://github.com/comhon-project/comhon/wiki/Object-management#via-object)
+      1. [Via object value](https://github.com/comhon-project/comhon/wiki/Object-management#via-object-value)
+         1. [Unique value](https://github.com/comhon-project/comhon/wiki/Object-management#unique-value)
+         1. [Aggregation value](https://github.com/comhon-project/comhon/wiki/Object-management#aggregation-value)
+   1. [Database time zone](https://github.com/comhon-project/comhon/wiki/Object-management#database-time-zone)
+1. [Object interfacing](https://github.com/comhon-project/comhon/wiki/Object-management#object-interfacing)
+   1. [Export](https://github.com/comhon-project/comhon/wiki/Object-management#export)
+      1. [Foreign properties export](https://github.com/comhon-project/comhon/wiki/Object-management#foreign-properties-export)
+      1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Object-management#inheritance-1)
+         1. [Object properties](https://github.com/comhon-project/comhon/wiki/Object-management#object-properties)
+         1. [Foreign properties](https://github.com/comhon-project/comhon/wiki/Object-management#foreign-properties)
+         1. [Object root](https://github.com/comhon-project/comhon/wiki/Object-management#object-root)
+   1. [Import](https://github.com/comhon-project/comhon/wiki/Object-management#import)
+      1. [Foreign properties import](https://github.com/comhon-project/comhon/wiki/Object-management#foreign-properties-import)
+   1. [Array Interfacing](https://github.com/comhon-project/comhon/wiki/Object-management#array-interfacing)
+   1. [Interfacing preferences](https://github.com/comhon-project/comhon/wiki/Object-management#interfacing-preferences)
+      1. [privateContext](https://github.com/comhon-project/comhon/wiki/Object-management#privatecontext)
+      1. [serialContext](https://github.com/comhon-project/comhon/wiki/Object-management#serialcontext)
+      1. [dateTimeFormat](https://github.com/comhon-project/comhon/wiki/Object-management#datetimeformat)
+      1. [dateTimeZone](https://github.com/comhon-project/comhon/wiki/Object-management#datetimezone)
+      1. [updatedValueOnly](https://github.com/comhon-project/comhon/wiki/Object-management#updatedvalueonly)
+      1. [propertiesFilters](https://github.com/comhon-project/comhon/wiki/Object-management#propertiesfilters)
+      1. [flattenValues](https://github.com/comhon-project/comhon/wiki/Object-management#flattenvalues)
+      1. [stringifiedValues](https://github.com/comhon-project/comhon/wiki/Object-management#stringifiedvalues)
+      1. [exportMainForeignObjects](https://github.com/comhon-project/comhon/wiki/Object-management#exportmainforeignobjects)
+      1. [flagValuesAsUpdated](https://github.com/comhon-project/comhon/wiki/Object-management#flagvaluesasupdated)
+      1. [flagObjectAsLoaded](https://github.com/comhon-project/comhon/wiki/Object-management#flagobjectasloaded)
+      1. [mergeType](https://github.com/comhon-project/comhon/wiki/Object-management#mergetype)
+   1. [Exception management](https://github.com/comhon-project/comhon/wiki/Object-management#exception-management)
+1. [Object cast](https://github.com/comhon-project/comhon/wiki/Object-management#object-cast)
+   1. [Example](https://github.com/comhon-project/comhon/wiki/Object-management#example)
+   1. [Limitation](https://github.com/comhon-project/comhon/wiki/Object-management#limitation)
+   1. [Automatic cast](https://github.com/comhon-project/comhon/wiki/Object-management#automatic-cast)
 # Preamble
 For the most of following examples we will use `Test\Person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `Test\Person\Man` and `Test\Person\Woman` too that inherit from `Test\Person`. We suppose that these three models have the same serialization.
+# Share id
+The `share id` permit to share identifiers between several models. if models share identifiers, comhon objects can't have same identifiers. For example if we have `Test\Person\Woman` and `Test\Person\Man` models and they are serialized in same SQL table `person`, they can't have same identifiers. On the contrary if they are NOT serialized in same SQL table, they may have same identifiers.  
+Actually when models share same serialization, they automatically share ids (you don't have to define it).  
+Only inherited models may share ids, so to share ids between `Test\Person\Woman` and `Test\Person\Man` these models must actually inherit from same model `Test\Person`.  
+The `share id` is used in object collection storage and during object interfacing.
+
+The `share id` must be defined in manifest (see [share id](https://github.com/comhon-project/comhon/wiki/Manifest#share-id) chapter).
+
 # Object Collection
 An Object Collection permit to store objects and find them quickly and easily. Objects are indexed by model and by id. Obviously an object without id property cannot be stored in Object Collection.
 
@@ -92,7 +104,7 @@ $objectCollection->hasObject(2, 'Test\Person');           // return false
 $object = $objectCollection->getObject(2, 'Test\Person'); // return null
 ```
 ## Inheritance
-To explain inheritance in Object Collection let's start with an example. We remind that, `Test\Person\Man` that inherit from `Test\Person` and these models have the same serialization.  
+To explain inheritance with `share id` in Object Collection let's start with an example. We remind that, `Test\Person\Man` that inherit from `Test\Person` and these models have the same serialization (so they share identifiers).  
 If an Object with model `Test\Person\Man` is added in Object Collection, you can access it by using model name `Test\Person`.
 ```PHP
 $man = new ComhonObject('Test\Person\Man');
@@ -117,16 +129,16 @@ $object = $objectCollection->getObject(2, 'Test\Person\Man'); // return object p
 ```
 Note that it is possible only if models have the same serialization.
 # Main Object Collection
-`MainObjectCollection` is a singleton that extends `ObjectCollection`. It store automatically objects with `MainModel` having id property(ies). This singleton is useful to know which object already exists and avoid redundant deserializations.  
+`MainObjectCollection` is a singleton that extends `ObjectCollection`. It store automatically objects with `main` models having id property(ies). This singleton is useful to know which object already exists and avoid redundant deserializations.  
 
-**Important !!!** Only objects, with models that have been described by manifests with `is_main` or `is_serializable` attributes, are stored in singleton `MainObjectCollection` ([see Manifest pages](https://github.com/comhon-project/comhon/wiki/Manifest#main)).
+**Important !!!** Only objects, with models that have been described by manifests with `is_main` attribute or with attached serialization, are stored in singleton `MainObjectCollection` ([see Manifest pages](https://github.com/comhon-project/comhon/wiki/Manifest#main)).
 
 To retrieve an object call : 
 ```PHP
 $object = MainObjectCollection::getInstance()->getObject('an_id', 'a_model_name'); // null if object not found
 ```
 Objects are automatically added when : 
-* object is deserialized (see [deserialization](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-deserialization) section)
+* object is deserialized (see [deserialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-deserialization) section)
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 
@@ -137,7 +149,7 @@ $person3 = MainObjectCollection::getInstance()->getObject(1, 'Test\Person');
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'same instance'
 ```
-* when import interfaced object (see [Object interfacing](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#object-interfacing) section)
+* when import interfaced object (see [Object interfacing](https://github.com/comhon-project/comhon/wiki/Object-management#object-interfacing) section)
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdInterfacer = new StdObjectInterfacer();
@@ -230,6 +242,14 @@ $object = $model->loadObject(12);
 // and merge current object instance with serialized object
 $object = $model->loadObject(12, true);
 ```
+### Via object
+```PHP 
+$object = new ComhonObject('a_model_name', false); // second parameter flag object as NOT loaded
+$object->setId('an_id');
+$object->load(); // return true if object is successfully loaded
+```
+You can filter properties during deserialization (with first parameter).  
+If object is flagged as loaded, deserialization is not launched except if you force it (with second parameter).
 ### Via object value
 When an object is loaded, foreign properties of this object that have their own serialization are instanciate but are not loaded. Like in previous section, if a value has already been loaded it will not be loaded again (except if you force it).  
 
@@ -359,9 +379,37 @@ As you can see in previous example, value `mother` is exported as a simple id ev
 Children are foreign too, but exported node is not a simple id value, we will explain why in following section.
 ### Inheritance
 #### Object properties
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `Test\Person\BodyArt` type. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `Test\Person\BodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `Test\Person\BodyArt` unique model. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `Test\Person\BodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
 #### Foreign properties
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `Test\Person` type. And In previous example we have added `Test\Person\Woman` and `Test\Person\Man` objects. Actually we can add them because they inherit from `Test\Person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `Test\Person` unique model. And In previous example we have added `Test\Person\Woman` and `Test\Person\Man` objects. Actually we can add them because they inherit from `Test\Person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
+#### Object root
+The root object may be exported via a parent model. For example an object with model `Test\Person\Woman` may be exported via `Test\Person` model. The key `__inheritance__` is added when exporting from parent model.
+```PHP
+// create object that will be exported and add simple values
+$woman = new ComhonObject('Test\Person\Woman');
+$woman->setValue('id', 1);
+$woman->setValue('firstName', 'Jane');
+$woman->setValue('lastName', 'Doe');
+
+// create and add mother value
+$mother = new ComhonObject('Test\Person\Woman');
+$mother->setValue('id', 2);
+$woman->setValue('mother', $mother);
+
+// export via parent model
+$modelPerson = ModelManager::getInstance()->getInstanceModel('Test\Person');
+$exportedPerson = $modelPerson->export($woman, $XMLInterfacer); // return instance of DOMNode
+
+// stringify exported object
+$xml = $XMLInterfacer->toString($exportedPerson); // return XML string
+echo $xml;
+```
+output :
+```XML
+<root id="1" firstName="Jane" lastName="Doe" __inheritance__="Test\Person\Woman">
+    <mother>2</mother>
+</root>
+```
 ## Import
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
@@ -385,7 +433,7 @@ echo $person->getValue('firstName'); // output 'John'
 echo $person->getValue('lastName'); // output 'Doe'
 ```
 ### Foreign properties import
-When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
+When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
 To explain described behavior we add an id property `id` to `Test\Person\BodyArt` and we add a foreign property `foreignTattoo` with type `Test\Person\Tattoo` to `Test\Person`. It doesn't make sens in model but do not take this into account, it's just an example.
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
@@ -426,6 +474,50 @@ echo $importedPerson->getValue('foreignTattoo')->getValue('type');
 echo $importedPerson->getValue('foreignTattoo') === $importedPerson->getValue('bodyArts')->getValue(0)
         ? 'same instance' : 'different instance';
 // output 'same instance'
+```
+## Array Interfacing
+You can interface (import and export) comhon arrays like comhon objects.
+```PHP
+// create comhon array that will be exported
+$persons = new ComhonArray('Test\Person');
+
+// create and add person values
+$woman = new ComhonObject('Test\Person\Woman');
+$woman->setValue('id', 3);
+$woman->setValue('firstName', 'Jane');
+$woman->setValue('lastName', 'Doe');
+
+$man = new ComhonObject('Test\Person\Man');
+$man->setValue('id', 4);
+$man->setValue('firstName', 'John');
+$man->setValue('lastName', 'Doe');
+
+$persons->pushValue($woman);
+$persons->pushValue($man);
+```
+Now comhon array is built, we can export it
+```PHP
+$XMLInterfacer = new XMLInterfacer();
+
+// via interfacer
+$exportedPersons = $XMLInterfacer->export($persons); // return instance of DOMNode
+
+// via comhon object
+$exportedPersons = $persons->export($XMLInterfacer); // return instance of DOMNode
+
+// via model array (be careful when you use this method, $model and $persons model must match)
+$exportedPersons = $model->export($persons, $XMLInterfacer); // return instance of DOMNode
+
+// stringify exported object
+$xml = $XMLInterfacer->toString($exportedPersons); // return XML string
+echo $xml;
+```
+output :
+```XML
+<root>
+    <person id="3" firstName="Jane" lastName="Doe" __inheritance__="Test\Person\Woman"/>
+    <person id="4" firstName="John" lastName="Doe" __inheritance__="Test\Person\Man"/>
+</root>
 ```
 # Interfacing preferences
 You can define some preferences to apply during interfacing. All preferences have their constantes defined in `Interfacer` class to permit you to find them easily.
