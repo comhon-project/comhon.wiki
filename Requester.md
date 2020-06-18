@@ -217,7 +217,7 @@ I want houses
         {
             "id": 2,
             "node": 0,
-            "property": "firstname",
+            "property": "firstName",
             "operator": "IN",
             "values": ["marie","jane"],
             "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
