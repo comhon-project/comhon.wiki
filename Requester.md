@@ -279,24 +279,33 @@ Stringified `ComhonArray` :
 ```
 
 #### Explanations
-In intermediate request you don't have to specify relations between differents models, [Comhon!]() api will find them automatically (relations between models permit to construct sql joins).
-Your request must have : 
-- a `model` : the requested objects model name
-- a `filter` that is a `literal` or a `clause` : the filter to apply
+In intermediate request you don't have to specify relations between differents models, the requester will find them automatically (relations between models permit to construct SQL joins between tables).
+* Your request must have at least : 
+  * `root` : The requested objects model. It is a reference to a model node in `models` list.
+  * `models` : The list of all model nodes (requested model and models filter)
+* Your request may have following filter informations : 
+  * `filter` : The filter to apply. It is a reference to a literal or a clause in `simple_collection`.
+  * `simple_collection` : The list of all literals and clauses
+  * `having_collection` : The list of all having literals and having clauses (explain in next request)
 
 ##### Literal
 A literal represent a condition in data base request, something like `WHERE (foo = 'bar')`.  
 In intermediate request, literal must have following properties : 
-- model
-- property
-- operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
-- value
+* `id`: the literal identifier
+* `node`: a reference to a model node in `models` list
+* `property`: the property name
+* `operator`: `=`,`<>`,`<`,`>`,`<=`,`>=`, `IN`, `NOT IN`
+* `value` or `values`: the filter value
+* `__inheritance__` : the formula's model name
 
 ##### Clause
 A clause is a group of several literals and/or sub clauses, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
-The type determine if elements in clause are linked by `AND` or `OR`
-- disjonction : `OR`
-- conjonction : `AND`
+* `id`: the clause identifier
+* `elements`: list of references to existing literals or clauses
+* `type`: it determine if elements in clause are linked by `AND` or `OR`
+  * disjonction : `OR`
+  * conjonction : `AND`
+* `__inheritance__` : the formula's model name
 
 ##### Logical Form
 the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
@@ -310,42 +319,64 @@ I want persons
 #### Request 
 ```JSON
 {
-    "model" : "Test\\Person",
-    "filter" : {
-    "type" : "conjunction",
-        "elements" : [
-            {
-                "model"    : "Test\\Person",
-                "property" : "firstName",
-                "operator" : "=",
-                "value"    : ["Paul", "john"]
-            },
-            {
-                "model"     : "Test\\Person",
-                "queue"     : {
-                    "property" : "children", 
-                    "child" : {
-                        "property" : "children"
-                    }
-                },
-                "having" : {
-                    "type" : "conjunction",
-                    "elements" : [
-                        {
-                            "function" : "COUNT",
-                            "operator" : ">",
-                            "value"    : 2
-                        },
-                        {
-                            "function" : "COUNT",
-                            "operator" : "<",
-                            "value"    : 6
-                        }
-                    ]
-                }
-            }
-        ]
-    }
+    "root": 0,
+    "filter": 0,
+    "models": [
+        {
+            "id": 0,
+            "model": "Test\\Person"
+        }
+    ],
+    "simple_collection": [
+        {
+            "id": 0,
+            "elements": [
+                1,
+                2
+            ],
+            "type": "conjunction",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+        },
+        {
+            "id": 1,
+            "node": 0,
+            "property": "firstName",
+            "operator": "IN",
+            "values": ["Paul","john"],
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
+        },
+        {
+            "id": 2,
+            "node": 0,
+            "queue": ["children", "children"],
+            "having": 0,
+            "__inheritance__": "Comhon\\Logic\\Simple\\Having"
+        }
+    ],
+    "having_collection": [
+        {
+            "id": 0,
+            "elements": [
+                1,
+                2
+            ],
+            "type": "conjunction",
+            "__inheritance__": "Comhon\\Logic\\Having\\Clause"
+        },
+        {
+            "id": 1,
+            "operator": ">",
+            "value": 2,
+            "__inheritance__": "Comhon\\Logic\\Having\\Literal\\Count"
+        },
+        {
+            "id": 2,
+            "operator": "<",
+            "value": 6,
+            "__inheritance__": "Comhon\\Logic\\Having\\Literal\\Count"
+        }
+    ],
+    "__inheritance__": "Comhon\\Request\\Intermediate"
 }
 ```
 
@@ -363,22 +394,32 @@ Stringified `ComhonArray` :
 ```
 
 #### Explanations
-A literal can contain "having literal(s)" instead of a simple description of condition (property, operator, value).
-To describe it, this kind of literal must have : 
-- a `queue`
-- a `having` that is a `having literal` or a `having clause`
+Now let's explain literal having. A literal having is described by manifest [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest/Logic/Simple/Having).  
+It contains having literal or having clause. Notice the difference between "literal having" that might be find in `simple_collection` and "having literal" or "having clause" that might be find in `having_collection`.
+
+A literal having must have :
+* `id`: the literal identifier
+* `node`: a reference to a model node in `models` list
+* `queue`: properties stack that begin from `node` model
+* `having`: a reference to a `having literal` or a `having clause` in `having_collection`.
+* `__inheritance__` : the formula's model name (one possible value : `Comhon\Logic\Simple\Having`)
 
 ##### Queue
-A queue permit to know on which node you want to apply your having condition(s). The queue is an imbrication of several objects describing : a property (`property`) and its possible child (`child`)
+A queue permit to know on which node you want to apply your having filter. The queue is a stack of properties name that begin from `node` model. In previous request example we start from the root model `Test\Person` and we apply having filter on children of children of first person, in other words on grandchildren.
 ##### Having clause
 A `having clause` is like a simple clause but can only contain `having literals` and `having clauses`.
 ##### Having literal
 A `having literal` represent a condition in data base request, something like `HAVING ... COUNT(foo) = bar`  
-Having literal must have following properties : 
-- function (managed function : `SUM`,`AVG`,`MAX`,`MIN`,`COUNT`)
-- property (except for `COUNT` function)
-- operator (managed operators : `=`,`<>`,`<`,`>`,`<=`,`>=`)
-- value
+
+There are two kind of having literal : 
+* The count having literal, it must have following properties : 
+  * `operator`: `=`,`<>`,`<`,`>`,`<=`,`>=`
+  * `value`: integer
+* The function having literals, it must have following properties : 
+  * `function`: the function to apply (`SUM`,`AVG`,`MAX`,`MIN`)
+  * `property`: the property name
+  * `operator`: `=`,`<>`,`<`,`>`,`<=`,`>=`
+  * `value`: float
 
 ### Limitations
 - Imagine we want to add a property `address` to model `Test\House` and this property would have type `Test\Place` (same type as property `birthPlace` in model `Test\Person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
