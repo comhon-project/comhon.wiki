@@ -8,7 +8,7 @@ It will allow you to import, export, serialize (in sql database, xml file, json 
 
 You just have to describe your object model in a manifest and [Comhon!]() library do the rest.
 
-For exemple you can describe a manifest that will match with an sql table and you will be able to Select/Insert/Update without write your sql query (actually like an ORM)
+For example you can describe a manifest that will match with an SQL table and you will be able to Select/Insert/Update without write your SQL query (actually like an ORM)
 
 
 ## Table of contents
@@ -19,4 +19,5 @@ For exemple you can describe a manifest that will match with an sql table and yo
 1. [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest)
 1. [Serialization](https://github.com/comhon-project/comhon/wiki/Serialization)
 1. [Object management](https://github.com/comhon-project/comhon/wiki/Object-management)
-1. [Objects request api](https://github.com/comhon-project/comhon/wiki/Objects-request-api)
+1. [Requester](https://github.com/comhon-project/comhon/wiki/requester)
+1. [REST API](https://github.com/comhon-project/comhon/wiki/rest-api)
