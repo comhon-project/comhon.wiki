@@ -177,47 +177,85 @@ I want houses
 #### Request 
 ```JSON
 {
-    "model" : "Test\\House",
-    "filter" : {
-        "type" : "conjunction",
-        "elements" : [
-            {
-                "type" : "disjunction",
-                "elements" : [
-                    {
-                        "model"    : "Test\\House",
-                        "property" : "surface",
-                        "operator" : ">",
-                        "value"    : 90
-                    },
-                    {
-                        "model"    : "Test\\House",
-                        "property" : "garden",
-                        "operator" : "=",
-                        "value"    : true
-                    }
-                ]
-            },
-            {
-                "model"    : "Test\\Person",
-                "property" : "firstname",
-                "operator" : "=",
-                "value"    : ["marie","jane"]
-            },
-            {
-                "model"    : "Test\\Place",
-                "property" : "name",
-                "operator" : "=",
-                "value"    : "second street"
-            },
-            {
-                "model"    : "Test\\Place",
-                "property" : "town",
-                "operator" : "=",
-                "value"    : "New York"
-            }
-        ]
-    }
+    "root": 1,
+    "filter": 0,
+    "models": [
+        {
+            "id": 0,
+            "model": "Test\\Person"
+        },
+        {
+            "id": 1,
+            "model": "Test\\House"
+        },
+        {
+            "id": 2,
+            "model": "Test\\Place"
+        }
+    ],
+    "simple_collection": [
+        {
+            "id": 0,
+            "elements": [
+                1,
+                2,
+                3,
+                4
+            ],
+            "type": "conjunction",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+        },
+        {
+            "id": 1,
+            "elements": [
+                5,
+                6
+            ],
+            "type": "disjunction",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+        },
+        {
+            "id": 2,
+            "node": 0,
+            "property": "firstname",
+            "operator": "IN",
+            "values": ["marie","jane"],
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
+        },
+        {
+            "id": 3,
+            "node": 2,
+            "property": "name",
+            "operator": "=",
+            "value": "second street",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\String"
+        },
+        {
+            "id": 4,
+            "node": 2,
+            "property": "town",
+            "operator": "=",
+            "value": "New York",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\String"
+        },
+        {
+            "id": 5,
+            "node": 1,
+            "property": "surface",
+            "operator": ">",
+            "value": 90,
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Numeric\\Float"
+        },
+        {
+            "id": 6,
+            "node": 1,
+            "property": "garden",
+            "operator": "=",
+            "value": true,
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Boolean"
+        }
+    ],
+    "__inheritance__": "Comhon\\Request\\Intermediate"
 }
 ```
 
