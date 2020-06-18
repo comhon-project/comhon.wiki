@@ -161,6 +161,10 @@ $result = $requester->execute(); // return ComhonArray
 The first parameter might be a comhon object or an interfaced object (StdClass, array, DomNode, SimpleXMLElement). if an interfaced object is given, it will be imported in comhon object.  
 Model of comhon object request must be either `Comhon\Request\Intermediate` or `Comhon\Request\Complex`.
 
+* Requests manifests are defined [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest/Request).
+* Logical filters manifests are defined [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest/Logic).
+* Model nodes manifests are defined [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest/Model).
+
 ## Intermediate request format
 The intermediate request format correspond to model `Comhon\Request\Intermediate`.  
 You can see associated manifest [here](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Manifest/Collection/Manifest/Request/Intermediate).
