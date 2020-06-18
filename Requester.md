@@ -1,13 +1,13 @@
 # Table of contents
-1. [Preamble](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#preamble)
-1. [Dataset](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#dataset)
-1. [Simple object request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#simple-object-request)
-1. [Complex objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#complex-objects-request)
-   1. [Intermediate objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#intermediate-objects-request)
-   1. [Advanced objects request](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#advanced-objects-request)
-   1. [Order, offset and limit](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#order-offset-and-limit)
-   1. [Count](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#count)
-1. [Load Foreign values](https://github.com/jeanphilippe-p/ObjectManagerLib/wiki/Objects-request-api#load-foreign-values)
+1. [Preamble](https://github.com/comhon-project/comhon/wiki/requester#preamble)
+1. [Dataset](https://github.com/comhon-project/comhon/wiki/requester#dataset)
+1. [Simple object request](https://github.com/comhon-project/comhon/wiki/requester#simple-object-request)
+1. [Complex objects request](https://github.com/comhon-project/comhon/wiki/requester#complex-objects-request)
+   1. [Intermediate objects request](https://github.com/comhon-project/comhon/wiki/requester#intermediate-objects-request)
+   1. [Advanced objects request](https://github.com/comhon-project/comhon/wiki/requester#advanced-objects-request)
+   1. [Order, offset and limit](https://github.com/comhon-project/comhon/wiki/requester#order-offset-and-limit)
+   1. [Count](https://github.com/comhon-project/comhon/wiki/requester#count)
+1. [Load Foreign values](https://github.com/comhon-project/comhon/wiki/requester#load-foreign-values)
 
 # Preamble
 [Comhon!]() request api permit to retrieve any object that have an associated manifest. It allow to build complex requestes in unique [Comhon!]() request format and it will transform requestes in language understandable by your "serialization system" (for example sql database).  
