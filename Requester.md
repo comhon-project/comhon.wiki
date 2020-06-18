@@ -1,17 +1,17 @@
 # Table of contents
 1. [Preamble](https://github.com/comhon-project/comhon/wiki/requester#preamble)
 1. [Dataset](https://github.com/comhon-project/comhon/wiki/requester#dataset)
-1. [Simple object request](https://github.com/comhon-project/comhon/wiki/requester#simple-object-request)
-1. [Complex objects request](https://github.com/comhon-project/comhon/wiki/requester#complex-objects-request)
-   1. [Intermediate objects request](https://github.com/comhon-project/comhon/wiki/requester#intermediate-objects-request)
-   1. [Advanced objects request](https://github.com/comhon-project/comhon/wiki/requester#advanced-objects-request)
+1. [Simple requester](https://github.com/comhon-project/comhon/wiki/requester#simple-requester)
+1. [Complex requester](https://github.com/comhon-project/comhon/wiki/requester#complex-requester)
+   1. [Intermediate request format](https://github.com/comhon-project/comhon/wiki/requester#intermediate-request-format)
+   1. [Advanced request format](https://github.com/comhon-project/comhon/wiki/requester#advanced-request-format)
    1. [Order, offset and limit](https://github.com/comhon-project/comhon/wiki/requester#order-offset-and-limit)
    1. [Count](https://github.com/comhon-project/comhon/wiki/requester#count)
-1. [Load Foreign values](https://github.com/comhon-project/comhon/wiki/requester#load-foreign-values)
 
 # Preamble
-[Comhon!]() request api permit to retrieve any object that have an associated manifest. It allow to build complex requestes in unique [Comhon!]() request format and it will transform requestes in language understandable by your "serialization system" (for example sql database).  
-First, the request must be built, and second, it must be executed. The execution will return a `ComhonObject` (for simple requestes) or a `ComhonArray` (for complex requestes).  
+Requester permit to retrieve any comhon object with a serialization set. It allow to build complex requests in unique [Comhon!]() request format and it will transform requests in language understandable by your "serialization system" (for example SQL database).  
+First, the request must be built, and second, it must be executed. The execution will return a `ComhonObject` (for simple requests) or a `ComhonArray` (for complex requests).  
+Requests might be executed in public or private context. In public context, some settings might be not available to prevent requests too complex with too long execution time.  
 If any error appears, for example a malformed request, a `ComhonException` will be thrown (All error codes are listed in class [`Comhon\Exception\ConstantException`](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Exception/ConstantException.php)).
 
 # Dataset
@@ -20,47 +20,47 @@ To have a better comprehension we will define some manifest and serialized objec
 ## Person
 ### Manifest
 ```XML
-<manifest version="2.0">
+<root name="Test\Person" version="3.0">
     <properties>
-        <property type="integer" is_id="1" name="id"/>
-        <property type="string" name="firstName"/>
-        <property type="string" name="lastName"/>
-        <property is_foreign="1" type="\Test\Place" name="birthPlace"/>
-        <property is_foreign="1" type="\Test\Man" name="father"/>
-        <property is_foreign="1" type="\Test\Woman" name="mother"/>
-        <property is_foreign="1" type="array" name="children">
-            <values type="\Test\Person" name="child"/>
-        </property>
-        <property is_foreign="1" type="array" name="houses">
-            <values type="\Test\House" name="house"/>
-        </property>
-    </properties>
-</manifest>
-```
-### Serialization
-```XML
-<manifest version="2.0">
-    <serialization type="sqlTable" id="person"/>
-    <properties>
-        <birthPlace serializationName="birth_place_id"/>
-        <father serializationName="father_id"/>
-        <mother serializationName="mother_id"/>
-        <children>
+        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
+        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="lastName" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="birthPlace" model="\Test\Place" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="father" model="\Test\Person\Man" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="mother" model="\Test\Person\Woman" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="children" __inheritance__="Comhon\Manifest\Property\Aggregation">
+            <values name="child" model="\Test\Person"/>
             <aggregations>
                 <aggregation>mother</aggregation>
                 <aggregation>father</aggregation>
             </aggregations>
-        </children>
-        <houses>
+        </property>
+        <property name="houses" __inheritance__="Comhon\Manifest\Property\Aggregation">
+            <values name="house" model="\Test\House"/>
             <aggregations>
                 <aggregation>owner</aggregation>
             </aggregations>
-        </houses>
+        </property>
     </properties>
-</manifest>
+</root>
+```
+### Serialization
+```XML
+<root name="Test\Person" version="3.0">
+    <serialization>
+        <foreign_settings id="person" __inheritance__="Comhon\SqlTable"/>
+    </serialization>
+    <properties>
+        <firstName serialization_name="first_name"/>
+        <lastName serialization_name="last_name"/>
+        <birthPlace serialization_name="birth_place_id"/>
+        <father serialization_name="father_id"/>
+        <mother serialization_name="mother_id"/>
+    </properties>
+</root>
 ```
 ### Serialized object
-| id | firstName | lastName | birthPlace_id | father_id | mother_id |
+| id | first_name | last_name | birth_place_id | father_id | mother_id |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | 1 | john | doe | 1 |  |  | 
 | 2 | jane | doe | 2 |  |  |
@@ -73,23 +73,25 @@ To have a better comprehension we will define some manifest and serialized objec
 ## House
 ### Manifest
 ```XML
-<manifest>
+<root name="Test\House" version="3.0">
     <properties>
-        <property type="integer" name="id" is_id="1"/>
-        <property type="float" name="surface"/>
-        <property type="boolean" name="garden"/>
-        <property type="person" name="owner" is_foreign="1"/>
+        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
+        <property name="surface" __inheritance__="Comhon\Manifest\Property\Float"/>
+        <property name="garden" __inheritance__="Comhon\Manifest\Property\Boolean"/>
+        <property name="owner" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
     </properties>
-</manifest>
+</root>
 ```
 ### Serialization
 ```XML
-<manifest>
-    <serialization type="sqlTable" id="house"/>
+<root name="Test\House" version="3.0">
+    <serialization>
+        <foreign_settings id="house" __inheritance__="Comhon\SqlTable"/>
+    </serialization>
     <properties>
-        <owner serializationName="owner_id"/>
+        <owner serialization_name="owner_id"/>
     </properties>
-</manifest>
+</root>
 ```
 ### Serialized object
 | id | surface | garden | owner_id |
@@ -101,22 +103,23 @@ To have a better comprehension we will define some manifest and serialized objec
 ## Place
 ### Manifest
 ```XML
-<manifest>
+<root name="Test\Place" version="3.0">
     <properties>
-        <property type="integer" is_id="1" name="id"/>
-        <property type="integer" name="number"/>
-        <property type="string" name="type"/>
-        <property type="string" name="name"/>
-        <property type="string" name="town"/>
+        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
+        <property name="number" __inheritance__="Comhon\Manifest\Property\Integer"/>
+        <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="name" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="town" __inheritance__="Comhon\Manifest\Property\String"/>
     </properties>
-</manifest>
+</root>
 ```
 ### Serialization
 ```XML
-<manifest>
-    <serialization type="sqlTable" id="place"/>
-    <properties/>
-</manifest>
+<root name="Test\Place" version="3.0">
+    <serialization>
+        <foreign_settings id="place" __inheritance__="Comhon\SqlTable"/>
+    </serialization>
+</root>
 ```
 ### Serialized object
 | id | number | type | name | town |
@@ -125,35 +128,40 @@ To have a better comprehension we will define some manifest and serialized objec
 | 2 | 3 | street | second street | New York |
 | 3 | 10 | avenue | Jean Moulin | Paris |
 
-# Simple object request
-Simple object request permit to retrieve one object by its model name and its id. The entrypoint is `Comhon\Request\SimpleLoadRequest`. It manage all types of serialization. You cannot use it if your model doesn't have id property. 
+# Simple requester
+Simple requester permit to retrieve one object by its model name and its id. The entrypoint is `Comhon\Request\SimpleRequester`. It manage all types of serialization. You cannot use it if your model doesn't have id property. 
 ```PHP
-$params        = new stdClass();
-$params->model = 'Test\Person';
-$params->id    = 1;
+$modelName = 'Test\Person';
+$id = 1;
+$filterProperties = null;
+$isPrivate = true;
 
-$request = SimpleLoadRequest::buildObjectLoadRequest($params);
-$result = $request->execute(); // return ComhonObject or null if not found
+$requester = SimpleRequester::build($modelName, $id, $filterProperties, $isPrivate);
+$result = $requester->execute(); // return ComhonObject or null if not found
 ```
 If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
 ```PHP
-$params        = new stdClass();
-$params->model = 'Test\MyModel';
-$params->id    = '[1,"id2",456]';
+$modelName = 'Test\MyModel';
+$id = '[1,"id2",456]';
+$filterProperties = null;
+$isPrivate = true;
 
-$request = SimpleLoadRequest::buildObjectLoadRequest($params);
+$requester = SimpleRequester::build($modelName, $id, $filterProperties, $isPrivate);
 $result = $request->execute(); // return ComhonObject or null if not found
 ```
-# Complex objects request
-The entrypoint to build and execute complex requetes is `Comhon\Request\ComplexLoadRequest`.
+# Complex requester
+Complex requester permit to retrieve, in same time, several objects that match with some given filters. Only objects with an SQL database serialization (`Comhon\SqlTable`) might be requested, and filter's models must be linked to the same SQL database.  
+The entrypoint to build and execute complex requests is `Comhon\Request\ComplexRequester`.
 ```PHP
-$request = ComplexLoadRequest::buildObjectLoadRequest($params);
-$result = $request->execute(); // return ComhonArray
+$requester = ComplexRequester::build($request, $isPrivate);
+$result = $requester->execute(); // return ComhonArray
 ```
-The parameters of request will determine if request is an intermediate or advanced request.
-## Intermediate objects request
-Intermediate objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and models specified in `filter` must be linked to an sql database serialization too.
+The first parameter might be a comhon object or an interfaced object (StdClass, array, DomNode, SimpleXMLElement). if an interfaced object is given, it will be imported in comhon object.  
+Model of comhon object request must be either `Comhon\Request\Intermediate` or `Comhon\Request\Complex`.
 
+## Intermediate request format
+The intermediate request format correspond to model `Comhon\Request\Intermediate`.  
+You can see associated manifest [here](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Manifest/Collection/Manifest/Request/Intermediate).
 ### Use case 1
 #### States
 I want houses  
@@ -332,8 +340,7 @@ Having literal must have following properties :
 - Imagine we want to add a property `address` to model `Test\House` and this property would have type `Test\Place` (same type as property `birthPlace` in model `Test\Person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
-## Advanced objects request
-Advanced objects request permit to retrieve several objects that match with some given filters. Only objects with an sql database serialization (`sqlTable`) can be requested, and properties specified in `tree` must be linked to an sql database serialization too.  
+## Advanced request format
 In advanced objects request you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literal refer to a node of this graph.
 
 ### Use case 1
@@ -438,16 +445,3 @@ $request = ComplexLoadRequest::buildObjectLoadRequest($params);
 $collection = $request->execute(); // return ComhonArray
 $count = $request->count(); // return integer
 ```
-
-# Load foreign values
-By default, only requested objects are loaded, Aggregations and foreign values are not loaded. For example if you request a `Person`, `mother` value (foreign value) will have only id, and `children` (aggregation) will not be set.
-
-There are two settings that you can add to your request parameters to load these values :
-* `requestChildren` (boolean)
-* `loadForeignProperties` (boolean)
-
-There are several possible configurations : 
-* `loadForeignProperties` and `requestChildren` are set to `false`. This is the default case explained before.
-* `loadForeignProperties` and `requestChildren` are set to `true`. Foreign values and aggregations are fully loaded.
-* `loadForeignProperties` is set to `true` and `requestChildren` is set to `false`. Foreign values are loaded and aggregations are not.
-* `loadForeignProperties` is set to `false` and `requestChildren` is set to `true`. Foreign values are not loaded and only aggregations ids are loaded.
