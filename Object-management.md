@@ -1,5 +1,6 @@
 # Table of contents
 1. [Preamble](https://github.com/comhon-project/comhon/wiki/Object-management#preamble)
+1. [Root model](https://github.com/comhon-project/comhon/wiki/Object-management#root-model)
 1. [Share id](https://github.com/comhon-project/comhon/wiki/Object-management#share-id)
 1. [Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#object-collection)
    1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Object-management#inheritance)
@@ -32,10 +33,12 @@
       1. [propertiesFilters](https://github.com/comhon-project/comhon/wiki/Object-management#propertiesfilters)
       1. [flattenValues](https://github.com/comhon-project/comhon/wiki/Object-management#flattenvalues)
       1. [stringifiedValues](https://github.com/comhon-project/comhon/wiki/Object-management#stringifiedvalues)
-      1. [exportMainForeignObjects](https://github.com/comhon-project/comhon/wiki/Object-management#exportmainforeignobjects)
       1. [flagValuesAsUpdated](https://github.com/comhon-project/comhon/wiki/Object-management#flagvaluesasupdated)
       1. [flagObjectAsLoaded](https://github.com/comhon-project/comhon/wiki/Object-management#flagobjectasloaded)
       1. [mergeType](https://github.com/comhon-project/comhon/wiki/Object-management#mergetype)
+      1. [verifyReferences](https://github.com/comhon-project/comhon/wiki/Object-management#verifyreferences)
+   1. [Duplicated objects](https://github.com/comhon-project/comhon/wiki/Object-management#duplicated-objects)
+   1. [Isolated value](https://github.com/comhon-project/comhon/wiki/Object-management#isolated-value)
    1. [Exception management](https://github.com/comhon-project/comhon/wiki/Object-management#exception-management)
 1. [Object cast](https://github.com/comhon-project/comhon/wiki/Object-management#object-cast)
    1. [Example](https://github.com/comhon-project/comhon/wiki/Object-management#example)
@@ -43,6 +46,8 @@
    1. [Automatic cast](https://github.com/comhon-project/comhon/wiki/Object-management#automatic-cast)
 # Preamble
 For the most of following examples we will use `Test\Person` model defined in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example). We will use `Test\Person\Man` and `Test\Person\Woman` too that inherit from `Test\Person`. We suppose that these three models have the same serialization.
+# Root model
+The root model `Comhon\Root` is a specific model that doesn't have properties. If you define a manifest without `extends` model(s), it will extends `Comhon\Root` automatically. It permit to have a unique parent model for all models. And you can interface easily any object from this model.
 # Share id
 The `share id` permit to share identifiers between several models. if models share identifiers, comhon objects can't have same identifiers. For example if we have `Test\Person\Woman` and `Test\Person\Man` models and they are serialized in same SQL table `person`, they can't have same identifiers. On the contrary if they are NOT serialized in same SQL table, they may have same identifiers.  
 Actually when models share same serialization, they automatically share ids (you don't have to define it).  
@@ -291,7 +296,7 @@ foreach ($person->getValue('children') as $child) {
 ```
 ## Database time zone
 For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json](https://github.com/comhon-project/comhon/wiki/Installation#configurations) (by default time zone connection is UTC).  
-Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with type `dateTime`.
+Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with model `dateTime`.
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
 [Comhon!](https://github.com/comhon-project/comhon/wiki) provide three interfacer : 
@@ -434,7 +439,7 @@ echo $person->getValue('lastName'); // output 'Doe'
 ```
 ### Foreign properties import
 When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
-To explain described behavior we add an id property `id` to `Test\Person\BodyArt` and we add a foreign property `foreignTattoo` with type `Test\Person\Tattoo` to `Test\Person`. It doesn't make sens in model but do not take this into account, it's just an example.
+To explain described behavior we add an id property `id` to `Test\Person\BodyArt` and we add a foreign property `foreignTattoo` with model `Test\Person\Tattoo` to `Test\Person`. It doesn't make sens in model but do not take this into account, it's just an example.
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $stdOject = json_decode('{
@@ -622,7 +627,7 @@ echo $stdInterfacer->toString($stdObject);
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::SERIAL_CONTEXT => true]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"first_name":"John","sex":"Test\\Person\\Woman"}'
+// output '{"first_name":"John","gender":"Test\\Person\\Woman"}'
 ```
 ## dateTimeFormat
 #### Summary
@@ -820,42 +825,6 @@ echo $stdInterfacer->toString($stdObject);
 // output '{"id":"1","firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"Test\Person\Tattoo\"}]"}'
 // as you can see id is exported as string even if it is defined a integer
 ```
-
-## exportMainForeignObjects
-#### Summary
-Define if foreign values with a main model have to be exported aside to current exported object.  
-exported foreign values are stored in interfacer and can be retrieved with getter `getMainForeignObjects()`.
-```PHP
-exportedObjects = $interfacer->getMainForeignObjects();
-```
-#### Description
-|||
-| :--- | :--- |
-| **type** | boolean |
-| **default** | false |
-| **availability** | export |
-| **constant** | `Interfacer::EXPORT_MAIN_FOREIGN_OBJECTS` |
-#### Example
-```PHP
-$person = new ComhonObject('Test\Person');
-$person->setValue('id', 1);
-$person->setValue('firstName', 'John');
-
-$mother = new ComhonObject('Test\Person');
-$mother->setValue('id', 2);
-$mother->setValue('firstName', 'Jane');
-
-$person->setValue('mother', $mother);
-
-$stdInterfacer = new StdObjectInterfacer();
-
-$stdObject = $stdInterfacer->export($person, [Interfacer::EXPORT_MAIN_FOREIGN_OBJECTS => true]);
-echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"firstName":"John","mother":2}'
-
-echo json_encode($stdInterfacer->getMainForeignObjects());
-// output '{"Test\Person":{"2":{"id":2,"firstName":"Jane"}}}'
-```
 ## flagValuesAsUpdated
 #### Summary
 Define if imported values will be flagged as updated.  
@@ -907,18 +876,17 @@ echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
 ```
 ## mergeType
 #### Summary
-Define the merge type used during import. This preference is available only via `MainModel::import()` or `Interfacer::import()`, not via comhon object `ComhonObject::fill()`.  
-There are three merge type : 
+There are two merge type : 
 * **merge** :  
 If imported object has id, try to find instance of comhon object with same id in `MainObjectCollection`.
-   * If found, get existing comhon object and merge imported values with existing values.
+   * If found, get existing comhon object and add imported values to existing values.  
+      * If an object value without id properties already exists, object is replaced by new instance.
+      * If an object value with id properties already exists and has same id(s), object instance is kept but values are reset.
    * otherwise create new instance and populate it.
 * **overwrite** :  
 If imported object has id, try to find instance of comhon object with same id in `MainObjectCollection`. 
    * If found, get existing comhon object, delete existing values and populate it. 
    * otherwise create new instance and populate it.
-* **no merge** :  
-Create new instance and populate it even if instance with same id already exists in `MainObjectCollection`. Use carefully this preference, it's often a bad idea to have different instances of objects with same id. But in some very specific case it might be helpfull.
 #### Description
 |||
 | :--- | :--- |
@@ -947,13 +915,83 @@ echo $importedPerson->hasValue('firstName'); // output false
 echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'same instance'
-
-$importedPerson = $stdInterfacer->import($stdObject, [Interfacer::MERGE_TYPE => Interfacer::NO_MERGE]);
-echo $importedPerson->hasValue('firstName'); // output false
-echo $importedPerson->getValue('lastName'); // output 'Doe'
-echo $person === $importedPerson ? 'same instance' : 'different instance';
-// output 'different instance'
 ```
+## verifyReferences
+#### Summary
+Verify if foreign values in comhon object (export) or interfaced object (import) have existing reference in current object. Foreign values with `main` model are not concerned and may be interfaced without reference even if this setting is set to `true`. If a foreign value (not `main`) is not referenced, and setting is set to `true`, an exception is thrown.
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | true |
+| **availability** | export and import |
+| **constant** | `Interfacer::VERIFY_REFERENCES` |
+#### Example
+Like in [Foreign properties import](https://github.com/comhon-project/comhon/wiki/Object-management#foreign-properties-import) chapter, let's say we have a foreign property `foreignTattoo` with model `Test\Person\Tattoo` on model `Test\Person`.
+```PHP
+$man = new ComhonObject('Test\Person\Man');
+$father = $man->initValue('father');
+$father->setId(1);
+$bodyArts = $man->initValue('bodyArts');
+$tattoo = new ComhonObject('Test\Person\Tattoo');
+$tattoo->setId(1);
+$bodyArts->pushValue($tattoo);
+$man->setValue('foreignTattoo', $tattoo);
+
+// tattoo with id '1' is referenced and father has main model
+// so it works
+$stdInterfacer = new StdObjectInterfacer();
+$man->export($stdInterfacer);
+
+$tattoo = new ComhonObject('Test\Person\Tattoo');
+$tattoo->setId(10);
+$man->setValue('foreignTattoo', $tattoo);
+
+// tattoo with id '10' is not referenced
+// so exception will be thrown
+$stdInterfacer = new StdObjectInterfacer();
+$man->export($stdInterfacer);
+```
+```PHP
+$man = new ComhonObject('Test\Person\Man');
+$stdInterfacer = new StdObjectInterfacer();
+
+// tattoo with id '1' is referenced and father has main model
+// so it works
+$stdObject = json_decode('{
+    "bodyArts":[{"id":"1","__inheritance__":"Test\\\\Person\\\\Tattoo"}], 
+    "foreignTattoo":1,
+    "mother":2
+}');
+$man->fill($stdObject, $stdInterfacer);
+
+// tattoo with id '10' is not referenced
+// so exception will be thrown
+$stdObject = json_decode('{"foreignTattoo":10}');
+$man->fill($stdObject, $stdInterfacer);
+```
+## Duplicated objects
+Duplicated objects are objects with same model or with `share id` and with same ids that are defined several times in same object. Duplicated objects are forbidden during object interfacing.
+
+For Example let's say model `Test\Person\Tattoo` has an id property `id`. if we export a person with two tattoos that have same id, an exception will be thrown.
+```PHP
+$man = new ComhonObject('Test\Person\Man');
+$stdInterfacer = new StdObjectInterfacer();
+
+$bodyArts = $man->initValue('bodyArts');
+$tattooOne = new ComhonObject('Test\Person\Tattoo');
+$tattooOne->setId(1);
+$tattooTwo = new ComhonObject('Test\Person\Tattoo');
+$tattooTwo->setId(1);
+$bodyArts->pushValue($tattooOne);
+$bodyArts->pushValue($tattooTwo);
+
+// several tattoos with same id '1'
+// so exception will be thrown
+$man->export($stdInterfacer);
+```
+## Isolated value
+Isolated values feature permit to have duplicated objects values inside an object. For example if in model `Test\Person`, value `bodyArt` in array `bodyArts` was defined as isolated, we would be able to interface several body arts with same id (unlike in previous chapter). You may define a value as isolated in manifest, see [isolated value](https://github.com/comhon-project/comhon/wiki/Manifest#isolated-value) chapter.
 ## Exception management
 An interfaced object may come from an unknown source and may contain errors (for example a REST API that accept JSON content to create resources).
 To avoid any irrelevant values, [Comhon!]() import is strongly strict and may throw exception if any error is detected.
@@ -1014,17 +1052,17 @@ echo get_class($person); // output 'Your\Namespace\Person'
 ```
 ## Automatic cast
 As we have mentioned before, some cast might be made automatically. Let's take an example :  
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example), model `Test\Person` has a property `bestFriend` with type `Test\Person` (actually it might be a `Test\Person\Man` or a `Test\Person\Woman`).
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example), model `Test\Person` has a property `bestFriend` with model `Test\Person` (actually it might be a `Test\Person\Man` or a `Test\Person\Woman`).
 Objects with models `Test\Person`, `Test\Person\Man` and `Test\Person\Woman` are serialized in same sql table `person`. This table have a column `best_friend_id` (with integer type) that is a foreign key of `person.id`.  
 If we load a person we are not able to know if his best friend is a `woman` or a `man` except with an other database request. So best friend will be instanciated with model `Test\Person`.  
 If later we load best friend object, it will be automatically casted to `Test\Person\Woman` or a `Test\Person\Man`.  
 
 Here a simplified example of serialized persons : 
 
-| id | sex | first_name | last_name | best_friend_id |
+| id | gender | first_name | last_name | best_friend_id |
 | :---: | :---: | :---: | :---: | :---: |
-| 1 | male | john | doe | 2 |
-| 2 | male | john | smith | 1 |
+| 1 | Test\Person\Man | john | doe | 2 |
+| 2 | Test\Person\Man | john | smith | 1 |
 
 First we load person with id `1` and then person with id `2`
 ```PHP
@@ -1037,8 +1075,9 @@ echo $person->getValue('bestFriend')->getModel()->getName(); // output 'Test\Per
 echo $person->getValue('bestFriend')->getValue('id'); // output 2
 echo $person->getValue('bestFriend')->getValue('lastName'); // output NULL
 
-// two equivalent ways to load 'bestFriend' value (first one is recommended) 
+// three equivalent ways to load 'bestFriend' value (first one is recommended) 
 $person->loadValue('bestFriend');
+$person->getValue('bestFriend')->load();
 $modelPerson->loadObject($person->getValue('bestFriend')->getId());
 
 echo $person->getValue('bestFriend')->isLoaded(); // output true
