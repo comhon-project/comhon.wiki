@@ -10,8 +10,10 @@
 
 # Preamble
 Requester permit to retrieve any comhon object with a serialization set. It allow to build complex requests in unique [Comhon!]() request format and it will transform requests in language understandable by your "serialization system" (for example SQL database).  
+
 First, the request must be built, and second, it must be executed. The execution will return a `ComhonObject` (for simple requests) or a `ComhonArray` (for complex requests).  
-Requests might be executed in public or private context. In public context, some settings might be not available to prevent requests too complex with too long execution time.  
+Requests might be executed in public or private context. In public context, some settings might be not available to protect some private data or to prevent requests too complex with too long execution time.  
+
 If any error appears, for example a malformed request, a `ComhonException` will be thrown (All error codes are listed in class [`Comhon\Exception\ConstantException`](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Exception/ConstantException.php)).
 
 # Dataset
