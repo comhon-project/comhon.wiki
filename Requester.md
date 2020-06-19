@@ -546,7 +546,7 @@ Returned properties may be filtered.
         "id": 0,
         "model": "Test\\Person"
     },
-    "properties" : ["firstName", "birthDate"],
+    "properties" : ["firstName", "birthPlace"],
     "__inheritance__": "Comhon\\Request\\Complex"
 }
 ```
