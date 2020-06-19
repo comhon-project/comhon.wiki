@@ -554,12 +554,12 @@ Returned objects will only contain `firstName`, `birthDate` and `id` (identifier
 ## Count
 Instead of retrieve objects, it is possible to count objects that match built request. `count` function return the global count of object and ignore `limit` and `offset` even if they are set on built request. This function is usefull for pagination.
 ```PHP
-$request = ComplexLoadRequest::buildObjectLoadRequest($params);
-$result = $request->count(); // return integer
+$requester = ComplexRequester::build($request);
+$result = $requester->count(); // return integer
 ```
 It is possible to call `count` and `execute` on same built request.
 ```PHP
-$request = ComplexLoadRequest::buildObjectLoadRequest($params);
-$collection = $request->execute(); // return ComhonArray
-$count = $request->count(); // return integer
+$requester = ComplexRequester::build($request);
+$collection = $requester->execute(); // return ComhonArray
+$count = $requester->count(); // return integer
 ```
