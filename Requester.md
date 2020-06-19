@@ -427,7 +427,10 @@ There are two kind of having literal :
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
 ## Advanced request format
-In advanced objects request you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literal refer to a node of this graph.
+The advanced request format correspond to model `Comhon\Request\Complex`.  
+You can see associated manifest [here](https://github.com/comhon-project/comhon/blob/master/src/Comhon/Manifest/Collection/Manifest/Request/Complex).
+
+In advanced request format you must define relations between properties linked to a literal. These relations are display in a graph (actually in a tree) which each node is a property except root node that is your requested model object. And each literal refer to a node of this graph.
 
 ### Use case 1
 #### States
