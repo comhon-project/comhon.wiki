@@ -6,6 +6,7 @@
    1. [Intermediate request format](https://github.com/comhon-project/comhon/wiki/requester#intermediate-request-format)
    1. [Advanced request format](https://github.com/comhon-project/comhon/wiki/requester#advanced-request-format)
    1. [Order, offset and limit](https://github.com/comhon-project/comhon/wiki/requester#order-offset-and-limit)
+   1. [Returned properties](https://github.com/comhon-project/comhon/wiki/requester#returned-properties)
    1. [Count](https://github.com/comhon-project/comhon/wiki/requester#count)
 
 # Preamble
@@ -437,43 +438,55 @@ I want persons
 #### Request 
 ```JSON
 {
-    "tree" : {
-        "model"   : "Test\\Person",
-        "id"      : "p1",
-        "children" : [
+    "simple_collection": [
+        {
+            "id": 0,
+            "elements": [
+                1,
+                2
+            ],
+            "type": "conjunction",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+        },
+        {
+            "id": 1,
+            "node": 3,
+            "property": "firstName",
+            "operator": "=",
+            "value": "walter",
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\String"
+        },
+        {
+            "id": 2,
+            "node": 1,
+            "property": "garden",
+            "operator": "=",
+            "value": false,
+            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Boolean"
+        }
+    ],
+    "filter": 0,
+    "tree": {
+        "id": 0,
+        "model": "Test\\Person",
+        "nodes": [
             {
-                "property" : "houses",
-                "id"       : "houses"
+                "id": 1,
+                "property": "houses"
             },
             {
-                "property" : "children",
-                "id"       : "p2",
-                "children"  : [
+                "id": 2,
+                "property": "children",
+                "nodes": [
                     {
-                        "property" : "children",
-                        "id"       : "p3"
+                        "id": 3,
+                        "property": "children"
                     }
                 ]
             }
         ]
     },
-    "filter" : {
-        "type" : "conjunction",
-        "elements" : [
-            {
-                "node"     : "p3",
-                "property" : "firstName",
-                "operator" : "=",
-                "value"    : "walter"
-            },
-            {
-                "node"     : "houses",
-                "property" : "garden",
-                "operator" : "=",
-                "value"    : false
-            }
-        ]
-    }
+    "__inheritance__": "Comhon\\Request\\Complex"
 }
 ```
 
@@ -481,27 +494,24 @@ I want persons
 
 ##### The tree
 ###### visualization
-To have a better compehension here is the tree in more visual way : 
+To have a better comprehension here is the tree in more visual way : 
 ```
-                  person (p1)
+                  person (0)
            ___________|__________
           |                      |
-    children (p2)          houses (houses)
+    children (2)          houses (1)
           |
-    children (p3)
+    children (3)
 ```
 ###### node
 Each node tree has : 
-* a property `property` or `model`
+* `property` or `model`
    * root node contain `model` that is the model name of requested objects. 
    * other nodes contain `property` that is a property name of the model of the parent node. 
-* a property `id` that identify current node (must be unique).
-* a property `children` (optional) that contain children properties of current model node
-
-Note that in given example, you must differentiate property `children` of a node and the property name `children` of the model `Test\Person`.
+* `id` identifier of current node.
+* `nodes` that contain children properties of current model node (optional)
 ##### Literal
-As we can see in request, each node in tree has an id. Literals refer to this node id instead of model name like it's done in intermediate objects request. This permit to know exactly on which node we want to apply literal.
-
+In advanced request, literals `node` value refer to `tree` node instead of `models` node in intermediate request.
 ## Order, offset and limit
 - We can order returned objects. Order can be applied on one or several properties of requested model. We can order in ascendant or descendant way (`ASC` or `DESC`).
 - We can apply a limit of returned objects
@@ -512,12 +522,32 @@ To apply limit or offset we must specify order too. Actually if order is not spe
 Example : I want five persons maximum, from third person, order by their firstname
 ```JSON
 {
-    "model" : "Test\\Person",
+    "root": 0,
+    "models": [
+        {
+            "id": 0,
+            "model": "Test\\Person"
+        }
+    ],
     "limit" : 5,
     "offset" : 3,
-    "order" : [{"property":"firstName", "type":"ASC"}]
+    "order" : [{"property":"firstName", "type":"ASC"}],
+    "__inheritance__": "Comhon\\Request\\Intermediate"
 }
 ```
+## Returned properties
+Returned properties may be filtered.
+```JSON
+{
+    "tree": {
+        "id": 0,
+        "model": "Test\\Person"
+    },
+    "properties" : ["firstName", "birthDate"],
+    "__inheritance__": "Comhon\\Request\\Complex"
+}
+```
+Returned objects will only contain `firstName`, `birthDate` and `id` (identifiers are automatically added even if they don't are in list).
 ## Count
 Instead of retrieve objects, it is possible to count objects that match built request. `count` function return the global count of object and ignore `limit` and `offset` even if they are set on built request. This function is usefull for pagination.
 ```PHP
