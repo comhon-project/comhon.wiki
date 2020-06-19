@@ -16,6 +16,7 @@
       1. [Serializable](https://github.com/comhon-project/comhon/wiki/Serialization#serializable)
       1. [Serialization name](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-name)
       1. [Serialization names](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-names)
+   1. [Inheritance values](https://github.com/comhon-project/comhon/wiki/Serialization#inheritance-values)
 1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Serialization#inheritance)
 1. [Autoloading](https://github.com/comhon-project/comhon/wiki/Serialization#autoloading)
 1. [Serialization Person example](https://github.com/comhon-project/comhon/wiki/Serialization#serialization-person-example)
@@ -305,7 +306,7 @@ Serialization names is available only for foreign properties that have a model w
 ```
 ```JSON
 {
-    "name": "Test\\Person",
+    "name": "Test\\MyModel",
     "version": "3.0",
     "properties": {
         "my_foreign_property_with_several_id": {
@@ -318,7 +319,46 @@ Serialization names is available only for foreign properties that have a model w
 }
 ```
 `serialization_names` can't coexist with `serialization_name`.
+## Inheritance values
+If a model is loaded, [Comhon!]() is not able to know which are children models. For example if model `Test\Person` is loaded [Comhon!]() is not able to know that `Test\Person\Man` exists and extends from it. `inheritance_values` node permit to list, if needed, all inherited models that share same serializations.  
 
+Inheritance values are used during object requesting.
+Let's define an example to have better comprehension. We have models that share same SQL serialization : 
+* `Test\Person`
+* `Test\Person\Man` that extends from `Test\Person`
+* `Test\Person\Woman` that extends from `Test\Person`
+* `Test\Person\PregnantWoman` that extends from `Test\Person\Woman`
+
+Some `men`, `women` and `pregnant women` are stored in SQL table and an inheritance key permit to differentiate them.  
+If I want to request `women`, that means implicitly that I request `women` AND `pregnant women`. But if inheritance values are not defined, [Comhon!]() can't have this information only with `Test\Person\Woman` model. So inheritance values of model `Test\Person\Woman` must be set and should look like : 
+```XML
+<manifest name="Sample\Person\Woman" version="3.0">
+  <inheritance_values>
+    <model>Test\Person\Woman</model>
+    <model>Test\Person\PregnantWomanWoman</model>
+  </inheritance_values>
+</manifest>
+```
+```JSON
+{
+    "name": "Sample\\Person\\Woman",
+    "version": "3.0",
+    "inheritance_values": [
+        "Sample\\Person\\Woman",
+        "Sample\\Person\\PregnantWomanWoman"
+    ]
+}
+```
+Define all inheritance values by hand may be difficult but hopefully [Comhon!]() provide a CLI script that might be called from a terminal to update automatically all inheritance values.
+
+to call script from your project folder where vendor folder might be found, type following line : 
+```
+> php vendor/comhon-project/comhon/src/Comhon/Executable/ModelBinder.php
+```
+to get help and know how to use script, type following line : 
+```
+> php vendor/comhon-project/comhon/src/Comhon/Executable/ModelBinder.php -h
+```
 # Inheritance
 If a model inherit from another, it will inherit it serialization automatically. So if you want to keep same serialization you don't have to create a serialization manifest for inherited model. For example We can define a serialization on `Test\Person` model, and `Test\Woman` and `Test\Man` will have automatically same serialization. If an inherited model have a serialization manifest file but without `serialization` node, it inherit serialization too.  
 If a model inherit from several models (multiple inheritance), it will inherit the serialtization of the first parent model.
