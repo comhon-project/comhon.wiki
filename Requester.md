@@ -550,7 +550,7 @@ Returned properties may be filtered.
     "__inheritance__": "Comhon\\Request\\Complex"
 }
 ```
-Returned objects will only contain `firstName`, `birthDate` and `id` (identifiers are automatically added even if they don't are in list).
+Returned objects will only contain `firstName`, `birthPlace` and `id` (identifiers are automatically added even if they don't are in list).
 ## Count
 Instead of retrieve objects, it is possible to count objects that match built request. `count` function return the global count of object and ignore `limit` and `offset` even if they are set on built request. This function is usefull for pagination.
 ```PHP
