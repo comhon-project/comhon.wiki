@@ -23,23 +23,24 @@ To have a better comprehension we will define some manifest and serialized objec
 ## Person
 ### Manifest
 ```XML
-<root name="Test\Person" version="3.0">
+<root name="Sample\Person" version="3.0">
     <properties>
         <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="lastName" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="birthPlace" model="\Test\Place" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="father" model="\Test\Person\Man" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="mother" model="\Test\Person\Woman" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="firstName" not_null="1" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="lastName" not_null="1" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="birthDate" not_null="1" __inheritance__="Comhon\Manifest\Property\DateTime"/>
+        <property name="birthPlace" model="\Sample\Place" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="father" model="\Sample\Person\Man" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="mother" model="\Sample\Person\Woman" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
         <property name="children" __inheritance__="Comhon\Manifest\Property\Aggregation">
-            <values name="child" model="\Test\Person"/>
+            <values name="child" model="\Sample\Person"/>
             <aggregations>
                 <aggregation>mother</aggregation>
                 <aggregation>father</aggregation>
             </aggregations>
         </property>
         <property name="houses" __inheritance__="Comhon\Manifest\Property\Aggregation">
-            <values name="house" model="\Test\House"/>
+            <values name="house" model="\Sample\House"/>
             <aggregations>
                 <aggregation>owner</aggregation>
             </aggregations>
@@ -49,13 +50,14 @@ To have a better comprehension we will define some manifest and serialized objec
 ```
 ### Serialization
 ```XML
-<root name="Test\Person" version="3.0">
-    <serialization>
+<root name="Sample\Person" version="3.0">
+    <serialization inheritance_key="gender">
         <foreign_settings id="person" __inheritance__="Comhon\SqlTable"/>
     </serialization>
     <properties>
         <firstName serialization_name="first_name"/>
         <lastName serialization_name="last_name"/>
+        <birthDate serialization_name="birth_date"/>
         <birthPlace serialization_name="birth_place_id"/>
         <father serialization_name="father_id"/>
         <mother serialization_name="mother_id"/>
@@ -63,31 +65,68 @@ To have a better comprehension we will define some manifest and serialized objec
 </root>
 ```
 ### Serialized object
-| id | first_name | last_name | birth_place_id | father_id | mother_id |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | john | doe | 1 |  |  | 
-| 2 | jane | doe | 2 |  |  |
-| 3 | marie | doe | 3 | 1 | 2 |
-| 4 | philippe | doe | 3 | 1 | 2 |
-| 5 | emilie | doe | 2 | 1 |  |
-| 6 | walter | doe | 2 |  | 5 |
-| 7 | jesse | doe | 2 |  | 5 |
-
+| id | first_name | last_name | birth_date | birth_place_id | father_id | mother_id | gender |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | john | doe     | 1972-11-13 20:04:05+00 | 1 |  |  | Sample\Person\Man |
+| 2 | jane | doe     | 1970-01-13 20:04:05+00 | 2 |  |  | Sample\Person\Woman |
+| 3 | marie | doe    | 1995-11-10 20:04:05+00 | 3 | 1 | 2 | Sample\Person\Woman |
+| 4 | philippe | doe | 1998-05-01 20:04:05+00 | 3 | 1 | 2 | Sample\Person\Man |
+| 5 | emilie | doe   | 1994-06-23 20:02:59+00 | 2 | 1 |  | Sample\Person\Woman |
+| 6 | walter | doe   | 2016-09-21 20:02:59+00 | 2 |  | 5 | Sample\Person\Man |
+| 7 | jesse | doe    | 2018-10-04 20:02:59+00 | 2 |  | 5 | Sample\Person\Man |
+## Woman
+### Manifest
+```XML
+<root name="Sample\Person\Woman" version="3.0">
+  <extends>
+    <type>\Sample\Person</type>
+  </extends>
+</root>
+```
+### Serialization
+```XML
+<root name="Sample\Person\Woman" version="3.0">
+    <inheritance_values>
+        <model>Sample\Person\Woman</model>
+    </inheritance_values>
+</root>
+```
+### Serialized object
+See `Sample\Person` serialized object.
+## Man
+### Manifest
+```XML
+<root name="Sample\Person\Man" version="3.0">
+  <extends>
+    <type>\Sample\Person</type>
+  </extends>
+</root>
+```
+### Serialization
+```XML
+<root name="Sample\Person\Man" version="3.0">
+    <inheritance_values>
+        <model>Sample\Person\Man</model>
+    </inheritance_values>
+</root>
+```
+### Serialized object
+See `Sample\Person` serialized object.
 ## House
 ### Manifest
 ```XML
-<root name="Test\House" version="3.0">
+<root name="Sample\House" version="3.0">
     <properties>
         <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
         <property name="surface" __inheritance__="Comhon\Manifest\Property\Float"/>
         <property name="garden" __inheritance__="Comhon\Manifest\Property\Boolean"/>
-        <property name="owner" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="owner" model="\Sample\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
     </properties>
 </root>
 ```
 ### Serialization
 ```XML
-<root name="Test\House" version="3.0">
+<root name="Sample\House" version="3.0">
     <serialization>
         <foreign_settings id="house" __inheritance__="Comhon\SqlTable"/>
     </serialization>
@@ -106,7 +145,7 @@ To have a better comprehension we will define some manifest and serialized objec
 ## Place
 ### Manifest
 ```XML
-<root name="Test\Place" version="3.0">
+<root name="Sample\Place" version="3.0">
     <properties>
         <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
         <property name="number" __inheritance__="Comhon\Manifest\Property\Integer"/>
@@ -118,7 +157,7 @@ To have a better comprehension we will define some manifest and serialized objec
 ```
 ### Serialization
 ```XML
-<root name="Test\Place" version="3.0">
+<root name="Sample\Place" version="3.0">
     <serialization>
         <foreign_settings id="place" __inheritance__="Comhon\SqlTable"/>
     </serialization>
@@ -134,7 +173,7 @@ To have a better comprehension we will define some manifest and serialized objec
 # Simple requester
 Simple requester permit to retrieve one object by its model name and its id. The entrypoint is `Comhon\Request\SimpleRequester`. It manage all types of serialization. You cannot use it if your model doesn't have id property. 
 ```PHP
-$modelName = 'Test\Person';
+$modelName = 'Sample\Person';
 $id = 1;
 $filterProperties = null;
 $isPrivate = true;
@@ -144,7 +183,7 @@ $result = $requester->execute(); // return ComhonObject or null if not found
 ```
 If your model has several id properties you must specify them in a json encoded array, and order of values must be the same as order of id properties in manifest.
 ```PHP
-$modelName = 'Test\MyModel';
+$modelName = 'Sample\MyModel';
 $id = '[1,"id2",456]';
 $filterProperties = null;
 $isPrivate = true;
@@ -183,15 +222,15 @@ I want houses
     "models": [
         {
             "id": 0,
-            "model": "Test\\Person"
+            "model": "Sample\\Person"
         },
         {
             "id": 1,
-            "model": "Test\\House"
+            "model": "Sample\\House"
         },
         {
             "id": 2,
-            "model": "Test\\Place"
+            "model": "Sample\\Place"
         }
     ],
     "simple_collection": [
@@ -325,7 +364,7 @@ I want persons
     "models": [
         {
             "id": 0,
-            "model": "Test\\Person"
+            "model": "Sample\\Person"
         }
     ],
     "simple_collection": [
@@ -366,13 +405,13 @@ I want persons
         },
         {
             "id": 1,
-            "operator": ">",
+            "operator": ">=",
             "value": 2,
             "__inheritance__": "Comhon\\Logic\\Having\\Literal\\Count"
         },
         {
             "id": 2,
-            "operator": "<",
+            "operator": "<=",
             "value": 6,
             "__inheritance__": "Comhon\\Logic\\Having\\Literal\\Count"
         }
@@ -389,7 +428,10 @@ Stringified `ComhonArray` :
         "id": 1,
         "firstName": "john",
         "lastName": "doe",
-        "birthPlace": "1"
+        "birthPlace": 1,
+        "father": null,
+        "mother": null,
+        "__inheritance__": "Sample\\Person\\Man"
     }
 ]
 ```
@@ -406,7 +448,7 @@ A literal having must have :
 * `__inheritance__` : the formula's model name (one possible value : `Comhon\Logic\Simple\Having`)
 
 ##### Queue
-A queue permit to know on which node you want to apply your having filter. The queue is a stack of properties name that begin from `node` model. In previous request example we start from the root model `Test\Person` and we apply having filter on children of children of first person, in other words on grandchildren.
+A queue permit to know on which node you want to apply your having filter. The queue is a stack of properties name that begin from `node` model. In previous request example we start from the root model `Sample\Person` and we apply having filter on children of children of first person, in other words on grandchildren.
 ##### Having clause
 A `having clause` is like a simple clause but can only contain `having literals` and `having clauses`.
 ##### Having literal
@@ -423,7 +465,7 @@ There are two kind of having literal :
   * `value`: float
 
 ### Limitations
-- Imagine we want to add a property `address` to model `Test\House` and this property would have type `Test\Place` (same type as property `birthPlace` in model `Test\Person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
+- Imagine we want to add a property `address` to model `Sample\House` and this property would have type `Sample\Place` (same type as property `birthPlace` in model `Sample\Person`). Now we want a person born in certain place or a person that have a house in certain place. But this request case is impossible to resolve in intermediate request because we are not able to determine on which property apply the literal (literal only describe model). Fortunately we can manage this problem with advanced request.
 - sql request building via Intermadiate request can take more time than via advanced request. However that can be negligible compared sql query execution time. It depend on your database size and complexity.
 
 ## Advanced request format
@@ -471,7 +513,7 @@ I want persons
     "filter": 0,
     "tree": {
         "id": 0,
-        "model": "Test\\Person",
+        "model": "Sample\\Person",
         "nodes": [
             {
                 "id": 1,
@@ -493,6 +535,21 @@ I want persons
 }
 ```
 
+#### Result 
+Stringified `ComhonArray` : 
+```JSON
+[
+    {
+        "id": 1,
+        "firstName": "john",
+        "lastName": "doe",
+        "birthPlace": 1,
+        "father": null,
+        "mother": null,
+        "__inheritance__": "Sample\\Person\\Man"
+    }
+]
+```
 #### Explanations
 
 ##### The tree
@@ -529,7 +586,7 @@ Example : I want five persons maximum, from third person, order by their firstna
     "models": [
         {
             "id": 0,
-            "model": "Test\\Person"
+            "model": "Sample\\Person"
         }
     ],
     "limit" : 5,
@@ -544,7 +601,7 @@ Returned properties may be filtered.
 {
     "tree": {
         "id": 0,
-        "model": "Test\\Person"
+        "model": "Sample\\Person"
     },
     "properties" : ["firstName", "birthPlace"],
     "__inheritance__": "Comhon\\Request\\Complex"
