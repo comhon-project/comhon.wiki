@@ -23,7 +23,7 @@ To have a better comprehension we will define some manifest and serialized objec
 ## Person
 ### Manifest
 ```XML
-<root name="Sample\Person" version="3.0">
+<root name="Sample\Person" is_abstract="1" version="3.0">
     <properties>
         <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
         <property name="firstName" not_null="1" __inheritance__="Comhon\Manifest\Property\String"/>
