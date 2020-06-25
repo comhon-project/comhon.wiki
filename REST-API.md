@@ -1,1 +1,14 @@
-documentation comming soon
+# Table of Contents
+1. [Preamble](https://github.com/comhon-project/comhon/wiki/REST-API#preamble)
+1. [Server](https://github.com/comhon-project/comhon/wiki/REST-API#server)
+   1. [Apache server setup](https://github.com/comhon-project/comhon/wiki/REST-API#apache-server-setup)
+   1. [Entry point](https://github.com/comhon-project/comhon/wiki/REST-API#entry-point)
+1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
+   1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
+   1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
+      1. [Using query parameters](https://github.com/comhon-project/comhon/wiki/REST-API#using-query-parameters)
+      1. [Using body](https://github.com/comhon-project/comhon/wiki/REST-API#using-body)
+   1. [HEAD](https://github.com/comhon-project/comhon/wiki/REST-API#head)
+   1. [POST](https://github.com/comhon-project/comhon/wiki/REST-API#post)
+   1. [PUT](https://github.com/comhon-project/comhon/wiki/REST-API#put)
+   1. [DELETE](https://github.com/comhon-project/comhon/wiki/REST-API#delete)
