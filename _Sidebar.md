@@ -3,6 +3,7 @@
 1. [Getting started](https://github.com/comhon-project/comhon/wiki/Getting-started)
 1. [Manifest](https://github.com/comhon-project/comhon/wiki/Manifest)
 1. [Serialization](https://github.com/comhon-project/comhon/wiki/Serialization)
+1. [Options](https://github.com/comhon-project/comhon/wiki/Options)
 1. [Object management](https://github.com/comhon-project/comhon/wiki/Object-management)
 1. [Requester](https://github.com/comhon-project/comhon/wiki/requester)
 1. [REST API](https://github.com/comhon-project/comhon/wiki/rest-api)
