@@ -127,7 +127,7 @@ Allow: OPTIONS, GET, HEAD, POST
 ```
 ## GET
 `GET` method permit to retrieve one or several resources.
-## Unique
+### Unique
 ### Collection
 #### Using query parameters
 #### Using body
