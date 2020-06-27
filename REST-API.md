@@ -62,18 +62,18 @@ $response->send();
 The base path is the first parameter pass to `RequestHandler::handle()` function. This parameter is required. It permit to know which route handler must handle.  
 
 For example if we set base path as `'/api/comhon'` :  
-* Following uri will be handled
+* Following URI will be handled
 ```
 GET https://www.mydomain.com/api/comhon/mymodel/myid
 PUT https://www.mydomain.com/api/comhon/mymodel/myid
 ```
-* Following uri will **not** be handled
+* Following URI will **not** be handled
 ```
 PUT https://www.mydomain.com/comhon/mymodel/myid
 GET https://www.mydomain.com/api/mymodel/myid
 PUT https://www.mydomain.com/api/comhonmymodel/myid
 ```
-If a uri is not handled, the returned response contain status code `404` and message `not handled route`
+If a URI is not handled, the returned response contain status code `404` and message `not handled route`
 ### Requestable models
 The `Requestable models` is the second parameter pass to `RequestHandler::handle()` function. This parameter is optional. It permit to define a list of models that client may request. `Requestable models` must be an associative array, each key is the route model name and the value is a fully qualified model name.
 
@@ -86,19 +86,51 @@ Example :
     "house": "Test\House",
 ]
 ```
-* If `Requestable models` is provided, only specified models are requestables and the uri must contain route model name
+* If `Requestable models` is provided, only specified models are requestables and the URI must contain route model name
 ```
 GET https://www.mydomain.com/comhon/person/myid
 ```
-* If `Requestable models` is **not** provided, all models are requestable and the uri must contain fully qualified model name (warning `\` must be encoded)
+* If `Requestable models` is **not** provided, all models are requestable and the URI must contain fully qualified model name (warning `\` must be encoded)
 ```
 GET https://www.mydomain.com/comhon/Test%5cPerson/myid
 ```
 # Client
+[Comhon!]() permit to retrieve, create, update and delete resources very easly. We will eplain how client must use API for each actions. 
+
+There are two kind of URI that comhon API is able to handle : Unique and Collection.
+### Unique
+Unique URI look like :  
+`domain` / `base path` / `resource model name` / `resource identifier`  
+It might be use to retrieve, create, update, or delete a unique resource identified by its identifier.
+### Collection
+Collection URI look like :  
+`domain` / `base path` / `resource model name`  
+It might be use to retrieve several resources in same time or to create a unique resource with an auto generated identifier on server side.
+
 ## OPTIONS
+`OPTIONS` method permit to know allowed methods (in response header `Allow`). If an [options manifest file](https://github.com/comhon-project/comhon/wiki/Options) is defined on server side, options are returned in response body, otherwise the response body is empty.
+```
+// request
+OPTIONS https://www.mydomain.com/api/comhon/mymodel/myid
+
+// response
+200 OK
+Allow: OPTIONS, GET, HEAD, PUT, DELETE
+```
+```
+// request
+OPTIONS https://www.mydomain.com/api/comhon/mymodel
+
+// response
+200 OK
+Allow: OPTIONS, GET, HEAD, POST
+```
 ## GET
-### Using query parameters
-### Using body
+`GET` method permit to retrieve one or several resources.
+## Unique
+### Collection
+#### Using query parameters
+#### Using body
 ## HEAD
 ## POST
 ## PUT
