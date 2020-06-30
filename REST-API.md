@@ -8,8 +8,9 @@
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
    1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
    1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
-      1. [Using query parameters](https://github.com/comhon-project/comhon/wiki/REST-API#using-query-parameters)
-      1. [Using body](https://github.com/comhon-project/comhon/wiki/REST-API#using-body)
+      1. [Collection's customization](https://github.com/comhon-project/comhon/wiki/REST-API#collection-s-customization)
+         1. [Using query parameters](https://github.com/comhon-project/comhon/wiki/REST-API#using-query-parameters)
+         1. [Using body](https://github.com/comhon-project/comhon/wiki/REST-API#using-body)
    1. [HEAD](https://github.com/comhon-project/comhon/wiki/REST-API#head)
    1. [POST](https://github.com/comhon-project/comhon/wiki/REST-API#post)
    1. [PUT](https://github.com/comhon-project/comhon/wiki/REST-API#put)
@@ -126,10 +127,143 @@ OPTIONS https://www.mydomain.com/api/comhon/mymodel
 Allow: OPTIONS, GET, HEAD, POST
 ```
 ## GET
-`GET` method permit to retrieve one or several resources.
+`GET` method permit to retrieve one or several resources. You can choose the response format by specifying the header `Accept`. There are two available `Content-Type`.
+| format | Content-Type |
+| :---: | :---: |
+| XML | application/xml |
+| JSON | application/json |
+
+If header `Accept` is not provided, the default format is JSON.
 ### Unique
+Unique URI permit to retrieve one resource.
+```
+// request
+GET https://www.mydomain.com/api/comhon/mymodel/1
+Accept: application/xml
+
+// response
+200 OK
+Content-Type: application/xml
+
+<mymodel id="1" property="value"/>
+    <node>value</node>
+</mymodel>
+```
 ### Collection
+Collection URI permit to retrieve several resource.
+```
+// request
+GET https://www.mydomain.com/api/comhon/mymodel
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {
+        id: "1",
+        value: "my_value_1"
+    },
+    {
+        id="2",
+        value: "my_value_2"
+    }
+]
+```
+#### Collection's customization
 #### Using query parameters
+* You can filter returned resources by specifying properties name and filter values.  
+For example if you want men called john doe, request and response may look like : 
+```
+// request
+GET https://www.mydomain.com/api/comhon/man?firstName=john&lastName=doe
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {
+        id: 3,
+        firstName: "john",
+        lastName: "doe",
+        mother: 1,
+        father: 2
+    }
+]
+```
+* You can filter a property that may have several values (like a `IN` operator). To do so, you have to suffix property name by `[]`.
+For example if you want women called emily or jane, request and response may look like : 
+```
+// request
+GET https://www.mydomain.com/api/comhon/woman?firstName[]=emily&firstName[]=jane
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {
+        id: 10,
+        firstName: "emily",
+        lastName: "doe"
+    },
+    {
+        id: 11,
+        firstName: "jane",
+        lastName: "doe"
+    },
+]
+```
+* By default, filter is a `conjonction`, that mean if you have conditions on several properties, conditions are linked by `AND` operator. But you can set a `disjunction` (`OR`) by adding `__clause__` query parameter. For example if you want women that have firstName emily or lastName smith, request and response may look like : 
+```
+// request
+GET https://www.mydomain.com/api/comhon/woman?firstName=emily&lastName=smith&__clause__=disjunction
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {
+        id: 10,
+        firstName: "emily",
+        lastName: "doe"
+    },
+    {
+        id: 20,
+        firstName: "jane",
+        lastName: "smith"
+    },
+]
+```
+* You can order returned resources with qurey parameter `__order__`. Order may be ascending or descending and may be set on several properties. Order value must be a `JSON`. For example if you want men ordered by firstName ascending and lastName descending, request and response may look like : 
+```
+// request
+GET https://www.mydomain.com/api/comhon/man?__order__=[{"property":"firstName", "type":"ASC"},{"property":"lastName", "type":"DESC"}]
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {
+        id: 10,
+        firstName: "emily",
+        lastName: "smith"
+    },
+    {
+        id: 20,
+        firstName: "emily",
+        lastName: "doe"
+    },
+]
+```
 #### Using body
 ## HEAD
 ## POST
