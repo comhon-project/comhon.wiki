@@ -8,7 +8,7 @@
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
    1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
    1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
-      1. [Collection's customization](https://github.com/comhon-project/comhon/wiki/REST-API#collection-s-customization)
+      1. [Collection's customization](https://github.com/comhon-project/comhon/wiki/REST-API#collections-customization)
          1. [Using query parameters](https://github.com/comhon-project/comhon/wiki/REST-API#using-query-parameters)
          1. [Using body](https://github.com/comhon-project/comhon/wiki/REST-API#using-body)
    1. [HEAD](https://github.com/comhon-project/comhon/wiki/REST-API#head)
@@ -284,7 +284,7 @@ Content-Type: application/json
     {"id": 1, "firstName": "john", "birthPlace": 1,...}
 ]
 ```
-* You can define a range of returned resources with query parameter `__range__`. it must be used with query parameter `__order__`. The value of range parameter must look like `x-y` with `x` and `y` natural number (starting from `0`) and ` x <= y`. For example if you want the second man to third man, ordered by birthPlace descending and firstName ascending, request and response may look like : 
+* You can define a range of returned resources with query parameter `__range__`. It must be used with query parameter `__order__`. The value of range parameter must look like `x-y` with `x` and `y` natural number (starting from `0`) and ` x <= y`. For example if you want the second man to third man, ordered by birthPlace descending and firstName ascending, request and response may look like : 
 ```
 // request
 GET http://localhost:8000/api/comhon/man?__range__=1-2&__order__=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
@@ -332,7 +332,7 @@ You can customize request by specifying a request body. You must provide `Conten
 ## HEAD
 `HEAD` works exactly as `GET` but only headers are returned. See MDN HEAD [documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD).
 ## POST
-`POST` method is only available for collection URI. it permit to create a resource. The resource to create must be described in request body. You must specify body media type by specifying the header `Content-Type`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). If resource model has auto generated values, you must omit them.
+`POST` method is only available for collection URI. It permit to create a resource. The resource to create must be described in request body. You must specify body media type by specifying the header `Content-Type`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). If resource model has auto generated values, you must omit them.
 
 For example if you want to create a man (with auto generated id), request and response may look like : 
 ```
@@ -377,7 +377,7 @@ Content-Type: text/plain
 method POST not allowed
 ```
 ## PUT
-`PUT` method is only available for unique URI. it permit to update a resource. The resource to update must be described in request body. You must specify body media type by specifying the header `Content-Type`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The identifier must be provided in URI since update is available for unique URI. The identifier may be described also in body but it is not necessary.
+`PUT` method is only available for unique URI. It permit to update a resource. The resource to update must be described in request body. You must specify body media type by specifying the header `Content-Type`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The identifier must be provided in URI since update is available for unique URI. The identifier may be described also in body but it is not necessary.
 
 For example if you want to update the man previously created, request and response may look like : 
 ```
@@ -405,7 +405,7 @@ Content-Type: application/json
 }
 ```
 ## DELETE
-`DELETE` method is only available for unique URI. it permit to delete a resource. For example if you want to update the man previously created, request and response may look like : 
+`DELETE` method is only available for unique URI. It permit to delete a resource. For example if you want to update the man previously created, request and response may look like : 
 ```
 // request
 DELETE http://localhost:8000/api/comhon/man/12
