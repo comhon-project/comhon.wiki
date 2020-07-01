@@ -299,7 +299,7 @@ Content-Type: application/json
     {"id": 6, "firstName": "walter", "birthPlace": 2,...}
 ]
 ```
-* You can define returned properties with query parameter `__properties__`. For example if you want women, and you only want firstName and mother properties, request and response may look like : 
+* You can define returned properties with query parameter `__properties__`. `__properties__` may appear several times and must be suffixed by `[]`. For example if you want women, and you only want firstName and mother properties, request and response may look like : 
 ```
 // request
 GET http://localhost:8000/api/comhon/woman?__properties__[]=firstName&__properties__[]=mother
@@ -330,9 +330,89 @@ Content-Type: application/json
 #### Using body
 You can customize request by specifying a request body. You must provide `Content-Type` header otherwise body is not taken in account. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The request format is explained in [requester chapter](https://github.com/comhon-project/comhon/wiki/requester#complex-requester).
 ## HEAD
+`HEAD` works exactly as `GET` but only headers are returned. See MDN HEAD [documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD).
 ## POST
+`POST` method is only available for collection URI. it permit to create a resource. The resource to create must be described in request body. You must specify body media type by specifying the header `Content-Type`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). If resource model has auto generated values, you must omit them.
+
+For example if you want to create a man (with auto generated id), request and response may look like : 
+```
+// request
+POST http://localhost:8000/api/comhon/man
+Content-Type: application/json
+
+{
+    "firstName": "john",
+    "lastName": "smith"
+}
+
+// response
+201 Created
+Content-Type: application/json
+
+{
+    "id": 12,
+    "firstName": "john",
+    "lastName": "smith",
+    "birthPlace": null,
+    "father": null,
+    "mother": null
+}
+```
+You can't create resource for [abstract model](https://github.com/comhon-project/comhon/wiki/Manifest#abstract-model). For example if you want to create a person you will have a response error : 
+```
+// request
+POST http://localhost:8000/api/comhon/person
+Content-Type: application/json
+
+{
+    "firstName": "john",
+    "lastName": "smith"
+}
+
+// response
+405 OK
+Allow: GET, HEAD, OPTIONS
+Content-Type: text/plain
+
+method POST not allowed
+```
 ## PUT
+`PUT` method is only available for unique URI. it permit to update a resource. The resource to update must be described in request body. You must specify body media type by specifying the header `Content-Type`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The identifier must be provided in URI since update is available for unique URI. The identifier may be described also in body but it is not necessary.
+
+For example if you want to update the man previously created, request and response may look like : 
+```
+// request
+PUT http://localhost:8000/api/comhon/man/12
+Content-Type: application/json
+
+{
+    "firstName": "john",
+    "lastName": "smith",
+    "birthPlace": 1
+}
+
+// response
+200 OK
+Content-Type: application/json
+
+{
+    "id": 12,
+    "firstName": "john",
+    "lastName": "smith",
+    "birthPlace": 1,
+    "father": null,
+    "mother": null
+}
+```
 ## DELETE
+`DELETE` method is only available for unique URI. it permit to delete a resource. For example if you want to update the man previously created, request and response may look like : 
+```
+// request
+DELETE http://localhost:8000/api/comhon/man/12
+
+// response
+204 No Content
+```
 
 # Media type
 There are two available media types.
