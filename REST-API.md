@@ -15,6 +15,7 @@
    1. [POST](https://github.com/comhon-project/comhon/wiki/REST-API#post)
    1. [PUT](https://github.com/comhon-project/comhon/wiki/REST-API#put)
    1. [DELETE](https://github.com/comhon-project/comhon/wiki/REST-API#delete)
+1. [Media type](https://github.com/comhon-project/comhon/wiki/REST-API#media-type)
 
 # Preamble
 [Comhon!]() framework permit to build REST API without any line of codes. Actually you just have to define manifest, serialization, options and [Comhon!]() do the rest!
@@ -65,14 +66,14 @@ The base path is the first parameter pass to `RequestHandler::handle()` function
 For example if we set base path as `'/api/comhon'` :  
 * Following URI will be handled
 ```
-GET https://www.mydomain.com/api/comhon/mymodel/myid
-PUT https://www.mydomain.com/api/comhon/mymodel/myid
+GET http://localhost:8000/api/comhon/person
+PUT http://localhost:8000/api/comhon/woman/1000
 ```
 * Following URI will **not** be handled
 ```
-PUT https://www.mydomain.com/comhon/mymodel/myid
-GET https://www.mydomain.com/api/mymodel/myid
-PUT https://www.mydomain.com/api/comhonmymodel/myid
+PUT http://localhost:8000/comhon/woman/1000
+GET http://localhost:8000/api/person
+PUT http://localhost:8000/api/comhonwoman/1000
 ```
 If a URI is not handled, the returned response contain status code `404` and message `not handled route`
 ### Requestable models
@@ -102,17 +103,17 @@ There are two kind of URI that comhon API is able to handle : Unique and Collect
 ### Unique
 Unique URI look like :  
 `domain` / `base path` / `resource model name` / `resource identifier`  
-It might be use to retrieve, create, update, or delete a unique resource identified by its identifier.
+It might be use to retrieve, update, or delete a unique resource identified by its identifier.
 ### Collection
 Collection URI look like :  
 `domain` / `base path` / `resource model name`  
-It might be use to retrieve several resources in same time or to create a unique resource with an auto generated identifier on server side.
+It might be use to retrieve several resources in same time or to create a unique resource.
 
 ## OPTIONS
-`OPTIONS` method permit to know allowed methods (in response header `Allow`). If an [options manifest file](https://github.com/comhon-project/comhon/wiki/Options) is defined on server side, options are returned in response body, otherwise the response body is empty.
+`OPTIONS` method permit to know allowed methods (in response header `Allow`). If an [options manifest file](https://github.com/comhon-project/comhon/wiki/Options) is defined on server side, options are returned in response body, otherwise the response body is empty. You can choose the response body format by specifying the header `Accept`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). If header `Accept` is not provided, the default format is JSON.
 ```
 // request
-OPTIONS https://www.mydomain.com/api/comhon/mymodel/myid
+OPTIONS http://localhost:8000/api/comhon/man/1
 
 // response
 200 OK
@@ -120,40 +121,36 @@ Allow: OPTIONS, GET, HEAD, PUT, DELETE
 ```
 ```
 // request
-OPTIONS https://www.mydomain.com/api/comhon/mymodel
+OPTIONS http://localhost:8000/api/comhon/man
 
 // response
 200 OK
 Allow: OPTIONS, GET, HEAD, POST
 ```
 ## GET
-`GET` method permit to retrieve one or several resources. You can choose the response format by specifying the header `Accept`. There are two available `Content-Type`.
-| format | Content-Type |
-| :---: | :---: |
-| XML | application/xml |
-| JSON | application/json |
-
-If header `Accept` is not provided, the default format is JSON.
+`GET` method permit to retrieve one or several resources. You can choose the response body format by specifying the header `Accept`. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). If header `Accept` is not provided, the default format is JSON.
 ### Unique
 Unique URI permit to retrieve one resource.
 ```
 // request
-GET https://www.mydomain.com/api/comhon/mymodel/1
+GET http://localhost:8000/api/comhon/man/1
 Accept: application/xml
 
 // response
 200 OK
 Content-Type: application/xml
 
-<mymodel id="1" property="value"/>
-    <node>value</node>
-</mymodel>
+<root xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" id="1" firstName="john" lastName="doe">
+    <birthPlace>1</birthPlace>
+    <father xsi:nil="true"/>
+    <mother xsi:nil="true"/>
+</root>
 ```
 ### Collection
 Collection URI permit to retrieve several resource.
 ```
 // request
-GET https://www.mydomain.com/api/comhon/mymodel
+GET http://localhost:8000/api/comhon/woman
 Accept: application/json
 
 // response
@@ -162,12 +159,28 @@ Content-Type: application/json
 
 [
     {
-        id: "1",
-        value: "my_value_1"
+        "id": 2,
+        "firstName": "jane",
+        "lastName": "doe",
+        "birthPlace": 2,
+        "father": null,
+        "mother": null
     },
     {
-        id="2",
-        value: "my_value_2"
+        "id": 3,
+        "firstName": "marie",
+        "lastName": "doe",
+        "birthPlace": 3,
+        "father": 1,
+        "mother": 2
+    },
+    {
+        "id": 5,
+        "firstName": "emilie",
+        "lastName": "doe",
+        "birthPlace": 2,
+        "father": 1,
+        "mother": null
     }
 ]
 ```
@@ -177,7 +190,7 @@ Content-Type: application/json
 For example if you want men called john doe, request and response may look like : 
 ```
 // request
-GET https://www.mydomain.com/api/comhon/man?firstName=john&lastName=doe
+GET http://localhost:8000/api/comhon/man?firstName=john&lastName=doe
 Accept: application/json
 
 // response
@@ -186,19 +199,20 @@ Content-Type: application/json
 
 [
     {
-        id: 3,
-        firstName: "john",
-        lastName: "doe",
-        mother: 1,
-        father: 2
+        "id": 1,
+        "firstName": "john",
+        "lastName": "doe",
+        "birthPlace": 1,
+        "father": null,
+        "mother": null
     }
 ]
 ```
 * You can filter a property that may have several values (like a `IN` operator). To do so, you have to suffix property name by `[]`.
-For example if you want women called emily or jane, request and response may look like : 
+For example if you want women called emilie or jane, request and response may look like : 
 ```
 // request
-GET https://www.mydomain.com/api/comhon/woman?firstName[]=emily&firstName[]=jane
+GET http://localhost:8000/api/comhon/woman?firstName[]=emilie&firstName[]=jane
 Accept: application/json
 
 // response
@@ -207,21 +221,27 @@ Content-Type: application/json
 
 [
     {
-        id: 10,
-        firstName: "emily",
-        lastName: "doe"
+        "id": 2,
+        "firstName": "jane",
+        "lastName": "doe",
+        "birthPlace": 2,
+        "father": null,
+        "mother": null
     },
     {
-        id: 11,
-        firstName: "jane",
-        lastName: "doe"
-    },
+        "id": 5,
+        "firstName": "emilie",
+        "lastName": "doe",
+        "birthPlace": 2,
+        "father": 1,
+        "mother": null
+    }
 ]
 ```
-* By default, filter is a `conjonction`, that mean if you have conditions on several properties, conditions are linked by `AND` operator. But you can set a `disjunction` (`OR`) by adding `__clause__` query parameter. For example if you want women that have firstName emily or lastName smith, request and response may look like : 
+* By default, filter is a `conjonction`, that mean if you have conditions on several properties, conditions are linked by `AND` operator. But you can set a `disjunction` (`OR`) by adding `__clause__` query parameter. For example if you want women that have id `2` or firstName emilie, request and response may look like : 
 ```
 // request
-GET https://www.mydomain.com/api/comhon/woman?firstName=emily&lastName=smith&__clause__=disjunction
+GET http://localhost:8000/api/comhon/woman?firstName=emilie&id=2&__clause__=disjunction
 Accept: application/json
 
 // response
@@ -230,21 +250,59 @@ Content-Type: application/json
 
 [
     {
-        id: 10,
-        firstName: "emily",
-        lastName: "doe"
+        "id": 2,
+        "firstName": "jane",
+        "lastName": "doe",
+        "birthPlace": 2,
+        "father": null,
+        "mother": null
     },
     {
-        id: 20,
-        firstName: "jane",
-        lastName: "smith"
-    },
+        "id": 5,
+        "firstName": "emilie",
+        "lastName": "doe",
+        "birthPlace": 2,
+        "father": 1,
+        "mother": null
+    }
 ]
 ```
-* You can order returned resources with qurey parameter `__order__`. Order may be ascending or descending and may be set on several properties. Order value must be a `JSON`. For example if you want men ordered by firstName ascending and lastName descending, request and response may look like : 
+* You can order returned resources with query parameter `__order__`. Order may be ascending (`ASC`) or descending (`DESC`) and may be set on several properties. Order value must be a `JSON`. For example if you want men ordered by birthPlace descending and firstName ascending, request and response may look like : 
 ```
 // request
-GET https://www.mydomain.com/api/comhon/man?__order__=[{"property":"firstName", "type":"ASC"},{"property":"lastName", "type":"DESC"}]
+GET http://localhost:8000/api/comhon/man?__order__=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {"id": 4, "firstName": "philippe", "birthPlace": 3,...},
+    {"id": 7, "firstName": "jesse", "birthPlace": 2,...},
+    {"id": 6, "firstName": "walter", "birthPlace": 2,...},
+    {"id": 1, "firstName": "john", "birthPlace": 1,...}
+]
+```
+* You can define a range of returned resources with query parameter `__range__`. it must be used with query parameter `__order__`. The value of range parameter must look like `x-y` with `x` and `y` natural number (starting from `0`) and ` x <= y`. For example if you want the second man to third man, ordered by birthPlace descending and firstName ascending, request and response may look like : 
+```
+// request
+GET http://localhost:8000/api/comhon/man?__range__=1-2&__order__=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
+Accept: application/json
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+    {"id": 7, "firstName": "jesse", "birthPlace": 2,...},
+    {"id": 6, "firstName": "walter", "birthPlace": 2,...}
+]
+```
+* You can define returned properties with query parameter `__properties__`. For example if you want women, and you only want firstName and mother properties, request and response may look like : 
+```
+// request
+GET http://localhost:8000/api/comhon/woman?__properties__[]=firstName&__properties__[]=mother
 Accept: application/json
 
 // response
@@ -253,19 +311,32 @@ Content-Type: application/json
 
 [
     {
-        id: 10,
-        firstName: "emily",
-        lastName: "smith"
+        "id": 2,
+        "firstName": "jane",
+        "mother": null
     },
     {
-        id: 20,
-        firstName: "emily",
-        lastName: "doe"
+        "id": 3,
+        "firstName": "marie",
+        "mother": 2
     },
+    {
+        "id": 5,
+        "firstName": "emilie",
+        "mother": null
+    }
 ]
 ```
 #### Using body
+You can customize request by specifying a request body. You must provide `Content-Type` header otherwise body is not taken in account. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The request format is explained in [requester chapter](https://github.com/comhon-project/comhon/wiki/requester#complex-requester).
 ## HEAD
 ## POST
 ## PUT
 ## DELETE
+
+# Media type
+There are two available media types.
+| format | media type |
+| :---: | :---: |
+| XML | application/xml |
+| JSON | application/json |
