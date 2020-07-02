@@ -1,1 +1,0 @@
-redirection : [Requester](https://github.com/comhon-project/comhon/wiki/Requester)
