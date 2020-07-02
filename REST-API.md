@@ -43,7 +43,7 @@ We route all HTTP requests to an unique entry point `index.php` by defining `.ht
 ```
 Note that using `.htaccess` files requires your apache installation to have the `AllowOverride All` option set.
 ## Entry point
-The entry point PHP file must contain at list comhon dependency, the path to [configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file and a call to HTTP request handler.
+The entry point PHP file must contain at least comhon dependency, the path to [configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file and a call to HTTP request handler.
 ```PHP
 <?php
 
