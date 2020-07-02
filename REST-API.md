@@ -15,6 +15,9 @@
    1. [POST](https://github.com/comhon-project/comhon/wiki/REST-API#post)
    1. [PUT](https://github.com/comhon-project/comhon/wiki/REST-API#put)
    1. [DELETE](https://github.com/comhon-project/comhon/wiki/REST-API#delete)
+1. [Specific URIs](https://github.com/comhon-project/comhon/wiki/REST-API#specific-uris)
+   1. [Models](https://github.com/comhon-project/comhon/wiki/REST-API#models)
+   1. [Patterns](https://github.com/comhon-project/comhon/wiki/REST-API#patterns)
 1. [Media type](https://github.com/comhon-project/comhon/wiki/REST-API#media-type)
 
 # Preamble
@@ -40,7 +43,7 @@ We route all HTTP requests to an unique entry point `index.php` by defining `.ht
 ```
 Note that using `.htaccess` files requires your apache installation to have the `AllowOverride All` option set.
 ## Entry point
-The entry point PHP file must contain at list comhon dependency, the path to configuration file and a call to HTTP request handler.
+The entry point PHP file must contain at list comhon dependency, the path to [configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file and a call to HTTP request handler.
 ```PHP
 <?php
 
@@ -413,7 +416,44 @@ DELETE http://localhost:8000/api/comhon/man/12
 // response
 204 No Content
 ```
+# Specific URIs
+There are existing specific URIs that we will explain.
+## Models
+If you have defined [requestable models](https://github.com/comhon-project/comhon/wiki/REST-API#requestable-models), you may retrieve them.
+```
+// request
+GET http://localhost:8000/api/comhon/models
 
+// response
+200 OK
+Content-Type: application/json
+
+{
+    "manifest": "Comhon\\Manifest",
+    "basic": "Sample\\Basic",
+    "person": "Sample\\Person",
+    "man": "Sample\\Person\\Man",
+    "woman": "Sample\\Person\\Woman",
+    "place": "Sample\\Place",
+    "house": "Sample\\House"
+}
+```
+## Patterns
+If you have defined [patterns](https://github.com/comhon-project/comhon/wiki/Configuration#regexlist), you may retrieve them.
+```
+// request
+GET http://localhost:8000/api/comhon/patterns
+
+// response
+200 OK
+Content-Type: application/json
+
+{
+    "email": "/^\\S+@\\S+\\.[a-z]{2,6}$/",
+    "userName": "/^[a-zA-Z0-9_-]{3,16}$/",
+    ...
+}
+```
 # Media type
 There are two available media types.
 | format | media type |
