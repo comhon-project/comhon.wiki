@@ -78,7 +78,7 @@ To available only PUT and GET request, options should look like :
 ## Collection
 `collection` node contain the informations on available request setting when HTTP request URI **doesn't** contain the resource identifier. 
 
-`collection` name may be confusing because it doesn't concern only objects collection, it concern also resource creating, actually when creating resource you **must not** specify the id in URI. 
+**Warning!!!** `collection` name may be confusing because it doesn't concern only objects collection, it concern also resource creating, actually when creating resource you **must not** specify the id in URI. 
 
 For example, following request doesn't contain the resource identifier and describe unique resource.
 ```
