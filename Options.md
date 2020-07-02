@@ -230,7 +230,7 @@ Example :
 * Second, you have to create options files in new defined directory. **Be careful**, you **have to** redefine **all** manifests options if you add `Comhon` prefix. Even if you just want to modify one, you have to copy/past others. If you don't redefine all manifest options, by default all settings and actions will be available for not redefined manifest options.
 
 Example :  
-Model `Comhon\Manifest` [options](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Options/Manifest) only allow `GET`, `HEAD`, `OPTIONS` methods for unique request URI. You might want to allow manifest creation and allow POST method.  
+Model `Comhon\Manifest` [options](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Options/Manifest) only allow `GET`, `HEAD`, `OPTIONS` methods for unique request URI. You might want to allow manifest creation and allow POST method for collection  request URI.  
 So you have to create file `../manifests/comhon/options/Manifest/options.json` and it should contain : 
 ```JSON
 {
@@ -240,12 +240,13 @@ So you have to create file `../manifests/comhon/options/Manifest/options.json` a
         "allowed_methods": [
             "GET",
             "HEAD",
-            "OPTIONS",
-            "POST"
+            "OPTIONS"
         ]
     },
     "collection": {
-        "allowed_methods": []
+        "allowed_methods": [
+            "POST"
+        ]
     }
 }
 ```
