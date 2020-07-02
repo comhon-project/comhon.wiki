@@ -11,6 +11,7 @@
       1. [Limit](https://github.com/comhon-project/comhon/wiki/Options#limit)
 1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Options#inheritance)
 1. [Autoloading](https://github.com/comhon-project/comhon/wiki/Options#autoloading)
+1. [Override comhon options](https://github.com/comhon-project/comhon/wiki/Options#override-comhon-options)
 1. [Options Person example](https://github.com/comhon-project/comhon/wiki/Options#options-person-example)
 
 # Preamble
@@ -77,8 +78,7 @@ To available only PUT and GET request, options should look like :
 ## Collection
 `collection` node contain the informations on available request setting when HTTP request URI **doesn't** contain the resource identifier. 
 
-`collection` name may be confusing because it doesn't consern only objects collection, there is a particular case to explain.
-If you have a model that have an auto incremental id, you **must not** specify the id when creating resource because it is automatically generated. 
+`collection` name may be confusing because it doesn't concern only objects collection, it concern also resource creating, actually when creating resource you **must not** specify the id in URI. 
 
 For example, following request doesn't contain the resource identifier and describe unique resource.
 ```
@@ -204,7 +204,52 @@ options manifests in namespace `Test` are stored in directory :
 ```
 ../manifests/options
 ```
+# Override comhon options
+You can override options files for comhon models (models prefixed by `Comhon`). You can find manifests [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest) and options manifests [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Options). 
 
+* First, you have to redefine in [configuration](https://github.com/comhon-project/comhon/wiki/Configuration#autoload) file the path to your own comhon models options.
+
+Example :  
+```JSON
+{
+  "manifestFormat": "json",
+  "autoload": {
+    "manifest":{
+      "Test":"../manifests/test/manifest"
+    },
+    "serialization":{
+      "Test":"../manifests/test/serialization"
+    },
+    "options":{
+      "Test":"../manifests/test/options",
+      "Comhon":"../manifests/comhon/options"
+    }
+  }
+}
+```
+* Second, you have to create options files in new defined directory. **Be careful**, you **have to** redefine **all** manifests options if you add `Comhon` prefix. Even if you just want to modify one, you have to copy/past others. If you don't redefine all manifest options, by default all settings and actions will be available for not redefined manifest options.
+
+Example :  
+Model `Comhon\Manifest` [options](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Options/Manifest) only allow `GET`, `HEAD`, `OPTIONS` methods for unique request URI. You might want to allow manifest creation and allow POST method.  
+So you have to create file `../manifests/comhon/options/Manifest/options.json` and it should contain : 
+```JSON
+{
+    "name": "Comhon\\Manifest",
+    "version": "3.0",
+    "unique": {
+        "allowed_methods": [
+            "GET",
+            "HEAD",
+            "OPTIONS",
+            "POST"
+        ]
+    },
+    "collection": {
+        "allowed_methods": []
+    }
+}
+```
+and don't forget to redefine others options manifests.
 # Options Person example
 ```XML
 <root name="Sample\Person" version="3.0">
