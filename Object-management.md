@@ -224,19 +224,19 @@ There are three available operation for serialization : create, update or patch 
 #### Create
 The create operation permit to create a new object (create a file or add a row in SQL table...). 
 The associated constant is : 
-```
+```PHP 
 \Comhon\Serialization\SerializationUnit::CREATE
 ```
 #### Update
 The update operation permit to update completely an object. All values are exported even if they are not updated. A file would be entirely replaced and each column of a SQL table row would be replaced (if a value is not set in instanciated comhon object, null is set in associated SQL table row's column).
 The associated constant is : 
-```
+```PHP 
 \Comhon\Serialization\SerializationUnit::UPDATE
 ```
 #### Patch
 The patch operation permit to update partialy an object. Only updated values or/and casted objects are exported. Patch is not available for file serialization. For SQL table only wanted columns will be updated (if a value is not set AND flagged as updated in instanciated comhon object, null is set in associated SQL table row's column).
 The associated constant is : 
-```
+```PHP 
 \Comhon\Serialization\SerializationUnit::PATCH
 ```
 
