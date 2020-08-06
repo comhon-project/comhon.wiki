@@ -40,6 +40,7 @@
       1. [stringifiedValues](https://github.com/comhon-project/comhon/wiki/Object-management#stringifiedvalues)
       1. [flagValuesAsUpdated](https://github.com/comhon-project/comhon/wiki/Object-management#flagvaluesasupdated)
       1. [flagObjectAsLoaded](https://github.com/comhon-project/comhon/wiki/Object-management#flagobjectasloaded)
+      1. [validate](https://github.com/comhon-project/comhon/wiki/Object-management#validate)
       1. [mergeType](https://github.com/comhon-project/comhon/wiki/Object-management#mergetype)
       1. [verifyReferences](https://github.com/comhon-project/comhon/wiki/Object-management#verifyreferences)
    1. [Duplicated objects](https://github.com/comhon-project/comhon/wiki/Object-management#duplicated-objects)
@@ -656,11 +657,11 @@ echo $stdInterfacer->toString($stdObject);
 // output '{"id":1,"firstName":"John"}'
 
 $stdObject = json_decode({"id":2,"firstName":"Jane"});
-$person = $stdInterfacer->import($stdObject, [Interfacer::PRIVATE_CONTEXT => false]);
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::PRIVATE_CONTEXT => false]);
 echo $person->hasValue('id'); // output false
 echo $person->getValue('Jane'); // output 'Jane'
 
-$person = $stdInterfacer->import($stdObject, [Interfacer::PRIVATE_CONTEXT => true]);
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::PRIVATE_CONTEXT => true]);
 echo $person->getValue('id'); // output 2
 echo $person->getValue('Jane'); // output 'Jane'
 ```
@@ -763,12 +764,12 @@ echo $stdInterfacer->toString($stdObject);
 // import dateTime that doesn't specify it time zone (Y-m-d H:i:s)
 $stdObject = json_decode('{"firstName":"John","birthDate":"1988-09-16 16:30:00"}');
 
-$person = $stdInterfacer->import($stdObject, [Interfacer::DATE_TIME_ZONE => 'Europe/Paris']);
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::DATE_TIME_ZONE => 'Europe/Paris']);
 echo $person->getValue($stdObject)->format('c');
 // output '1988-09-16T16:30:00+02:00' (+02:00 => 'Europe/Paris')
 
 
-$person = $stdInterfacer->import($stdObject, [Interfacer::DATE_TIME_ZONE => 'UTC']);
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::DATE_TIME_ZONE => 'UTC']);
 echo $person->getValue($stdObject)->format('c');
 // output '1988-09-16T16:30:00+00:00' (+00:00 => 'UTC')
 ```
@@ -915,12 +916,12 @@ Define if imported values will be flagged as updated.
 $stdInterfacer = new StdObjectInterfacer();
 
 $stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
-$person = $stdInterfacer->import($stdObject);
+$person = $stdInterfacer->import($stdObject, $model);
 echo $person->isUpdatedValue('firstName'); // output true
 echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output true
 
 $stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
-$person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_VALUES_AS_UPDATED => false]);
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::FLAG_VALUES_AS_UPDATED => false]);
 echo $person->isUpdatedValue('firstName'); // output false
 echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output false
 ```
@@ -940,14 +941,37 @@ In fact the real name of this preference in source code is `flagObjectAsUpdated`
 $stdInterfacer = new StdObjectInterfacer();
 
 $stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
-$person = $stdInterfacer->import($stdObject);
+$person = $stdInterfacer->import($stdObject, $model);
 echo $person->isLoaded(); // output true
 echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
 
 $stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
-$person = $stdInterfacer->import($stdObject, [Interfacer::FLAG_OBJECT_AS_LOADED => false]);
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::FLAG_OBJECT_AS_LOADED => false]);
 echo $person->isLoaded(); // output false
 echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
+```
+## validate
+#### Summary
+Define if interfaced object must be validated or not. This setting concern only root object or root array and these first level elements.
+Any "deeper" objects are automatically validated anyway.
+#### Description
+|||
+| :--- | :--- |
+| **type** | boolean |
+| **default** | true |
+| **availability** | export and import |
+| **constant** | `Interfacer::VALIDATE` |
+#### Example
+We suppose a model `Test\Person` with a property 'lastName' defined as required.
+```PHP
+$stdInterfacer = new StdObjectInterfacer();
+
+// no validation
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::VALIDATE => false]);
+
+// validation
+$stdObject = json_decode('{"id":1,"firstName":"John"}');
+$person = $stdInterfacer->import($stdObject, $model, [Interfacer::VALIDATE => true]); // an exception is thrown
 ```
 ## mergeType
 #### Summary
@@ -979,13 +1003,13 @@ $stdObject = json_decode('{"id":1,"lastName":"Doe"}');
 
 $stdInterfacer = new StdObjectInterfacer();
 
-$importedPerson = $stdInterfacer->import($stdObject, [Interfacer::MERGE_TYPE => Interfacer::MERGE]);
+$importedPerson = $stdInterfacer->import($stdObject, $model, [Interfacer::MERGE_TYPE => Interfacer::MERGE]);
 echo $importedPerson->getValue('firstName'); // output 'John'
 echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
 // output 'same instance'
 
-$importedPerson = $stdInterfacer->import($stdObject, [Interfacer::MERGE_TYPE => Interfacer::OVERWRITE]);
+$importedPerson = $stdInterfacer->import($stdObject, $model, [Interfacer::MERGE_TYPE => Interfacer::OVERWRITE]);
 echo $importedPerson->hasValue('firstName'); // output false
 echo $importedPerson->getValue('lastName'); // output 'Doe'
 echo $person === $importedPerson ? 'same instance' : 'different instance';
