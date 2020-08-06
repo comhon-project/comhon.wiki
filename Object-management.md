@@ -240,17 +240,19 @@ The associated constant is :
 \Comhon\Serialization\SerializationUnit::PATCH
 ```
 
-### Specific case for sql database
+### Specific case for SQL database
 #### Your table has an incremental id
-Like other serializations call `save()` function but there are two cases to identify :  
-1. if your Object doesn't have id set, an `INSERT` will be executed. if `INSERT` is successfull, id will be set in your object.  
-2. if Object has id set, an `UPDATE` will be executed
+You can specify an operation but if you call `save()` function without operation, there are two cases to identify :  
+1. if your Object doesn't have id set, operation create is chosen and an `INSERT` will be executed. if `INSERT` is successfull, id will be set in your object.  
+2. if Object has id set, operation update (not patch) is chosen and an `UPDATE` will be executed
 
 #### Your table doesn't have an incremental id
-you must specify your operation (`insert` or `update`)
+you must specify your operation (`insert`, `update` or `patch`)
 ```PHP 
+// (SqlTable extends from SerializationUnit so constant is accessible from SqlTable)
 $object->save(SqlTable::INSERT);
 $object->save(SqlTable::UPDATE);
+$object->save(SqlTable::PATCH);
 ```  
 
 ## Deserialization
