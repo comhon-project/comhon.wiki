@@ -7,6 +7,10 @@
 1. [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection)
 1. [Object serialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-serialization)
    1. [Serialization](https://github.com/comhon-project/comhon/wiki/Object-management#serialization)
+      1. [Operations](https://github.com/comhon-project/comhon/wiki/Object-management#operations)
+         1. [Create](https://github.com/comhon-project/comhon/wiki/Object-management#create)
+         1. [Update](https://github.com/comhon-project/comhon/wiki/Object-management#update)
+         1. [Patch](https://github.com/comhon-project/comhon/wiki/Object-management#patch)
    1. [Deserialization](https://github.com/comhon-project/comhon/wiki/Object-management#deserialization)
       1. [Via model](https://github.com/comhon-project/comhon/wiki/Object-management#via-model)
       1. [Via object](https://github.com/comhon-project/comhon/wiki/Object-management#via-object)
@@ -205,10 +209,36 @@ echo $person2 === $person3 ? 'same instance' : 'different instance';
 ```
 # Object serialization
 ## Serialization
-Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a defined [serialization](https://github.com/comhon-project/comhon/wiki/Serialization).  
+Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a defined [serialization](https://github.com/comhon-project/comhon/wiki/Serialization). 
+
+Let's comhon find the operation : create or update (not patch)
 ```PHP 
 $object->save();
 ```  
+provide the operation
+```PHP 
+$object->save(SerializationUnit::CREATE);
+```  
+### Operations
+There are three available operation for serialization : create, update or patch an object.
+#### Create
+The create operation permit to create a new object (create a file or add a row in SQL table...). 
+The associated constant is : 
+```
+\Comhon\Serialization\SerializationUnit::CREATE
+```
+#### Update
+The update operation permit to update completely an object. All values are exported even if they are not updated. A file would be entirely replaced and each column of a SQL table row would be replaced (if a value is not set in instanciated comhon object, null is set in associated SQL table row's column).
+The associated constant is : 
+```
+\Comhon\Serialization\SerializationUnit::UPDATE
+```
+#### Patch
+The patch operation permit to update partialy an object. Only updated values or/and casted objects are exported. Patch is not available for file serialization. For SQL table only wanted columns will be updated (if a value is not set AND flagged as updated in instanciated comhon object, null is set in associated SQL table row's column).
+The associated constant is : 
+```
+\Comhon\Serialization\SerializationUnit::PATCH
+```
 
 ### Specific case for sql database
 #### Your table has an incremental id
