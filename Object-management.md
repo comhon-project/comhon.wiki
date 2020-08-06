@@ -5,6 +5,7 @@
 1. [Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#object-collection)
    1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Object-management#inheritance)
 1. [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection)
+1. [Object validation](https://github.com/comhon-project/comhon/wiki/Object-management#object-validation)
 1. [Object serialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-serialization)
    1. [Serialization](https://github.com/comhon-project/comhon/wiki/Object-management#serialization)
       1. [Operations](https://github.com/comhon-project/comhon/wiki/Object-management#operations)
@@ -207,6 +208,48 @@ echo $person === $person3 ? 'same instance' : 'different instance';
 echo $person2 === $person3 ? 'same instance' : 'different instance';
 // output 'different instance'
 ```
+# Object validation
+Comhon objects, Comhon arrays and Comhon properties may be validated. 
+* Comhon object validation look at [required values](https://github.com/comhon-project/comhon/wiki/Manifest#required-property), [depencencies](https://github.com/comhon-project/comhon/wiki/Manifest#dependencies) and [conflicts](https://github.com/comhon-project/comhon/wiki/Manifest#conflicts)
+* Property value validation look at model value and verify if restrictions are satisfied (not null, regex...)
+* Comhon array validation look at array size
+* Comhon array element validation look at model value and verify if restrictions are satisfied (not null, regex...)
+
+Some validations are done automatically, and if validation is not satisfied, an exception is thrown.
+For example : 
+* When a value is set on a Comhon object it is automatically validated
+* A Comhon object is automatically validated before serialization (except for [patch](https://github.com/comhon-project/comhon/wiki/Object-management#patch) operation)
+* Everything is validated by default when import/export Comhon objects or Comhon arrays
+
+The validation might be done manually with two function :
+* `validate` : throw an exception if validation is not satisfied.
+* `isValid` : return `true` if validation is satisfied, `false` otherwise. 
+```PHP
+$myArray->isValid();
+$myArray->validate();
+
+$myObject->isValid();
+$myObject->validate();
+
+$myObject->getPorperty('firstName')->isValid('john');
+$myObject->getPorperty('firstName')->validate('*fgf/*d-g/-');
+```
+**Note** : the manual validation is not "deep", it validate only current object, array or property. 
+
+If you want to validate your object or array "deeply" by validating nested objects you have to use `object validator`. 
+During "deep" validation, if object is not "deeply" valid, an exception is thrown with informations of the first validation not satisied encountered.
+```PHP
+$visitor = new ObjectValidator();
+$visitor->execute($myObject);
+```
+If you want, object validator permit to : 
+* verify if foreign objects have a complete id
+* verify if foreign objects are referenced (i.e. if there is same instance object on a NOT foreign property)
+```PHP
+$visitor = new ObjectValidator();
+$visitor->execute($myArray, [ObjectValidator::VERIF_REFERENCES => true, ObjectValidator::VERIF_FOREIGN_ID => true]);
+```
+
 # Object serialization
 ## Serialization
 Whatever is your serialzation you just have to call one function `save()` to serialize your object. Obviously the model associated to your object must have a defined [serialization](https://github.com/comhon-project/comhon/wiki/Serialization). 
@@ -234,7 +277,7 @@ The associated constant is :
 \Comhon\Serialization\SerializationUnit::UPDATE
 ```
 #### Patch
-The patch operation permit to update partialy an object. Only updated values or/and casted objects are exported. Patch is not available for file serialization. For SQL table only wanted columns will be updated (if a value is not set AND flagged as updated in instanciated comhon object, null is set in associated SQL table row's column).
+The patch operation permit to update partially an object. Only updated values or/and casted objects are exported. Patch is not available for file serialization. For SQL table only wanted columns will be updated (if a value is not set AND flagged as updated in instanciated comhon object, null is set in associated SQL table row's column).
 The associated constant is : 
 ```PHP 
 \Comhon\Serialization\SerializationUnit::PATCH
