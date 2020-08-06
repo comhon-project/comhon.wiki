@@ -263,6 +263,7 @@ provide the operation
 ```PHP 
 $object->save(SerializationUnit::CREATE);
 ```  
+**Note** : Properties defined as not [serializable](https://github.com/comhon-project/comhon/wiki/Serialization#serializable) and [aggregations](https://github.com/comhon-project/comhon/wiki/Manifest#aggregation-property) properties are not serialized.
 ### Operations
 There are three available operation for serialization : create, update or patch an object.
 #### Create
@@ -283,6 +284,7 @@ The associated constant is :
 ```PHP 
 \Comhon\Serialization\SerializationUnit::PATCH
 ```
+**Note** : only root object might be partial, nested objects must be complete.
 
 ### Specific case for SQL database
 #### Your table has an incremental id
