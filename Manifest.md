@@ -36,7 +36,7 @@
 1. [Manifest Person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example)
 
 # Manifest description
-A Manifest permit to describe a concept by listing its properties. Manifests may be defined in XML, JSON or YAML format. For each example we will illustrate XML, JSON format. YAML is quite same as JSON, we will only write an complete example at the end.  
+A Manifest permit to describe a concept by listing its properties. Manifests may be defined in XML, JSON or YAML format. For each example we will illustrate XML and JSON format. YAML is quite same as JSON, we will only write an complete example at the end.  
 To explain what is a Manifest we will build a manifest that describe a `person` as example. 
 
 ## Version
