@@ -20,7 +20,7 @@ Options are defined in a manifest file and are attached to a model. They permit 
 Options are optional, by default all settings and actions are available.
 
 # Options manifest
-Options manifests may be defined in XML or JSON format (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file). The Options correspond to model `Comhon\Options` described by manifest [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest/Options).  For each explanation example we will illustrate XML and JSON format.  
+Options manifests may be defined in XML, JSON or YAML format (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file). The Options correspond to model `Comhon\Options` described by manifest [here](https://github.com/comhon-project/comhon/tree/master/src/Comhon/Manifest/Collection/Manifest/Options).  For each explanation example we will illustrate XML and JSON format. YAML is quite same as JSON, we will only write a complete example at the end.
 ## Version
 In this file you have to specify the options manifest version. There is currently one allowed version `3.0`.
 ```XML
@@ -292,3 +292,20 @@ and don't forget to redefine others options manifests.
         ]
     }
 }
+```
+```YAML
+name: Sample\Person
+version: '3.0'
+unique:
+    allowed_methods: 
+        - GET
+        - PUT
+collection:
+    allowed_methods:
+        - GET
+    limit: 20
+    requestable_properties:
+        - firstName
+        - lastName
+
+```
