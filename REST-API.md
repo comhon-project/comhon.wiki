@@ -6,6 +6,7 @@
    1. [Request handler](https://github.com/comhon-project/comhon/wiki/REST-API#requesthandler)
       1. [Base path](https://github.com/comhon-project/comhon/wiki/REST-API#base-path)
       1. [Model name resolver](https://github.com/comhon-project/comhon/wiki/REST-API#model-name-resolver)
+      1. [Other features](https://github.com/comhon-project/comhon/wiki/REST-API#other-features)
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
    1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
    1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
@@ -112,7 +113,7 @@ if anonymous function is not specified the api model name must be the cohmon mod
 ```
 GET https://www.mydomain.com/comhon/Test%5cPerson/10
 ```
-## Other features
+### Other features
 If request is not handled, request handler help you to handle specific routes.
 * You can retrieve server request. It is an object that implements `\Psr\Http\Message\ServerRequestInterface` and contains request informations like URI, headers body...
 ```PHP
