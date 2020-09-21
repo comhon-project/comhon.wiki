@@ -77,7 +77,7 @@ Model `Test\MyModel` has following serialization file :
 ```XML
 <root name="Test\MyModel" version="3.0">
   <serialization>
-    <settings dir_path="/asolute/path/to/folder" file_name="file_name.json" __inheritance__="Comhon\File\XmlFile"/>
+    <settings dir_path="/asolute/path/to/folder" file_name="file_name.json" inheritance-="Comhon\File\XmlFile"/>
   </serialization>
 </root>
 ```
@@ -89,7 +89,7 @@ Model `Test\MyModel` has following serialization file :
         "settings": {
             "dir_path": "\/asolute\/path\/to\/folder",
             "file_name": "file_name.json",
-            "__inheritance__": "Comhon\\File\\XmlFile"
+            "inheritance-": "Comhon\\File\\XmlFile"
         }
     }
 }
@@ -126,7 +126,7 @@ A right sql serialization file looks like :
 ```XML
 <root name="Test\MyModel" version="3.0">
   <serialization>
-    <settings table="my_table" database="my_db" __inheritance__="Comhon\SqlTable"/>
+    <settings table="my_table" database="my_db" inheritance-="Comhon\SqlTable"/>
   </serialization>
 </root>
 ```
@@ -138,7 +138,7 @@ A right sql serialization file looks like :
         "settings": {
             "table": "my_table",
             "database": "my_db",
-            "__inheritance__": "Comhon\\SqlTable"
+            "inheritance-": "Comhon\\SqlTable"
         }
     }
 }
@@ -147,7 +147,7 @@ A right sql serialization file looks like :
 ```XML
 <root name="Test\MyModel" version="3.0">
   <serialization>
-    <foreign_settings id="my_table" __inheritance__="Comhon\SqlTable"/>
+    <foreign_settings id="my_table" inheritance-="Comhon\SqlTable"/>
   </serialization>
 </root>
 ```
@@ -158,7 +158,7 @@ A right sql serialization file looks like :
     "serialization": {
         "foreign_settings": {
             "id": "my_table",
-            "__inheritance__": "Comhon\\SqlTable"
+            "inheritance-": "Comhon\\SqlTable"
         }
     }
 }
@@ -217,7 +217,7 @@ For example you have a SQL table `person` with a column `gender` that permit to 
 ```XML
 <manifest name="Test\Person" version="3.0">
   <serialization inheritance_key="gender">
-    <foreign_settings id="`person`" __inheritance__="Comhon\SqlTable"/>
+    <foreign_settings id="`person`" inheritance-="Comhon\SqlTable"/>
   </serialization>
 </manifest>
 ```
@@ -229,7 +229,7 @@ For example you have a SQL table `person` with a column `gender` that permit to 
         "inheritance_key": "gender",
         "foreign_settings": {
             "id": "`person`",
-            "__inheritance__": "Comhon\\SqlTable"
+            "inheritance-": "Comhon\\SqlTable"
         }
     }
 }
@@ -297,8 +297,8 @@ Serialization names is available only for foreign properties that have a model w
     <properties/>
         <my_foreign_property_with_several_id>
             <serialization_names>
-                <id1>my_column_foreign_id_one</id1>
-                <id2>my_column_foreign_id_two</id2>
+                <serialization_name key-="id1">my_column_foreign_id_one</serialization_name>
+                <serialization_name key-="id2">my_column_foreign_id_two</serialization_name>
             </serialization_names>
         </my_foreign_property_with_several_id>
     </properties>
@@ -416,7 +416,7 @@ If serialization manifest file is found, A serialization instance will be attach
 ```XML
 <root name="Test\Person" version="3.0">
   <serialization inheritance_key="gender">
-    <foreign_settings id="person" __inheritance__="Comhon\SqlTable"/>
+    <foreign_settings id="person" inheritance-="Comhon\SqlTable"/>
   </serialization>
   <properties>
     <firstName serialization_name="first_name"/>
@@ -438,7 +438,7 @@ If serialization manifest file is found, A serialization instance will be attach
         "inheritance_key": "sex",
         "foreign_settings": {
             "id": "`person`",
-            "__inheritance__": "Comhon\\SqlTable"
+            "inheritance-": "Comhon\\SqlTable"
         }
     },
     "properties": {
