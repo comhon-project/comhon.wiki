@@ -3,6 +3,7 @@
 1. [Server](https://github.com/comhon-project/comhon/wiki/REST-API#server)
    1. [Apache server setup](https://github.com/comhon-project/comhon/wiki/REST-API#apache-server-setup)
    1. [Entry point](https://github.com/comhon-project/comhon/wiki/REST-API#entry-point)
+   1. [Request handler](https://github.com/comhon-project/comhon/wiki/REST-API#requesthandler)
       1. [Base path](https://github.com/comhon-project/comhon/wiki/REST-API#base-path)
       1. [Model name resolver](https://github.com/comhon-project/comhon/wiki/REST-API#model-name-resolver)
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
@@ -58,11 +59,16 @@ $config_af = __DIR__ . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'c
 Config::setLoadPath($config_af);
 
 // Comhon framework handle common requests
-// and return a response object instance of Psr\Http\Message\ResponseInterface
+// and return a response object that implements Psr\Http\Message\ResponseInterface
 $response = RequestHandler::handle('/api/comhon');
 
 // send response to client
 $response->send();
+```
+## Request handler
+As seen in entry point, to handle the request call `handle` method, the appropriate response will be return.
+```PHP
+$response = RequestHandler::handle('/api/comhon');
 ```
 ### Base path
 The base path is the first parameter passed to `RequestHandler::handle()` function. This parameter is required. It permit to know which route handler must handle.  
@@ -106,6 +112,28 @@ if anonymous function is not specified the api model name must be the cohmon mod
 ```
 GET https://www.mydomain.com/comhon/Test%5cPerson/10
 ```
+## Other features
+If request is not handled, request handler help you to handle specific routes.
+* You can retrieve server request. It is an object that implements `\Psr\Http\Message\ServerRequestInterface` and contains request informations like URI, headers body...
+```PHP
+$request = RequestHandler::getServerRequest();
+```
+* You can retrieve request path urldecoded and with duplicated slashes removed.
+```PHP
+$path = RequestHandler::getFilteredServerRequestPath();
+```
+* You can instanciate interfacer to import export body according headers
+```PHP
+$interfacer = RequestHandler::getInterfacerFromContentType('application/json');
+$interfacer = RequestHandler::getInterfacerFromContentTypeHeader($request);
+$interfacer = RequestHandler::getInterfacerFromAcceptHeader($request);
+```
+* You can import body easly if body contain an interfaced comhon object
+```PHP
+$model = ModelManager::getInstance()->getInstanceModel('Test\Person');
+$comhonObject = RequestHandler::importBody($request, $model);
+```
+
 # Client
 [Comhon!]() permit to retrieve, create, update and delete resources very easly. We will eplain how client must use API for each actions. 
 
