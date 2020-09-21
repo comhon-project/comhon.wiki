@@ -4,7 +4,7 @@
    1. [Apache server setup](https://github.com/comhon-project/comhon/wiki/REST-API#apache-server-setup)
    1. [Entry point](https://github.com/comhon-project/comhon/wiki/REST-API#entry-point)
       1. [Base path](https://github.com/comhon-project/comhon/wiki/REST-API#base-path)
-      1. [Requestable models](https://github.com/comhon-project/comhon/wiki/REST-API#requestable-models)
+      1. [Model name resolver](https://github.com/comhon-project/comhon/wiki/REST-API#model-name-resolver)
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
    1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
    1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
@@ -58,13 +58,14 @@ $config_af = __DIR__ . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'c
 Config::setLoadPath($config_af);
 
 // Comhon framework handle common requests
+// and return a response object instance of Psr\Http\Message\ResponseInterface
 $response = RequestHandler::handle('/api/comhon');
 
 // send response to client
 $response->send();
 ```
 ### Base path
-The base path is the first parameter pass to `RequestHandler::handle()` function. This parameter is required. It permit to know which route handler must handle.  
+The base path is the first parameter passed to `RequestHandler::handle()` function. This parameter is required. It permit to know which route handler must handle.  
 
 For example if we set base path as `'/api/comhon'` :  
 * Following URI will be handled
@@ -79,25 +80,31 @@ GET http://localhost:8000/api/person
 PUT http://localhost:8000/api/comhonwoman/1000
 ```
 If a URI is not handled, the returned response contain status code `404` and message `not handled route`
-### Requestable models
-The `Requestable models` is the second parameter pass to `RequestHandler::handle()` function. This parameter is optional. It permit to define a list of models that client may request. `Requestable models` must be an associative array, each key is the route model name and the value is a fully qualified model name.
 
-Example : 
+### Model name resolver
+The model name resolver is the second parameter passed to `RequestHandler::handle()` function. This parameter is optional. It permit to transform the model name in URI path to a comhon model name (with namespace). Actually a URI path may be case insensitive and some characters are encoded like backslash `\` (and make URI path pretty ugly).  
+Without resolver, if we request model `Test\Person` URI path will look like this : 
 ```
-[
-    "person": "Test\Person",
-    "woman": "Test\Person\Woman",
-    "man": "Test\Person\Man",
-    "house": "Test\House",
-]
+GET http://localhost:8000/api/comhon/Test%5cPerson/10
 ```
-* If `Requestable models` is provided, only specified models are requestables and the URI must contain route model name
+To solve this problem you can define a resolver to associate a path model name. It must be an anonymous function that must take Path model name in first parameter and return the comhon model name if comhon model is requestable. The function must return null if comhon model is not found or not requestable.
+
+example : 
+```PHP
+$modelNames = ['persons' =>  'Test\\Person', 'houses' =>  'Test\\House'];
+$resolver = function ($pathModelName) use ($modelNames) {
+    $key = strtolower($pathModelName);
+    return array_key_exists($key, $modelNames) ? $modelNames[$key] : null;
+};
+$response = RequestHandler::handle('/api/comhon', $resolver);
 ```
-GET https://www.mydomain.com/comhon/person/myid
+* A request with URI 'https://www.mydomain.com/api/persons' will handle request with 'Test\\Person' model.  
+* A request with URI 'https://www.mydomain.com/api/hoUseS' will handle request with 'Test\\House' model.  
+* A request with URI 'https://www.mydomain.com/api/foo' will not found comhon model and generate a 404 not found response.
+
+if anonymous function is not specified the api model name must be the cohmon model name.
 ```
-* If `Requestable models` is **not** provided, all models are requestable and the URI must contain fully qualified model name (warning `\` must be encoded)
-```
-GET https://www.mydomain.com/comhon/Test%5cPerson/myid
+GET https://www.mydomain.com/comhon/Test%5cPerson/10
 ```
 # Client
 [Comhon!]() permit to retrieve, create, update and delete resources very easly. We will eplain how client must use API for each actions. 
@@ -241,10 +248,10 @@ Content-Type: application/json
     }
 ]
 ```
-* By default, filter is a `conjonction`, that mean if you have conditions on several properties, conditions are linked by `AND` operator. But you can set a `disjunction` (`OR`) by adding `__clause__` query parameter. For example if you want women that have id `2` or firstName emilie, request and response may look like : 
+* By default, filter is a `conjonction`, that mean if you have conditions on several properties, conditions are linked by `AND` operator. But you can set a `disjunction` (`OR`) by adding `-clause` query parameter. For example if you want women that have id `2` or firstName emilie, request and response may look like : 
 ```
 // request
-GET http://localhost:8000/api/comhon/woman?firstName=emilie&id=2&__clause__=disjunction
+GET http://localhost:8000/api/comhon/woman?firstName=emilie&id=2&-clause=disjunction
 Accept: application/json
 
 // response
@@ -270,10 +277,10 @@ Content-Type: application/json
     }
 ]
 ```
-* You can order returned resources with query parameter `__order__`. Order may be ascending (`ASC`) or descending (`DESC`) and may be set on several properties. Order value must be a `JSON`. For example if you want men ordered by birthPlace descending and firstName ascending, request and response may look like : 
+* You can order returned resources with query parameter `-order`. Order may be ascending (`ASC`) or descending (`DESC`) and may be set on several properties. Order value must be a `JSON`. For example if you want men ordered by birthPlace descending and firstName ascending, request and response may look like : 
 ```
 // request
-GET http://localhost:8000/api/comhon/man?__order__=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
+GET http://localhost:8000/api/comhon/man?-order=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
 Accept: application/json
 
 // response
@@ -287,10 +294,10 @@ Content-Type: application/json
     {"id": 1, "firstName": "john", "birthPlace": 1,...}
 ]
 ```
-* You can define a range of returned resources with query parameter `__range__`. It must be used with query parameter `__order__`. The value of range parameter must look like `x-y` with `x` and `y` natural number (starting from `0`) and ` x <= y`. For example if you want the second man to third man, ordered by birthPlace descending and firstName ascending, request and response may look like : 
+* You can define a range of returned resources with query parameter `-range`. It must be used with query parameter `-order`. The value of range parameter must look like `x-y` with `x` and `y` natural number (starting from `0`) and ` x <= y`. For example if you want the second man to third man, ordered by birthPlace descending and firstName ascending, request and response may look like : 
 ```
 // request
-GET http://localhost:8000/api/comhon/man?__range__=1-2&__order__=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
+GET http://localhost:8000/api/comhon/man?-range=1-2&-order=[{"property":"birthPlace", "type":"DESC"},{"property":"firstName", "type":"ASC"}]
 Accept: application/json
 
 // response
@@ -302,10 +309,10 @@ Content-Type: application/json
     {"id": 6, "firstName": "walter", "birthPlace": 2,...}
 ]
 ```
-* You can define returned properties with query parameter `__properties__`. `__properties__` may appear several times and must be suffixed by `[]`. For example if you want women, and you only want firstName and mother properties, request and response may look like : 
+* You can define returned properties with query parameter `-properties`. `-properties` may appear several times and must be suffixed by `[]`. For example if you want women, and you only want firstName and mother properties, request and response may look like : 
 ```
 // request
-GET http://localhost:8000/api/comhon/woman?__properties__[]=firstName&__properties__[]=mother
+GET http://localhost:8000/api/comhon/woman?-properties[]=firstName&-properties[]=mother
 Accept: application/json
 
 // response
@@ -418,26 +425,6 @@ DELETE http://localhost:8000/api/comhon/man/12
 ```
 # Specific URIs
 There are existing specific URIs that we will explain.
-## Models
-If you have defined [requestable models](https://github.com/comhon-project/comhon/wiki/REST-API#requestable-models), you may retrieve them.
-```
-// request
-GET http://localhost:8000/api/comhon/models
-
-// response
-200 OK
-Content-Type: application/json
-
-{
-    "manifest": "Comhon\\Manifest",
-    "basic": "Sample\\Basic",
-    "person": "Sample\\Person",
-    "man": "Sample\\Person\\Man",
-    "woman": "Sample\\Person\\Woman",
-    "place": "Sample\\Place",
-    "house": "Sample\\House"
-}
-```
 ## Patterns
 If you have defined [patterns](https://github.com/comhon-project/comhon/wiki/Configuration#regexlist), you may retrieve them.
 ```
@@ -460,3 +447,4 @@ There are two available media types.
 | :---: | :---: |
 | XML | application/xml |
 | JSON | application/json |
+| YAML | application/x-yaml |
