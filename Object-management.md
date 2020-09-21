@@ -20,6 +20,7 @@
          1. [Aggregation value](https://github.com/comhon-project/comhon/wiki/Object-management#aggregation-value)
    1. [Database time zone](https://github.com/comhon-project/comhon/wiki/Object-management#database-time-zone)
 1. [Object interfacing](https://github.com/comhon-project/comhon/wiki/Object-management#object-interfacing)
+   1. [Interfacer](https://github.com/comhon-project/comhon/wiki/Object-management#interfacer)
    1. [Export](https://github.com/comhon-project/comhon/wiki/Object-management#export)
       1. [Foreign properties export](https://github.com/comhon-project/comhon/wiki/Object-management#foreign-properties-export)
       1. [Inheritance](https://github.com/comhon-project/comhon/wiki/Object-management#inheritance-1)
@@ -375,15 +376,43 @@ foreach ($person->getValue('children') as $child) {
 ## Database time zone
 For most (all?) SGBD connection you can define your time zone. to set a specific time zone for your connection you must specify it in file [config.json](https://github.com/comhon-project/comhon/wiki/Installation#configurations) (by default time zone connection is UTC).  
 Whatever is your database time zone you don't have to take care of it, serialization/deserialization will automatically affect good time zone to all your values with model `dateTime`.
+
 # Object interfacing
 Interfacing consist to import entry in specific format to populate a comhon object or conversely export comhon object to specific format.
-[Comhon!](https://github.com/comhon-project/comhon/wiki) provide three interfacer : 
+
+## Interfacer
+[Comhon!]() provide three interfacer : 
 
 | interfacer | handled format | handled parsed format |
 | :---: | :---: | :---: |
-| StdObjectInterfacer | JSON | stdClass |
-| AssocArrayInterfacer | JSON | array |
+| StdObjectInterfacer | JSON or YAML | stdClass |
+| AssocArrayInterfacer | JSON or YAML | array |
 | XMLInterfacer | XML | [DOMElement](http://php.net/manual/en/class.domelement.php) |
+
+You may instanciate interfacer in two ways : 
+* Call Interfacer::getInstance
+```PHP
+// get AssocArrayInterfacer instance by providing true as second parameter
+// and handle json format by providing 'json' as first parameter
+$interfacer = Interfacer::getInstance('json', true);
+
+// get StdObjectInterfacer instance by providing false as second parameter (default false)
+// and handle yaml format by providing 'yaml' as first parameter
+$interfacer = Interfacer::getInstance('yaml', false);
+
+// get XMLInterfacer instance by providing 'xml' as first parameter
+$interfacer = Interfacer::getInstance('xml');
+```
+* Call constructors
+```PHP
+$interfacer = new AssocArrayInterfacer('yaml', true);
+$interfacer = new StdObjectInterfacer('json');
+$interfacer = new XMLInterfacer();
+```
+You may provide mime type instead of format : 
+* `json`: `application/json`
+* `xml`: `application/xml`
+* `yaml`: `application/x-yaml`
 
 All interfacers extends `Interfacer` so they are very similar and have the same management. We will give example with a random interfacer but keep in mind that every examples are possible with all interfacers.
 ## export
@@ -447,13 +476,13 @@ output :
 ```XML
 <root id="1" firstName="John" lastName="Doe">
     <bodyArts>
-        <bodyArt type="dragon" location="back" __inheritance__="Test\Person\Tattoo"/>
-        <bodyArt type="flower" location="arm" __inheritance__="Test\Person\Tattoo"/>
+        <bodyArt type="dragon" location="back" inheritance-="Test\Person\Tattoo"/>
+        <bodyArt type="flower" location="arm" inheritance-="Test\Person\Tattoo"/>
     </bodyArts>
     <mother>2</mother>
     <children>
-        <child id="3" __inheritance__="Test\Person\Man"/>
-        <child id="4" __inheritance__="Test\Person\Woman"/>
+        <child id="3" inheritance-="Test\Person\Man"/>
+        <child id="4" inheritance-="Test\Person\Woman"/>
     </children>
 </root>
 ```
@@ -462,11 +491,11 @@ As you can see in previous example, value `mother` is exported as a simple id ev
 Children are foreign too, but exported node is not a simple id value, we will explain why in following section.
 ### Inheritance
 #### Object properties
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `Test\Person\BodyArt` unique model. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `Test\Person\BodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `__inheritance__`.
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `bodyArts` property has `Test\Person\BodyArt` unique model. And In previous example we have added `tattoos` objects. Actually we can add tattoo because it inherit from `Test\Person\BodyArt`. So interfaced object tattoo must include it model name otherwise we would not be able to recognize if object is a `tattoo`, a `piercing` or simply a `bodyArt`. The object model name is specified under the key `inheritance-`.
 #### Foreign properties
-Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `Test\Person` unique model. And In previous example we have added `Test\Person\Woman` and `Test\Person\Man` objects. Actually we can add them because they inherit from `Test\Person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `__inheritance__` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
+Like described in [manifest person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example) `children` property has `Test\Person` unique model. And In previous example we have added `Test\Person\Woman` and `Test\Person\Man` objects. Actually we can add them because they inherit from `Test\Person`. Like "normal" object properties we have to specify model name, so instead of export only an id, we have to export an object that contain `inheritance-` and `id`. Note that `id` is always `id`, even if a model would have an id named "my_id" or several id.
 #### Object root
-The root object may be exported via a parent model. For example an object with model `Test\Person\Woman` may be exported via `Test\Person` model. The key `__inheritance__` is added when exporting from parent model.
+The root object may be exported via a parent model. For example an object with model `Test\Person\Woman` may be exported via `Test\Person` model. The key `inheritance-` is added when exporting from parent model.
 ```PHP
 // create object that will be exported and add simple values
 $woman = new ComhonObject('Test\Person\Woman');
@@ -489,7 +518,7 @@ echo $xml;
 ```
 output :
 ```XML
-<root id="1" firstName="Jane" lastName="Doe" __inheritance__="Test\Person\Woman">
+<root id="1" firstName="Jane" lastName="Doe" inheritance-="Test\Person\Woman">
     <mother>2</mother>
 </root>
 ```
@@ -516,7 +545,7 @@ echo $person->getValue('firstName'); // output 'John'
 echo $person->getValue('lastName'); // output 'Doe'
 ```
 ### Foreign properties import
-When a value corresponding to a foreign property is imported, it has only `id` information and optionally `__inheritance__` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
+When a value corresponding to a foreign property is imported, it has only `id` information and optionally `inheritance-` information (seen in previous section). Import will automatically try to find if referenced object exists in current object or in [Main Object Collection](https://github.com/comhon-project/comhon/wiki/Object-management#main-object-collection) and get this instance, otherwise it will create a new object.  
 To explain described behavior we add an id property `id` to `Test\Person\BodyArt` and we add a foreign property `foreignTattoo` with model `Test\Person\Tattoo` to `Test\Person`. It doesn't make sens in model but do not take this into account, it's just an example.
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
@@ -526,12 +555,12 @@ $stdOject = json_decode('{
     "lastName": "Doe",
     "mother": 20,
     "children": [
-        {"__inheritance__": "Test\Person\Man","id": 30},
-        {"__inheritance__": "Test\Person\Woman","id": 40}
+        {"inheritance-": "Test\Person\Man","id": 30},
+        {"inheritance-": "Test\Person\Woman","id": 40}
     ],
     "bodyArts": [
-        {"__inheritance__":"Test\Person\Tattoo","id":1,"type":"dragon","location":"back"},
-        {"__inheritance__":"Test\Person\Tattoo","id":2,"type":"flower","location":"arm"}
+        {"inheritance-":"Test\Person\Tattoo","id":1,"type":"dragon","location":"back"},
+        {"inheritance-":"Test\Person\Tattoo","id":2,"type":"flower","location":"arm"}
     ],
     "foreignTattoo":1
 }');
@@ -598,8 +627,8 @@ echo $xml;
 output :
 ```XML
 <root>
-    <person id="3" firstName="Jane" lastName="Doe" __inheritance__="Test\Person\Woman"/>
-    <person id="4" firstName="John" lastName="Doe" __inheritance__="Test\Person\Man"/>
+    <person id="3" firstName="Jane" lastName="Doe" inheritance-="Test\Person\Woman"/>
+    <person id="4" firstName="John" lastName="Doe" inheritance-="Test\Person\Man"/>
 </root>
 ```
 # Interfacing preferences
@@ -840,7 +869,7 @@ $filter = [
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::PROPERTIES_FILTERS => $filter]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"bodyArts":[{"type":"dragon","__inheritance__": "Test\Person\Tattoo"},{"type":"flower","__inheritance__":"Test\Person\Tattoo"}]}'
+// output '{"id":1,"bodyArts":[{"type":"dragon","inheritance-": "Test\Person\Tattoo"},{"type":"flower","inheritance-":"Test\Person\Tattoo"}]}'
 ```
 ## flattenValues
 #### Summary
@@ -870,7 +899,7 @@ $stdInterfacer = new StdObjectInterfacer();
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::FLATTEN_VALUES => true]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"Test\Person\Tattoo\"}]"}'
+// output '{"id":1,"firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"inheritance-\":\"Test\Person\Tattoo\"}]"}'
 ```
 
 ## stringifiedValues
@@ -900,7 +929,7 @@ $stdInterfacer = new StdObjectInterfacer();
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::STRINGIFIED_VALUES => true]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":"1","firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"__inheritance__\":\"Test\Person\Tattoo\"}]"}'
+// output '{"id":"1","firstName":"John","bodyArts":"[{\"type\":\"dragon\",\"location\":\"arm\",\"inheritance-\":\"Test\Person\Tattoo\"}]"}'
 // as you can see id is exported as string even if it is defined a integer
 ```
 ## flagValuesAsUpdated
@@ -917,12 +946,12 @@ Define if imported values will be flagged as updated.
 ```PHP
 $stdInterfacer = new StdObjectInterfacer();
 
-$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
+$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","inheritance-":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, $model);
 echo $person->isUpdatedValue('firstName'); // output true
 echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output true
 
-$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
+$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","inheritance-":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, $model, [Interfacer::FLAG_VALUES_AS_UPDATED => false]);
 echo $person->isUpdatedValue('firstName'); // output false
 echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // output false
@@ -930,7 +959,6 @@ echo $person->getValue('bodyArts')->getValue(0)->isUpdatedValue('type'); // outp
 ## flagObjectAsLoaded
 #### Summary
 Define if imported object will be flagged as loaded.  
-In fact the real name of this preference in source code is `flagObjectAsUpdated` but this is a mistake, it will be updated in new version. If you use constant you don't have to take care of it.
 #### Description
 |||
 | :--- | :--- |
@@ -942,12 +970,12 @@ In fact the real name of this preference in source code is `flagObjectAsUpdated`
 ```PHP
 $stdInterfacer = new StdObjectInterfacer();
 
-$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
+$stdObject = json_decode('{"id":1,"firstName":"John","bodyArts":[{"type":"dragon","location":"arm","inheritance-":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, $model);
 echo $person->isLoaded(); // output true
 echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
 
-$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","__inheritance__":"Test\Person\Tattoo"}]}');
+$stdObject = json_decode('{"id":2,"firstName":"Jane","bodyArts":[{"type":"dragon","location":"arm","inheritance-":"Test\Person\Tattoo"}]}');
 $person = $stdInterfacer->import($stdObject, $model, [Interfacer::FLAG_OBJECT_AS_LOADED => false]);
 echo $person->isLoaded(); // output false
 echo $person->getValue('bodyArts')->getValue(0)->isLoaded(); // output true
@@ -1060,7 +1088,7 @@ $stdInterfacer = new StdObjectInterfacer();
 // tattoo with id '1' is referenced and father has main model
 // so it works
 $stdObject = json_decode('{
-    "bodyArts":[{"id":"1","__inheritance__":"Test\\\\Person\\\\Tattoo"}], 
+    "bodyArts":[{"id":"1","inheritance-":"Test\\\\Person\\\\Tattoo"}], 
     "foreignTattoo":1,
     "mother":2
 }');
@@ -1102,7 +1130,7 @@ Import Exception is formatted to permit to know what kind of error is detected o
 Example : we try to import a person with `boolean` value on a tattoo `type` property instead of `string` value.
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
-$stdOject = json_decode('{"id":1,"bodyArts":[{"type":true,"__inheritance__":"Test\\\\Person\\\\Tattoo"}]}');
+$stdOject = json_decode('{"id":1,"bodyArts":[{"type":true,"inheritance-":"Test\\\\Person\\\\Tattoo"}]}');
 
 $stdInterfacer = new StdObjectInterfacer();
 
