@@ -424,7 +424,7 @@ DELETE http://localhost:8000/api/comhon/man/12
 204 No Content
 ```
 # Specific URIs
-There are existing specific URIs that we will explain.
+There are existing specific URIs that we will explained.
 ## Patterns
 If you have defined [patterns](https://github.com/comhon-project/comhon/wiki/Configuration#regexlist), you may retrieve them.
 ```
