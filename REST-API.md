@@ -442,7 +442,7 @@ Content-Type: application/json
 }
 ```
 # Media type
-There are two available media types.
+There are three available media types.
 | format | media type |
 | :---: | :---: |
 | XML | application/xml |
