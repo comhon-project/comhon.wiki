@@ -36,7 +36,7 @@
 1. [Manifest Person example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example)
 
 # Manifest description
-A Manifest permit to describe a concept by listing its properties. Manifests can be defined in XML or JSON format. for each example we will illustrate XML and JSON format.  
+A Manifest permit to describe a concept by listing its properties. Manifests may be defined in XML, JSON or YAML format. For each example we will illustrate XML, JSON format. YAML is quite same as JSON, we will only write an complete example at the end.  
 To explain what is a Manifest we will build a manifest that describe a `person` as example. 
 
 ## Version
@@ -79,8 +79,8 @@ Properties are listed in `properties` node.
 }
 ```
 ### Basic property
-A property must ave at least `name` and `__inheritance__` attributes. `__inheritance__` value determine the type of property (a string, an object, an array...).  
-Available `__inheritance__` values are : 
+A property must ave at least `name` and `inheritance-` attributes. `inheritance-` value determine the type of property (a string, an object, an array...).  
+Available `inheritance-` values are : 
 * `Comhon\Manifest\Property\String` for string properties
 * `Comhon\Manifest\Property\Integer` for integer properties
 * `Comhon\Manifest\Property\Index` for index properties (integer value supperior than 0)
@@ -94,8 +94,8 @@ Available `__inheritance__` values are :
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="birthDate" __inheritance__="Comhon\Manifest\Property\DateTime"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="birthDate" inheritance-="Comhon\Manifest\Property\DateTime"/>
     </properties>
 </manifest>
 ```
@@ -106,11 +106,11 @@ Available `__inheritance__` values are :
     "properties": [
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         }
         {
             "name": "birthDate",
-            "__inheritance__": "Comhon\\Manifest\\Property\\DateTime"
+            "inheritance-": "Comhon\\Manifest\\Property\\DateTime"
         }
     ]
 }
@@ -122,7 +122,7 @@ To define a property as id property, you just have to add an attribute `is_id` (
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="id" __inheritance__="Comhon\Manifest\Property\Integer" is_id="1"/>
+        <property name="id" inheritance-="Comhon\Manifest\Property\Integer" is_id="1"/>
     </properties>
 </manifest>
 ```
@@ -133,7 +133,7 @@ To define a property as id property, you just have to add an attribute `is_id` (
     "properties": [
         {
             "name": "id",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Integer",
+            "inheritance-": "Comhon\\Manifest\\Property\\Integer",
             "is_id": true
         }
     ]
@@ -145,7 +145,7 @@ For example, a person may have a `home`. And a `home` would be described by a ma
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="home" model="\Test\House" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="home" model="\Test\House" inheritance-="Comhon\Manifest\Property\Object"/>
     </properties>
 </manifest>
 ```
@@ -157,7 +157,7 @@ For example, a person may have a `home`. And a `home` would be described by a ma
         {
             "name": "home",
             "model": "\\Test\\House",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         }
     ]
 }
@@ -169,7 +169,7 @@ Often a foreign value is serialized in a different place, for example if we stor
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="home" model="\Test\House" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="home" model="\Test\House" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
     </properties>
 </manifest>
 ```
@@ -182,7 +182,7 @@ Often a foreign value is serialized in a different place, for example if we stor
             "name": "home",
             "model": "\\Test\\House",
             "is_foreign": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         }
     ]
 }
@@ -194,8 +194,8 @@ so we can define an array property to store these names.
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="middleNames" __inheritance__="Comhon\Manifest\Property\Array">
-            <values name="middleName" __inheritance__="Comhon\Manifest\Value\String"/>
+        <property name="middleNames" inheritance-="Comhon\Manifest\Property\Array">
+            <values name="middleName" inheritance-="Comhon\Manifest\Value\String"/>
         </property>
     </properties>
 </manifest>
@@ -207,24 +207,24 @@ so we can define an array property to store these names.
     "properties": [
         {
             "name": "middleNames",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "middleName",
-                "__inheritance__": "Comhon\\Manifest\\Value\\String"
+                "inheritance-": "Comhon\\Manifest\\Value\\String"
             }
         }
     ]
 }
 ```
-The `values` node describe what array may contain. this node is like a property node but may be found only in arrays. each properties `__inheritance__` are available for `values` except aggregation, but the namespace is different and must be `Comhon\\Manifest\\Value`.  
+The `values` node describe what array may contain. this node is like a property node but may be found only in arrays. each properties `inheritance-` are available for `values` except aggregation, but the namespace is different and must be `Comhon\\Manifest\\Value`.  
 The `name` attribute is the name of an element (basically it's the singular of property name).  
 
 By default, an array property describes an indexed array, but you can define an associative array by adding `is_associative` attribute.
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="middleNames" __inheritance__="Comhon\Manifest\Property\Array" is_associative="1">
-            <values name="middleName" __inheritance__="Comhon\Manifest\Value\String"/>
+        <property name="middleNames" inheritance-="Comhon\Manifest\Property\Array" is_associative="1">
+            <values name="middleName" inheritance-="Comhon\Manifest\Value\String"/>
         </property>
     </properties>
 </manifest>
@@ -236,11 +236,11 @@ By default, an array property describes an indexed array, but you can define an 
     "properties": [
         {
             "name": "middleNames",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "is_associative": true,
             "values": {
                 "name": "middleName",
-                "__inheritance__": "Comhon\\Manifest\\Value\\String"
+                "inheritance-": "Comhon\\Manifest\\Value\\String"
             }
         }
     ]
@@ -254,11 +254,11 @@ The other way to do is to define an `aggregation`. An aggregation is usually use
 
 In aggregation property the model used in `values` node must have a reference to "parent" model to know how to link models (for example model `Test\House` should have a property `owner` with model `Test\Person`). The link must be described in aggregation property under node `aggregations` (actually link might be defined on several properties, see `children` property in manifest [example](https://github.com/comhon-project/comhon/wiki/Manifest#manifest-person-example)).  
 
-In aggregation property, the value is necessarily a foreign object, so no need to specify `__inheritance__` and `is_foreign`.
+In aggregation property, the value is necessarily a foreign object, so no need to specify `inheritance-` and `is_foreign`.
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="homes" __inheritance__="Comhon\Manifest\Property\Aggregation">
+        <property name="homes" inheritance-="Comhon\Manifest\Property\Aggregation">
             <values name="home" model="Test\House"/>
             <aggregations>
                 <aggregation>owner</aggregation>
@@ -270,8 +270,8 @@ In aggregation property, the value is necessarily a foreign object, so no need t
 ```XML
 <manifest version="3.0" name="Test\House">
     <properties>
-        <property name="id" is_id="1" __inheritance__="Comhon\Manifest\Property\Integer"/>
-        <property name="owner" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="id" is_id="1" inheritance-="Comhon\Manifest\Property\Integer"/>
+        <property name="owner" model="\Test\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
         ...
     </properties>
 </manifest>
@@ -290,7 +290,7 @@ In aggregation property, the value is necessarily a foreign object, so no need t
             "aggregations": [
                 "owner"
             ],
-            "__inheritance__": "Comhon\\Manifest\\Property\\Aggregation"
+            "inheritance-": "Comhon\\Manifest\\Property\\Aggregation"
         }
     ]
 }
@@ -303,13 +303,13 @@ In aggregation property, the value is necessarily a foreign object, so no need t
         {
             "name": "id",
             "is_id": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Integer"
+            "inheritance-": "Comhon\\Manifest\\Property\\Integer"
         }
         {
             "name": "owner",
             "model": "\\Test\\Person",
             "is_foreign": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         }
     ]
 }
@@ -320,7 +320,7 @@ For example if we store `Test\Person` objects in SQL table, the id column could 
 ```XML
 <manifest version="3.0" name="Test\Person">
   <properties>
-    <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
+    <property name="id" is_id="1" auto="incremental" inheritance-="Comhon\Manifest\Property\Index"/>
   </properties>
 </manifest>
 ```
@@ -333,7 +333,7 @@ For example if we store `Test\Person` objects in SQL table, the id column could 
             "name": "id",
             "is_id": true,
             "auto": "incremental",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Index"
+            "inheritance-": "Comhon\\Manifest\\Property\\Index"
         }
     ]
 }
@@ -343,7 +343,7 @@ A default value is automatically set when instanciating object. To define a defa
 ```XML
 <manifest>
     <properties>
-        <property name="myDateTime" default="2016-11-13T20:04:05+01:00" __inheritance__="Comhon\Manifest\Property\DateTime"/>
+        <property name="myDateTime" default="2016-11-13T20:04:05+01:00" inheritance-="Comhon\Manifest\Property\DateTime"/>
     </properties>
 </manifest>
 ```
@@ -353,7 +353,7 @@ A default value is automatically set when instanciating object. To define a defa
         {
             "name": "myDateTime",
             "default": "2016-11-13T20:04:05+01:00",
-            "__inheritance__": "Comhon\\Manifest\\Property\\DateTime"
+            "inheritance-": "Comhon\\Manifest\\Property\\DateTime"
         }
     ]
 }
@@ -364,7 +364,7 @@ Even if a property is required, it can be set as null, so if you want a required
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" is_required="1"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String" is_required="1"/>
     </properties>
 </manifest>
 ```
@@ -375,7 +375,7 @@ Even if a property is required, it can be set as null, so if you want a required
     "properties": [
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "is_required": true
         }
     ]
@@ -386,9 +386,9 @@ A property may depends on another one (other several). In other words, a propert
 ```XML
 <manifest>
     <properties>
-        <property name="first_property" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="second_property" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="third_property" __inheritance__="Comhon\Manifest\Property\String">
+        <property name="first_property" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="second_property" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="third_property" inheritance-="Comhon\Manifest\Property\String">
             <depends>
                 <property>first_property</property>
                 <property>second_property</property>
@@ -402,11 +402,11 @@ A property may depends on another one (other several). In other words, a propert
     "properties": [
         {
             "name": "first_property",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
         {
             "name": "second_property",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
         {
             "name": "third_property",
@@ -414,7 +414,7 @@ A property may depends on another one (other several). In other words, a propert
                 "first_property",
                 "second_property"
             ],
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
     ]
 }
@@ -424,9 +424,9 @@ A conflict between two properties means that they can't be set in same time. To 
 ```XML
 <manifest>
     <properties>
-        <property name="first_property" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="second_property" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="third_property" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="first_property" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="second_property" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="third_property" inheritance-="Comhon\Manifest\Property\String"/>
         </property>
     </properties>
     <conflicts>
@@ -446,15 +446,15 @@ A conflict between two properties means that they can't be set in same time. To 
     "properties": [
         {
             "name": "first_property",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
         {
             "name": "second_property",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
         {
             "name": "third_property",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
     ],
     "conflicts": [
@@ -481,7 +481,7 @@ We want to have a property `gender` and this property can have only 2 values : m
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="gender" __inheritance__="Comhon\Manifest\Property\String">
+        <property name="gender" inheritance-="Comhon\Manifest\Property\String">
             <enum>
                 <value>male</value>
                 <value>female</value>
@@ -497,7 +497,7 @@ We want to have a property `gender` and this property can have only 2 values : m
     "properties": [
         {
             "name": "gender",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "enum": [
                 "male",
                 "female"
@@ -521,7 +521,7 @@ To define an interval, we use mathematic notation :
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="age" __inheritance__="Comhon\Manifest\Property\Integer" interval="[0,130]"/>
+        <property name="age" inheritance-="Comhon\Manifest\Property\Integer" interval="[0,130]"/>
     </properties>
 </manifest>
 ```
@@ -532,7 +532,7 @@ To define an interval, we use mathematic notation :
     "properties": [
         {
             "name": "age",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Integer",
+            "inheritance-": "Comhon\\Manifest\\Property\\Integer",
             "interval": "[0,130]"
         }
     ]
@@ -546,9 +546,9 @@ Earlier we have defined properties `firstName` and `middleNames` with type strin
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" pattern="name"/>
-        <property name="middleNames" __inheritance__="Comhon\Manifest\Property\Array">
-            <values name="middleName" pattern="name" __inheritance__="Comhon\Manifest\Value\String"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String" pattern="name"/>
+        <property name="middleNames" inheritance-="Comhon\Manifest\Property\Array">
+            <values name="middleName" pattern="name" inheritance-="Comhon\Manifest\Value\String"/>
         </property>
     </properties>
 </manifest>
@@ -560,15 +560,15 @@ Earlier we have defined properties `firstName` and `middleNames` with type strin
     "properties": [
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "pattern": "name"
         },
         {
             "name": "middleNames",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "middleName",
-                "__inheritance__": "Comhon\\Manifest\\Value\\String",
+                "inheritance-": "Comhon\\Manifest\\Value\\String",
                 "pattern": "name"
             }
         }
@@ -595,7 +595,7 @@ Regular expression is the same restriction than Pattern but instead of put a nam
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" regex="/^[a-zA-Z0-9_-]*$/"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String" regex="/^[a-zA-Z0-9_-]*$/"/>
     </properties>
 </manifest>
 ```
@@ -606,7 +606,7 @@ Regular expression is the same restriction than Pattern but instead of put a nam
     "properties": [
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "regex": "/^[a-zA-Z0-9_-]*$/"
         }
     ]
@@ -622,7 +622,7 @@ We can define a range for string length by adding restriction `length`. Length f
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="name" __inheritance__="Comhon\Manifest\Property\String" length="[2,20]"/>
+        <property name="name" inheritance-="Comhon\Manifest\Property\String" length="[2,20]"/>
     </properties>
 </manifest>
 ```
@@ -633,7 +633,7 @@ We can define a range for string length by adding restriction `length`. Length f
     "properties": [
         {
             "name": "name",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "length": "[2,20]"
         }
     ]
@@ -647,8 +647,8 @@ We can define a range for array size by adding restriction `size`. Size follow s
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="middleNames" __inheritance__="Comhon\Manifest\Property\Array" size="[0,3]">
-            <values name="middleName" __inheritance__="Comhon\Manifest\Value\String" length="[2,20]"/>
+        <property name="middleNames" inheritance-="Comhon\Manifest\Property\Array" size="[0,3]">
+            <values name="middleName" inheritance-="Comhon\Manifest\Value\String" length="[2,20]"/>
         </property>
     </properties>
 </manifest>
@@ -660,10 +660,10 @@ We can define a range for array size by adding restriction `size`. Size follow s
     "properties": [
         {
             "name": "middleNames",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "middleName",
-                "__inheritance__": "Comhon\\Manifest\\Value\\String",
+                "inheritance-": "Comhon\\Manifest\\Value\\String",
                 "length": "[2,20]"
             },
             "size": "[0,3]"
@@ -679,9 +679,9 @@ We can define properties and array values as not null by adding restriction `not
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" not_null="1"/>
-        <property name="middleNames" __inheritance__="Comhon\Manifest\Property\Array" not_null="1">
-            <values name="middleName" __inheritance__="Comhon\Manifest\Value\String" not_null="1"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String" not_null="1"/>
+        <property name="middleNames" inheritance-="Comhon\Manifest\Property\Array" not_null="1">
+            <values name="middleName" inheritance-="Comhon\Manifest\Value\String" not_null="1"/>
         </property>
     </properties>
 </manifest>
@@ -693,15 +693,15 @@ We can define properties and array values as not null by adding restriction `not
     "properties": [
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "not_null": true
         },
         {
             "name": "middleNames",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "middleName",
-                "__inheritance__": "Comhon\\Manifest\\Value\\String",
+                "inheritance-": "Comhon\\Manifest\\Value\\String",
                 "not_null": true
             },
             "not_null": true
@@ -719,9 +719,9 @@ We can define properties and array values as not empty by adding restriction `no
 ```XML
 <manifest version="3.0" name="Test\Person">
     <properties>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String" not_empty="1"/>
-        <property name="middleNames" __inheritance__="Comhon\Manifest\Property\Array" not_empty="1">
-            <values name="middleName" __inheritance__="Comhon\Manifest\Value\String" not_empty="1"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String" not_empty="1"/>
+        <property name="middleNames" inheritance-="Comhon\Manifest\Property\Array" not_empty="1">
+            <values name="middleName" inheritance-="Comhon\Manifest\Value\String" not_empty="1"/>
         </property>
     </properties>
 </manifest>
@@ -733,15 +733,15 @@ We can define properties and array values as not empty by adding restriction `no
     "properties": [
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "not_empty": true
         },
         {
             "name": "middleNames",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "middleName",
-                "__inheritance__": "Comhon\\Manifest\\Value\\String",
+                "inheritance-": "Comhon\\Manifest\\Value\\String",
                 "not_empty": true
             },
             "not_empty": true
@@ -757,7 +757,7 @@ We can define restriction `is_model_name`. This restriction may be defined if pr
 ```XML
 <manifest>
     <properties>
-        <property name="my_value" __inheritance__="Comhon\Manifest\Property\String" is_model_name="1"/>
+        <property name="my_value" inheritance-="Comhon\Manifest\Property\String" is_model_name="1"/>
     </properties>
 </manifest>
 ```
@@ -766,7 +766,7 @@ We can define restriction `is_model_name`. This restriction may be defined if pr
     "properties": [
         {
             "name": "my_value",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String",
+            "inheritance-": "Comhon\\Manifest\\Property\\String",
             "is_model_name": true
         }
     ]
@@ -782,24 +782,24 @@ A local manifest follow exactly the same structure as a manifest except that it 
     <types>
         <type name="Tattoo">
             <properties>
-                <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
-                <property name="location" __inheritance__="Comhon\Manifest\Property\String"/>
-                <property name="tattooArtist" is_foreign="1" model="\Test\Person" __inheritance__="Comhon\Manifest\Property\Object"/>
+                <property name="type" inheritance-="Comhon\Manifest\Property\String"/>
+                <property name="location" inheritance-="Comhon\Manifest\Property\String"/>
+                <property name="tattooArtist" is_foreign="1" model="\Test\Person" inheritance-="Comhon\Manifest\Property\Object"/>
             </properties>
 	</type>
         <!-- a local property type can contain another one -->
         <type name="Example">
             <properties>
-                <property name="tattoo" model="Tattoo" __inheritance__="Comhon\Manifest\Property\Object"/>
-                <property name="a_name" __inheritance__="Comhon\Manifest\Property\String"/>
+                <property name="tattoo" model="Tattoo" inheritance-="Comhon\Manifest\Property\Object"/>
+                <property name="a_name" inheritance-="Comhon\Manifest\Property\String"/>
             </properties>
         </type>
     </types>
     <properties>
-        <property name="tattoos" __inheritance__="Comhon\Manifest\Property\Array">
-            <values name="tattoo" model="Tattoo" __inheritance__="Comhon\Manifest\Value\Object"/>
+        <property name="tattoos" inheritance-="Comhon\Manifest\Property\Array">
+            <values name="tattoo" model="Tattoo" inheritance-="Comhon\Manifest\Value\Object"/>
         </property>
-        <property name="example" model="Example" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="example" model="Example" inheritance-="Comhon\Manifest\Property\Object"/>
     </properties>
 </manifest>
 ```
@@ -813,17 +813,17 @@ A local manifest follow exactly the same structure as a manifest except that it 
             "properties": [
                 {
                     "name": "type",
-                    "__inheritance__": "Comhon\\Manifest\\Property\\String"
+                    "inheritance-": "Comhon\\Manifest\\Property\\String"
                 },
                 {
                     "name": "location",
-                    "__inheritance__": "Comhon\\Manifest\\Property\\String"
+                    "inheritance-": "Comhon\\Manifest\\Property\\String"
                 },
                 {
                     "name": "tattooArtist",
                     "model": "\\Test\\Person",
                     "is_foreign": true,
-                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+                    "inheritance-": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         }
@@ -831,11 +831,11 @@ A local manifest follow exactly the same structure as a manifest except that it 
     "properties": [
         {
             "name": "tattoos",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "tattoo",
                 "model": "Tattoo",
-                "__inheritance__": "Comhon\\Manifest\\Value\\Object"
+                "inheritance-": "Comhon\\Manifest\\Value\\Object"
             }
         }
     ]
@@ -860,7 +860,7 @@ Before we have defined a property `gender` with an enumeration, but another way 
         <type>\Test\Person</type>
     </extends>
     <properties>
-        <property name="pregnant" __inheritance__="Comhon\Manifest\Property\Boolean">
+        <property name="pregnant" inheritance-="Comhon\Manifest\Property\Boolean">
     </properties>
 </manifest>
 ```
@@ -872,7 +872,7 @@ Before we have defined a property `gender` with an enumeration, but another way 
     "properties": [
         {
             "name": "pregnant",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Boolean"
+            "inheritance-": "Comhon\\Manifest\\Property\\Boolean"
         }
     ]
 }
@@ -883,8 +883,8 @@ Before we have defined a property `tattoos` but we can add a property `piercings
     <types>
         <type name="BodyArt">
             <properties>
-                <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
-                <property name="location" __inheritance__="Comhon\Manifest\Property\String"/>
+                <property name="type" inheritance-="Comhon\Manifest\Property\String"/>
+                <property name="location" inheritance-="Comhon\Manifest\Property\String"/>
             </properties>
         </type>
         <type name="Tattoo">
@@ -892,7 +892,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property name="tattooArtist" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+                <property name="tattooArtist" model="\Test\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
         <type name="Piercing">
@@ -900,7 +900,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property name="piercer" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+                <property name="piercer" model="\Test\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
     </types>
@@ -917,11 +917,11 @@ Before we have defined a property `tattoos` but we can add a property `piercings
             "properties": [
                 {
                     "name": "type",
-                    "__inheritance__": "Comhon\\Manifest\\Property\\String"
+                    "inheritance-": "Comhon\\Manifest\\Property\\String"
                 },
                 {
                     "name": "location",
-                    "__inheritance__": "Comhon\\Manifest\\Property\\String"
+                    "inheritance-": "Comhon\\Manifest\\Property\\String"
                 }
             ]
         },
@@ -933,7 +933,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                     "name": "tattooArtist",
                     "model": "\\Test\\Person",
                     "is_foreign": true,
-                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+                    "inheritance-": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         },
@@ -945,7 +945,7 @@ Before we have defined a property `tattoos` but we can add a property `piercings
                     "name": "piercer",
                     "model": "\\Test\\Person",
                     "is_foreign": true,
-                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+                    "inheritance-": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         }
@@ -1032,9 +1032,9 @@ To defined a property or an array value as isolated, you have to set `is_isolate
 ```XML
 <manifest>
     <properties>
-        <property name="my_obj" model="\Test\Object"  is_isolated="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="my_objs" __inheritance__="Comhon\Manifest\Property\Array">
-            <values name="my_obj_bis" model="\Test\ObjectBis" is_isolated="1" __inheritance__="Comhon\Manifest\Value\Object"/>
+        <property name="my_obj" model="\Test\Object"  is_isolated="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="my_objs" inheritance-="Comhon\Manifest\Property\Array">
+            <values name="my_obj_bis" model="\Test\ObjectBis" is_isolated="1" inheritance-="Comhon\Manifest\Value\Object"/>
         </property>
     </properties>
 </manifest>
@@ -1046,16 +1046,16 @@ To defined a property or an array value as isolated, you have to set `is_isolate
             "name": "my_obj",
             "model": "\\Test\\Object",
             "is_isolated": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "my_objs",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array",
+            "inheritance-": "Comhon\\Manifest\\Property\\Array",
             "values": {
                 "name": "my_obj_bis",
                 "model": "\\Test\\ObjectBis",
                 "is_isolated": true,
-                "__inheritance__": "Comhon\\Manifest\\Value\\Object"
+                "inheritance-": "Comhon\\Manifest\\Value\\Object"
             }
         }
     ]
@@ -1105,7 +1105,7 @@ For example we suppose that model `Person` namespace is prefixed by `Test` and i
     <!-- ... -->
 </type>
 <!-- ... -->
-<property name="tattoo" model="\Test\Person\Tattoo" __inheritance__="Comhon\Manifest\Property\Object"/>
+<property name="tattoo" model="\Test\Person\Tattoo" inheritance-="Comhon\Manifest\Property\Object"/>
 ```
 is equivalent to 
 ```XML
@@ -1116,7 +1116,7 @@ is equivalent to
     <!-- ... -->
 </type>
 <!-- ... -->
-<property name="tattoo" model="Tattoo" __inheritance__="Comhon\Manifest\Property\Object"/>
+<property name="tattoo" model="Tattoo" inheritance-="Comhon\Manifest\Property\Object"/>
 ```
 
 In PHP sources you have to always use fully qualified name and you have to omit first backslash : 
@@ -1170,8 +1170,8 @@ or
     <types>
         <type name="BodyArt">
             <properties>
-                <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
-                <property name="location" __inheritance__="Comhon\Manifest\Property\String"/>
+                <property name="type" inheritance-="Comhon\Manifest\Property\String"/>
+                <property name="location" inheritance-="Comhon\Manifest\Property\String"/>
             </properties>
         </type>
         <type name="Tattoo">
@@ -1179,7 +1179,7 @@ or
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property name="tattooArtist" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+                <property name="tattooArtist" model="\Test\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
         <type name="Piercing">
@@ -1187,34 +1187,34 @@ or
                 <type>BodyArt</type>
             </extends>
             <properties>
-                <property name="piercer" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+                <property name="piercer" model="\Test\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
             </properties>
         </type>
     </types>
     <properties>
-        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
-        <property name="firstName" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="lastName" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="birthDate" __inheritance__="Comhon\Manifest\Property\DateTime"/>
-        <property name="birthPlace" model="\Test\Place" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="bestFriend" model="\Test\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="father" model="\Test\Person\Man" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="mother" model="\Test\Person\Woman" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="children" __inheritance__="Comhon\Manifest\Property\Aggregation">
+        <property name="id" is_id="1" auto="incremental" inheritance-="Comhon\Manifest\Property\Index"/>
+        <property name="firstName" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="lastName" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="birthDate" inheritance-="Comhon\Manifest\Property\DateTime"/>
+        <property name="birthPlace" model="\Test\Place" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="bestFriend" model="\Test\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="father" model="\Test\Person\Man" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="mother" model="\Test\Person\Woman" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="children" inheritance-="Comhon\Manifest\Property\Aggregation">
             <values model="\Test\Person" name="child"/>
             <aggregations>
                 <property>mother</property>
                 <property>father</property>
             </aggregations>
         </property>
-        <property name="homes" __inheritance__="Comhon\Manifest\Property\Aggregation">
+        <property name="homes" inheritance-="Comhon\Manifest\Property\Aggregation">
             <values name="home" model="\Test\House"/>
             <aggregations>
                 <property>owner</property>
             </aggregations>
         </property>
-        <property name="bodyArts" __inheritance__="Comhon\Manifest\Property\Array">
-            <values name="bodyArt" model="BodyArt" __inheritance__="Comhon\Manifest\Value\Object"/>
+        <property name="bodyArts" inheritance-="Comhon\Manifest\Property\Array">
+            <values name="bodyArt" model="BodyArt" inheritance-="Comhon\Manifest\Value\Object"/>
         </property>
     </properties>
 </manifest>
@@ -1229,11 +1229,11 @@ or
             "properties": [
                 {
                     "name": "type",
-                    "__inheritance__": "Comhon\\Manifest\\Property\\String"
+                    "inheritance-": "Comhon\\Manifest\\Property\\String"
                 },
                 {
                     "name": "location",
-                    "__inheritance__": "Comhon\\Manifest\\Property\\String"
+                    "inheritance-": "Comhon\\Manifest\\Property\\String"
                 }
             ]
         },
@@ -1247,7 +1247,7 @@ or
                     "name": "tattooArtist",
                     "model": "\\Test\\Person",
                     "is_foreign": true,
-                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+                    "inheritance-": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         },
@@ -1261,7 +1261,7 @@ or
                     "name": "piercer",
                     "model": "\\Test\\Person",
                     "is_foreign": true,
-                    "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+                    "inheritance-": "Comhon\\Manifest\\Property\\Object"
                 }
             ]
         }
@@ -1271,43 +1271,43 @@ or
             "name": "id",
             "is_id": true,
             "auto": "incremental",
-            "__inheritance__": "Comhon\\Manifest\\Property\\Index"
+            "inheritance-": "Comhon\\Manifest\\Property\\Index"
         },
         {
             "name": "firstName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
         {
             "name": "lastName",
-            "__inheritance__": "Comhon\\Manifest\\Property\\String"
+            "inheritance-": "Comhon\\Manifest\\Property\\String"
         },
         {
             "name": "birthDate",
-            "__inheritance__": "Comhon\\Manifest\\Property\\DateTime"
+            "inheritance-": "Comhon\\Manifest\\Property\\DateTime"
         },
         {
             "name": "birthPlace",
             "model": "\\Test\\Place",
             "is_foreign": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "bestFriend",
             "model": "\\Test\\Person",
             "is_foreign": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "father",
             "model": "\\Test\\Person\\Man",
             "is_foreign": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "mother",
             "model": "\\Test\\Person\\Woman",
             "is_foreign": true,
-            "__inheritance__": "Comhon\\Manifest\\Property\\Object"
+            "inheritance-": "Comhon\\Manifest\\Property\\Object"
         },
         {
             "name": "children",
@@ -1319,7 +1319,7 @@ or
                 "mother",
                 "father"
             ],
-            "__inheritance__": "Comhon\\Manifest\\Property\\Aggregation"
+            "inheritance-": "Comhon\\Manifest\\Property\\Aggregation"
         },
         {
             "name": "homes",
@@ -1330,17 +1330,111 @@ or
             "aggregations": [
                 "owner"
             ],
-            "__inheritance__": "Comhon\\Manifest\\Property\\Aggregation"
+            "inheritance-": "Comhon\\Manifest\\Property\\Aggregation"
         },
         {
             "name": "bodyArts",
             "values": {
                 "name": "bodyArt",
                 "model": "BodyArt",
-                "__inheritance__": "Comhon\\Manifest\\Value\\Object"
+                "inheritance-": "Comhon\\Manifest\\Value\\Object"
             },
-            "__inheritance__": "Comhon\\Manifest\\Property\\Array"
+            "inheritance-": "Comhon\\Manifest\\Property\\Array"
         }
     ]
 }
+```
+```YAML
+name: Test\Person
+version: '3.0'
+types:
+    -
+        name: BodyArt
+        properties:
+            -
+                name: type
+                inheritance-: Comhon\Manifest\Property\String
+            -
+                name: location
+                inheritance-: Comhon\Manifest\Property\String
+    -
+        name: Tattoo
+        extends:
+            - BodyArt
+        properties:
+            -
+                name: tattooArtist
+                model: \Test\Person
+                is_foreign: true
+                inheritance-: Comhon\Manifest\Property\Object
+    -
+        name: Piercing
+        extends:
+            - BodyArt
+        properties:
+            -
+                name: piercer
+                model: \Test\Person
+                is_foreign: true
+                inheritance-: Comhon\Manifest\Property\Object
+properties:
+    -
+        name: id
+        is_id: true
+        auto: incremental
+        inheritance-: Comhon\Manifest\Property\Index
+    -
+        name: firstName
+        inheritance-: Comhon\Manifest\Property\String
+    -
+        name: lastName
+        inheritance-: Comhon\Manifest\Property\String
+    -
+        name: birthDate
+        inheritance-: Comhon\Manifest\Property\DateTime
+    -
+        name: birthPlace
+        model: \Test\Place
+        is_foreign: true
+        inheritance-: Comhon\Manifest\Property\Object
+    -
+        name: bestFriend
+        model: \Test\Person
+        is_foreign: true
+        inheritance-: Comhon\Manifest\Property\Object
+    -
+        name: father
+        model: \Test\Person\Man
+        is_foreign: true
+        inheritance-: Comhon\Manifest\Property\Object
+    -
+        name: mother
+        model: \Test\Person\Woman
+        is_foreign: true
+        inheritance-: Comhon\Manifest\Property\Object
+    -
+        name: children
+        values:
+            name: child
+            model: \Test\Person
+        aggregations:
+            - mother
+            - father
+        inheritance-: Comhon\Manifest\Property\Aggregation
+    -
+        name: homes
+        values:
+            name: home
+            model: \Test\House
+        aggregations:
+            - owner
+        inheritance-: Comhon\Manifest\Property\Aggregation
+    -
+        name: bodyArts
+        values:
+            name: bodyArt
+            model: BodyArt
+            inheritance-: Comhon\Manifest\Value\Object
+        inheritance-: Comhon\Manifest\Property\Array
+
 ```
