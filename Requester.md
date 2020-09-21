@@ -25,21 +25,21 @@ To have a better comprehension we will define some manifest and serialized objec
 ```XML
 <root name="Sample\Person" is_abstract="1" version="3.0">
     <properties>
-        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
-        <property name="firstName" not_null="1" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="lastName" not_null="1" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="birthDate" not_null="1" __inheritance__="Comhon\Manifest\Property\DateTime"/>
-        <property name="birthPlace" model="\Sample\Place" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="father" model="\Sample\Person\Man" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="mother" model="\Sample\Person\Woman" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
-        <property name="children" __inheritance__="Comhon\Manifest\Property\Aggregation">
+        <property name="id" is_id="1" auto="incremental" inheritance-="Comhon\Manifest\Property\Index"/>
+        <property name="firstName" not_null="1" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="lastName" not_null="1" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="birthDate" not_null="1" inheritance-="Comhon\Manifest\Property\DateTime"/>
+        <property name="birthPlace" model="\Sample\Place" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="father" model="\Sample\Person\Man" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="mother" model="\Sample\Person\Woman" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
+        <property name="children" inheritance-="Comhon\Manifest\Property\Aggregation">
             <values name="child" model="\Sample\Person"/>
             <aggregations>
                 <aggregation>mother</aggregation>
                 <aggregation>father</aggregation>
             </aggregations>
         </property>
-        <property name="houses" __inheritance__="Comhon\Manifest\Property\Aggregation">
+        <property name="houses" inheritance-="Comhon\Manifest\Property\Aggregation">
             <values name="house" model="\Sample\House"/>
             <aggregations>
                 <aggregation>owner</aggregation>
@@ -52,15 +52,15 @@ To have a better comprehension we will define some manifest and serialized objec
 ```XML
 <root name="Sample\Person" version="3.0">
     <serialization inheritance_key="gender">
-        <foreign_settings id="person" __inheritance__="Comhon\SqlTable"/>
+        <foreign_settings id="person" inheritance-="Comhon\SqlTable"/>
     </serialization>
     <properties>
-        <firstName serialization_name="first_name"/>
-        <lastName serialization_name="last_name"/>
-        <birthDate serialization_name="birth_date"/>
-        <birthPlace serialization_name="birth_place_id"/>
-        <father serialization_name="father_id"/>
-        <mother serialization_name="mother_id"/>
+        <property property_name="firstName" serialization_name="first_name"/>
+        <property property_name="lastName" serialization_name="last_name"/>
+        <property property_name="birthDate" serialization_name="birth_date"/>
+        <property property_name="birthPlace" serialization_name="birth_place_id"/>
+        <property property_name="father" serialization_name="father_id"/>
+        <property property_name="mother" serialization_name="mother_id"/>
     </properties>
 </root>
 ```
@@ -117,10 +117,10 @@ See `Sample\Person` serialized object.
 ```XML
 <root name="Sample\House" version="3.0">
     <properties>
-        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
-        <property name="surface" __inheritance__="Comhon\Manifest\Property\Float"/>
-        <property name="garden" __inheritance__="Comhon\Manifest\Property\Boolean"/>
-        <property name="owner" model="\Sample\Person" is_foreign="1" __inheritance__="Comhon\Manifest\Property\Object"/>
+        <property name="id" is_id="1" auto="incremental" inheritance-="Comhon\Manifest\Property\Index"/>
+        <property name="surface" inheritance-="Comhon\Manifest\Property\Float"/>
+        <property name="garden" inheritance-="Comhon\Manifest\Property\Boolean"/>
+        <property name="owner" model="\Sample\Person" is_foreign="1" inheritance-="Comhon\Manifest\Property\Object"/>
     </properties>
 </root>
 ```
@@ -128,10 +128,10 @@ See `Sample\Person` serialized object.
 ```XML
 <root name="Sample\House" version="3.0">
     <serialization>
-        <foreign_settings id="house" __inheritance__="Comhon\SqlTable"/>
+        <foreign_settings id="house" inheritance-="Comhon\SqlTable"/>
     </serialization>
     <properties>
-        <owner serialization_name="owner_id"/>
+        <property property_name="owner" serialization_name="owner_id"/>
     </properties>
 </root>
 ```
@@ -147,11 +147,11 @@ See `Sample\Person` serialized object.
 ```XML
 <root name="Sample\Place" version="3.0">
     <properties>
-        <property name="id" is_id="1" auto="incremental" __inheritance__="Comhon\Manifest\Property\Index"/>
-        <property name="number" __inheritance__="Comhon\Manifest\Property\Integer"/>
-        <property name="type" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="name" __inheritance__="Comhon\Manifest\Property\String"/>
-        <property name="town" __inheritance__="Comhon\Manifest\Property\String"/>
+        <property name="id" is_id="1" auto="incremental" inheritance-="Comhon\Manifest\Property\Index"/>
+        <property name="number" inheritance-="Comhon\Manifest\Property\Integer"/>
+        <property name="type" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="name" inheritance-="Comhon\Manifest\Property\String"/>
+        <property name="town" inheritance-="Comhon\Manifest\Property\String"/>
     </properties>
 </root>
 ```
@@ -159,7 +159,7 @@ See `Sample\Person` serialized object.
 ```XML
 <root name="Sample\Place" version="3.0">
     <serialization>
-        <foreign_settings id="place" __inheritance__="Comhon\SqlTable"/>
+        <foreign_settings id="place" inheritance-="Comhon\SqlTable"/>
     </serialization>
 </root>
 ```
@@ -243,7 +243,7 @@ I want houses
                 4
             ],
             "type": "conjunction",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+            "inheritance-": "Comhon\\Logic\\Simple\\Clause"
         },
         {
             "id": 1,
@@ -252,7 +252,7 @@ I want houses
                 6
             ],
             "type": "disjunction",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+            "inheritance-": "Comhon\\Logic\\Simple\\Clause"
         },
         {
             "id": 2,
@@ -260,7 +260,7 @@ I want houses
             "property": "firstName",
             "operator": "IN",
             "values": ["marie","jane"],
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
         },
         {
             "id": 3,
@@ -268,7 +268,7 @@ I want houses
             "property": "name",
             "operator": "=",
             "value": "second street",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\String"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\String"
         },
         {
             "id": 4,
@@ -276,7 +276,7 @@ I want houses
             "property": "town",
             "operator": "=",
             "value": "New York",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\String"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\String"
         },
         {
             "id": 5,
@@ -284,7 +284,7 @@ I want houses
             "property": "surface",
             "operator": ">",
             "value": 90,
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Numeric\\Float"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\Numeric\\Float"
         },
         {
             "id": 6,
@@ -292,10 +292,10 @@ I want houses
             "property": "garden",
             "operator": "=",
             "value": true,
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Boolean"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\Boolean"
         }
     ],
-    "__inheritance__": "Comhon\\Request\\Intermediate"
+    "inheritance-": "Comhon\\Request\\Intermediate"
 }
 ```
 
@@ -336,7 +336,7 @@ In intermediate request, literal must have following properties :
 * `property`: the property name
 * `operator`: `=`,`<>`,`<`,`>`,`<=`,`>=`, `IN`, `NOT IN`
 * `value` or `values`: the filter value
-* `__inheritance__` : the formula's model name
+* `inheritance-` : the formula's model name
 
 ##### Clause
 A clause is a group of several literals and/or sub clauses, something like `WHERE ... ((foo = 'bar') AND (bar = 'foo'))`.  
@@ -345,7 +345,7 @@ A clause is a group of several literals and/or sub clauses, something like `WHER
 * `type`: it determine if elements in clause are linked by `AND` or `OR`
   * disjonction : `OR`
   * conjonction : `AND`
-* `__inheritance__` : the formula's model name
+* `inheritance-` : the formula's model name
 
 ##### Logical Form
 the logical form of previous request would be : `(a ∨ b) ∧ c ∧ d ∧ e`
@@ -375,7 +375,7 @@ I want persons
                 2
             ],
             "type": "conjunction",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+            "inheritance-": "Comhon\\Logic\\Simple\\Clause"
         },
         {
             "id": 1,
@@ -383,14 +383,14 @@ I want persons
             "property": "firstName",
             "operator": "IN",
             "values": ["Paul","john"],
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\Set\\String"
         },
         {
             "id": 2,
             "node": 0,
             "queue": ["children", "children"],
             "having": 0,
-            "__inheritance__": "Comhon\\Logic\\Simple\\Having"
+            "inheritance-": "Comhon\\Logic\\Simple\\Having"
         }
     ],
     "having_collection": [
@@ -401,22 +401,22 @@ I want persons
                 2
             ],
             "type": "conjunction",
-            "__inheritance__": "Comhon\\Logic\\Having\\Clause"
+            "inheritance-": "Comhon\\Logic\\Having\\Clause"
         },
         {
             "id": 1,
             "operator": ">=",
             "value": 2,
-            "__inheritance__": "Comhon\\Logic\\Having\\Literal\\Count"
+            "inheritance-": "Comhon\\Logic\\Having\\Literal\\Count"
         },
         {
             "id": 2,
             "operator": "<=",
             "value": 6,
-            "__inheritance__": "Comhon\\Logic\\Having\\Literal\\Count"
+            "inheritance-": "Comhon\\Logic\\Having\\Literal\\Count"
         }
     ],
-    "__inheritance__": "Comhon\\Request\\Intermediate"
+    "inheritance-": "Comhon\\Request\\Intermediate"
 }
 ```
 
@@ -431,7 +431,7 @@ Stringified `ComhonArray` :
         "birthPlace": 1,
         "father": null,
         "mother": null,
-        "__inheritance__": "Sample\\Person\\Man"
+        "inheritance-": "Sample\\Person\\Man"
     }
 ]
 ```
@@ -445,7 +445,7 @@ A literal having must have :
 * `node`: a reference to a model node in `models` list
 * `queue`: properties stack that begin from `node` model
 * `having`: a reference to a `having literal` or a `having clause` in `having_collection`.
-* `__inheritance__` : the formula's model name (one possible value : `Comhon\Logic\Simple\Having`)
+* `inheritance-` : the formula's model name (one possible value : `Comhon\Logic\Simple\Having`)
 
 ##### Queue
 A queue permit to know on which node you want to apply your having filter. The queue is a stack of properties name that begin from `node` model. In previous request example we start from the root model `Sample\Person` and we apply having filter on children of children of first person, in other words on grandchildren.
@@ -491,7 +491,7 @@ I want persons
                 2
             ],
             "type": "conjunction",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Clause"
+            "inheritance-": "Comhon\\Logic\\Simple\\Clause"
         },
         {
             "id": 1,
@@ -499,7 +499,7 @@ I want persons
             "property": "firstName",
             "operator": "=",
             "value": "walter",
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\String"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\String"
         },
         {
             "id": 2,
@@ -507,7 +507,7 @@ I want persons
             "property": "garden",
             "operator": "=",
             "value": false,
-            "__inheritance__": "Comhon\\Logic\\Simple\\Literal\\Boolean"
+            "inheritance-": "Comhon\\Logic\\Simple\\Literal\\Boolean"
         }
     ],
     "filter": 0,
@@ -531,7 +531,7 @@ I want persons
             }
         ]
     },
-    "__inheritance__": "Comhon\\Request\\Complex"
+    "inheritance-": "Comhon\\Request\\Complex"
 }
 ```
 
@@ -546,7 +546,7 @@ Stringified `ComhonArray` :
         "birthPlace": 1,
         "father": null,
         "mother": null,
-        "__inheritance__": "Sample\\Person\\Man"
+        "inheritance-": "Sample\\Person\\Man"
     }
 ]
 ```
@@ -592,7 +592,7 @@ Example : I want five persons maximum, from third person, order by their firstna
     "limit" : 5,
     "offset" : 3,
     "order" : [{"property":"firstName", "type":"ASC"}],
-    "__inheritance__": "Comhon\\Request\\Intermediate"
+    "inheritance-": "Comhon\\Request\\Intermediate"
 }
 ```
 ## Returned properties
@@ -604,7 +604,7 @@ Returned properties may be filtered.
         "model": "Sample\\Person"
     },
     "properties" : ["firstName", "birthPlace"],
-    "__inheritance__": "Comhon\\Request\\Complex"
+    "inheritance-": "Comhon\\Request\\Complex"
 }
 ```
 Returned objects will only contain `firstName`, `birthPlace` and `id` (identifiers are automatically added even if they don't are in list).
