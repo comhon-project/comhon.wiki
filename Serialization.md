@@ -27,7 +27,7 @@ A Serialization is attached to a model and permit to serialize/deserialize (save
 When it's done, you're able to serialize/deserialize objects. for more details see [Object serialization](https://github.com/comhon-project/comhon/wiki/Object-management#object-serialization) chapter. 
 
 # Serialization manifest
-Serializations manifests may be defined in XML or JSON format (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file). For each example we will illustrate XML and JSON format.  
+Serializations manifests may be defined in XML, JSON or YAML format (depends on manifest format defined in [Configuration](https://github.com/comhon-project/comhon/wiki/Configuration#list) file). For each example we will illustrate XML and JSON format. YAML is quite same as JSON, we will only write an complete example at the end.  
 ## Version
 In this file you have to specify the serialization manifest version to determine witch parser will be used to parse the document. There is currently two allowed version `2.0` and `3.0`. Only version `3.0` is documented.
 ```XML
@@ -245,13 +245,11 @@ Note that `inheritance_key` value must be an existing model name.
 \------------------------------------------------/
 ```
 ## Properties
-Some properties of a model may be (or not) serialized in a specific way. The `properties` node permit to list them. The `properties` node is an associative array and each key must be a property name defined in corresponding Model manfiest.  
-### Serializable
-By default all properties are serializable. But you may define a property in a model and don't want it to be serialized.To do so, you have to specify `is_serializable` attribute.
+Some properties of a model may be (or not) serialized in a specific way. The `properties` node permit to list them. The `properties` node is an array and each property must have a name defined in corresponding Model manfiest.  
 ```XML
 <root name="Test\Person" version="3.0">
   <properties>
-    <age is_serializable="0"/>
+    <property property_name="age"/>
   </properties>
 </root>
 ```
@@ -259,11 +257,32 @@ By default all properties are serializable. But you may define a property in a m
 {
     "name": "Test\\Person",
     "version": "3.0",
-    "properties": {
-        "age": {
+    "properties": [
+        {
+            "property_name": "age"
+        }
+    ]
+}
+```
+### Serializable
+By default all properties are serializable. But you may define a property in a model and don't want it to be serialized.To do so, you have to specify `is_serializable` attribute.
+```XML
+<root name="Test\Person" version="3.0">
+  <properties>
+    <property property_name="age" is_serializable="0"/>
+  </properties>
+</root>
+```
+```JSON
+{
+    "name": "Test\\Person",
+    "version": "3.0",
+    "properties": [
+        {
+            "property_name": "age",
             "is_serializable": false
         }
-    }
+    ]
 }
 ```
 ### Serialization name
@@ -273,7 +292,7 @@ Some serialization doesn't manage certain characters so you can replace a proper
 ```XML
 <root name="Test\Person" version="3.0">
   <properties>
-    <firstName serialization_name="first_name"/>
+    <property property_name="firstName" serialization_name="first_name"/>
   </properties>
 </root>
 ```
@@ -281,11 +300,12 @@ Some serialization doesn't manage certain characters so you can replace a proper
 {
     "name": "Test\\Person",
     "version": "3.0",
-    "properties": {
-        "firstName": {
+    "properties": [
+        {
+            "property_name": "firstName",
             "serialization_name": "first_name"
         }
-    }
+    ]
 }
 ```
 `serialization_name` can't coexist with `serialization_names`.
@@ -295,12 +315,12 @@ Serialization names is available only for foreign properties that have a model w
 ```XML
 <manifest name="Test\MyModel" version="3.0">
     <properties/>
-        <my_foreign_property_with_several_id>
+        <property property_name="my_foreign_property_with_several_id">
             <serialization_names>
                 <serialization_name key-="id1">my_column_foreign_id_one</serialization_name>
                 <serialization_name key-="id2">my_column_foreign_id_two</serialization_name>
             </serialization_names>
-        </my_foreign_property_with_several_id>
+        </property>
     </properties>
 </manifest>
 ```
@@ -308,14 +328,15 @@ Serialization names is available only for foreign properties that have a model w
 {
     "name": "Test\\MyModel",
     "version": "3.0",
-    "properties": {
-        "my_foreign_property_with_several_id": {
+    "properties": [
+        {
+            "property_name": "my_foreign_property_with_several_id",
             "serialization_names": {
                 "id1": "my_column_foreign_id_one",
                 "id2": "my_column_foreign_id_one_two"
             }
         }
-    }
+    ]
 }
 ```
 `serialization_names` can't coexist with `serialization_name`.
@@ -419,14 +440,14 @@ If serialization manifest file is found, A serialization instance will be attach
     <foreign_settings id="person" inheritance-="Comhon\SqlTable"/>
   </serialization>
   <properties>
-    <firstName serialization_name="first_name"/>
-    <lastName serialization_name="last_name"/>
-    <birthDate serialization_name="birth_date"/>
-    <age is_serializable="0"/>
-    <birthPlace serialization_name="birth_place"/>
-    <bestFriend serialization_name="best_friend"/>
-    <father serialization_name="father_id"/>
-    <mother serialization_name="mother_id"/>
+    <property property_name="firstName" serialization_name="first_name"/>
+    <property property_name="lastName" serialization_name="last_name"/>
+    <property property_name="birthDate" serialization_name="birth_date"/>
+    <property property_name="age" is_serializable="0"/>
+    <property property_name="birthPlace" serialization_name="birth_place"/>
+    <property property_name="bestFriend" serialization_name="best_friend"/>
+    <property property_name="father" serialization_name="father_id"/>
+    <property property_name="mother" serialization_name="mother_id"/>
   </properties>
 </root>
 ```
@@ -435,37 +456,80 @@ If serialization manifest file is found, A serialization instance will be attach
     "name": "Test\\Person",
     "version": "3.0",
     "serialization": {
-        "inheritance_key": "sex",
+        "inheritance_key": "gender",
         "foreign_settings": {
-            "id": "`person`",
+            "id": "person",
             "inheritance-": "Comhon\\SqlTable"
         }
     },
-    "properties": {
-        "firstName": {
+    "properties": [
+        {
+            "property_name": "firstName",
             "serialization_name": "first_name"
         },
-        "lastName": {
+        {
+            "property_name": "lastName",
             "serialization_name": "last_name"
         },
-        "birthDate": {
+        {
+            "property_name": "birthDate",
             "serialization_name": "birth_date"
         },
-        "age": {
+        {
+            "property_name": "age",
             "is_serializable": false
         },
-        "birthPlace": {
+        {
+            "property_name": "birthPlace",
             "serialization_name": "birth_place"
         },
-        "bestFriend": {
+        {
+            "property_name": "bestFriend",
             "serialization_name": "best_friend"
         },
-        "father": {
+        {
+            "property_name": "father",
             "serialization_name": "father_id"
         },
-        "mother": {
+        {
+            "property_name": "mother",
             "serialization_name": "mother_id"
         }
-    }
+    ]
 }
+```
+```YAML
+name: Test\Person
+version: '3.0'
+serialization:
+    inheritance_key: gender
+    foreign_settings:
+        id: person
+        inheritance-: Comhon\SqlTable
+properties:
+    -
+        property_name: firstName
+        serialization_name: first_name
+    -
+        property_name: lastName
+        serialization_name: last_name
+    -
+        property_name: birthDate
+        serialization_name: birth_date
+    -
+        property_name: age
+        is_serializable: false
+    -
+        property_name: birthPlace
+        serialization_name: birth_place
+    -
+        property_name: bestFriend
+        serialization_name: best_friend
+    -
+        property_name: father
+        serialization_name: father_id
+    -
+        property_name: mother
+        serialization_name: mother_id
+
 ```
