@@ -7,6 +7,7 @@
       1. [Base path](https://github.com/comhon-project/comhon/wiki/REST-API#base-path)
       1. [Model name resolver](https://github.com/comhon-project/comhon/wiki/REST-API#model-name-resolver)
       1. [Other features](https://github.com/comhon-project/comhon/wiki/REST-API#other-features)
+   1. [Frameworks integration](https://github.com/comhon-project/comhon/wiki/REST-API#frameworks-integration)
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
    1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
    1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
@@ -61,18 +62,32 @@ Config::setLoadPath($config_af);
 
 // Comhon framework handle common requests
 // and return a response object that implements Psr\Http\Message\ResponseInterface
-$response = RequestHandler::handle('/api/comhon');
+$handler = new RequestHandler('/api/comhon');
+$response = $handler->run();
 
 // send response to client
 $response->send();
 ```
 ## Request handler
-As seen in entry point, to handle the request call `handle` method, the appropriate response will be return.
+As seen in entry point, to handle the request you have to use `RequestHandler` that implements `\Psr\Http\Server\RequestHandlerInterface` (see [psr-15](https://www.php-fig.org/psr/psr-15/)).  
+To do so, instanciate a request handler...
 ```PHP
-$response = RequestHandler::handle('/api/comhon');
+$handler = new RequestHandler('/api/comhon');
+```
+...and call `run` method, and the appropriate response will be returned. The generated response is an object that implements `Psr\Http\Message\ResponseInterface` (see [psr-7](https://www.php-fig.org/psr/psr-7/)).
+```PHP
+$response = $handler->run();
+```
+...or call `handle` method, with a provided server request and the appropriate response will be returned. The generated response is an object that implements `Psr\Http\Message\ResponseInterface` (see [psr-7](https://www.php-fig.org/psr/psr-7/)).
+```PHP
+$response = $handler->handle($request);
+```
+...and finally send response to client.
+```PHP
+$response->send();
 ```
 ### Base path
-The base path is the first parameter passed to `RequestHandler::handle()` function. This parameter is required. It permit to know which route handler must handle.  
+The base path is the first parameter passed to `RequestHandler` constructor. This parameter is required. It permit to know which route handler must handle.  
 
 For example if we set base path as `'/api/comhon'` :  
 * Following URI will be handled
@@ -89,7 +104,7 @@ PUT http://localhost:8000/api/comhonwoman/1000
 If a URI is not handled, the returned response contain status code `404` and message `not handled route`
 
 ### Model name resolver
-The model name resolver is the second parameter passed to `RequestHandler::handle()` function. This parameter is optional. It permit to transform the model name in URI path to a comhon model name (with namespace). Actually a URI path may be case insensitive and some characters are encoded like backslash `\` (and make URI path pretty ugly).  
+The model name resolver is the second parameter passed to `RequestHandler` constructor. This parameter is optional. It permit to transform the model name in URI path to a comhon model name (with namespace). Actually a URI path may be case insensitive and some characters are encoded like backslash `\` (and make URI path pretty ugly).  
 Without resolver, if we request model `Test\Person` URI path will look like this : 
 ```
 GET http://localhost:8000/api/comhon/Test%5cPerson/10
@@ -115,13 +130,14 @@ GET https://www.mydomain.com/comhon/Test%5cPerson/10
 ```
 ### Other features
 If request is not handled, request handler help you to handle specific routes.
-* You can retrieve server request. It is an object that implements `\Psr\Http\Message\ServerRequestInterface` and contains request informations like URI, headers body...
+* You can retrieve server request. It is an object that implements `\Psr\Http\Message\ServerRequestInterface` (see [psr-7](https://www.php-fig.org/psr/psr-7/)) and contains request informations like URI, headers body...
 ```PHP
 $request = RequestHandler::getServerRequest();
 ```
-* You can retrieve request path urldecoded and with duplicated slashes removed.
+* You can transform request path to urldecoded it, remove duplicated slashes and remove trailing slash.
 ```PHP
-$path = RequestHandler::getFilteredServerRequestPath();
+$path = RequestHandler::filterPath('/my///path//foo%5cbar/', true);
+echo $path; // output '/my/path/foo\bar'
 ```
 * You can instanciate interfacer to import export body according headers
 ```PHP
@@ -133,6 +149,18 @@ $interfacer = RequestHandler::getInterfacerFromAcceptHeader($request);
 ```PHP
 $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $comhonObject = RequestHandler::importBody($request, $model);
+```
+## Frameworks integration
+You can use `RequestHandler` with several frameworks because [Comhon]() use PHP standard (psr-7, psr15)
+
+For example with [Slim](http://www.slimframework.com/) : 
+```PHP
+$config_af = __DIR__ . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'config.json';
+Config::setLoadPath($config_af);
+
+$app = AppFactory::create();
+$app->any('/api/comhon[/{resource:.*}]', new RequestHandler('/api/comhon', $resolver));
+$app->run();
 ```
 
 # Client
