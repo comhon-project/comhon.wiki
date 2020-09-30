@@ -19,7 +19,6 @@
    1. [PUT](https://github.com/comhon-project/comhon/wiki/REST-API#put)
    1. [DELETE](https://github.com/comhon-project/comhon/wiki/REST-API#delete)
 1. [Specific URIs](https://github.com/comhon-project/comhon/wiki/REST-API#specific-uris)
-   1. [Models](https://github.com/comhon-project/comhon/wiki/REST-API#models)
    1. [Patterns](https://github.com/comhon-project/comhon/wiki/REST-API#patterns)
 1. [Media type](https://github.com/comhon-project/comhon/wiki/REST-API#media-type)
 
@@ -486,17 +485,13 @@ There are existing specific URIs that we will explained.
 If you have defined [patterns](https://github.com/comhon-project/comhon/wiki/Configuration#regexlist), you may retrieve them.
 ```
 // request
-GET http://localhost:8000/api/comhon/patterns
+GET http://localhost:8000/api/comhon/pattern/email
 
 // response
 200 OK
-Content-Type: application/json
+Content-Type: text/plain
 
-{
-    "email": "/^\\S+@\\S+\\.[a-z]{2,6}$/",
-    "userName": "/^[a-zA-Z0-9_-]{3,16}$/",
-    ...
-}
+/^\\S+@\\S+\\.[a-z]{2,6}$/
 ```
 # Media type
 There are three available media types.
