@@ -4,6 +4,7 @@
    1. [Name](https://github.com/comhon-project/comhon/wiki/Manifest#name)
    1. [Properties](https://github.com/comhon-project/comhon/wiki/Manifest#properties)
       1. [Basic property](https://github.com/comhon-project/comhon/wiki/Manifest#basic-property)
+      1. [Private property](https://github.com/comhon-project/comhon/wiki/Manifest#private-property)
       1. [Id property](https://github.com/comhon-project/comhon/wiki/Manifest#id-property)
       1. [Object property](https://github.com/comhon-project/comhon/wiki/Manifest#object-property)
       1. [Foreign property](https://github.com/comhon-project/comhon/wiki/Manifest#foreign-property)
@@ -111,6 +112,28 @@ Available `inheritance-` values are :
         {
             "name": "birthDate",
             "inheritance-": "Comhon\\Manifest\\Property\\DateTime"
+        }
+    ]
+}
+```
+### Private property
+A private property is a property that will not be imported or exported in [public context](https://github.com/comhon-project/comhon/wiki/Object-management#privatecontext). It may be usefull to protect sensitive data.
+```XML
+<manifest version="3.0" name="Test\Person">
+    <properties>
+        <property name="phone_number" is_private="1" inheritance-="Comhon\Manifest\Property\String"/>
+    </properties>
+</manifest>
+```
+```JSON
+{
+    "version": "3.0",
+    "name": "Test\\Person",
+    "properties": [
+        {
+            "name": "phone_number",
+            "is_private": true,
+            "inheritance-": "Comhon\\Manifest\\Property\\Integer"
         }
     ]
 }
