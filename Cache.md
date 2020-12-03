@@ -38,7 +38,7 @@ $memcached->setOption(Memcached::OPT_HASH, Memcached::HASH_MURMUR);
 ```
 
 # Reset cache
-The cache must be reset if you have maid changes on config or manifests (and serialization manifest) otherwise modifications will not be taken in account. The cache must be reset if you update Comhon version.  
+The cache must be reset if you have maid changes on config or manifests (and serialization manifest) otherwise modifications will not be taken in account. The cache must be reset if you update [Comhon]() version.  
 **Warning**!!! for memcached handler, reset cache will execute a [flush](https://www.php.net/manual/en/memcache.flush.php) and all existing items will be invalidated immediately.
 
 To reset cache there are two way : 
