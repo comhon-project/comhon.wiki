@@ -1,6 +1,6 @@
 # Table of content
 1. [Preamble](https://github.com/comhon-project/comhon/wiki/cache#preamble)
-1. [Handlers](https://github.com/comhon-project/comhon/wiki/cache#preamble)
+1. [Handlers](https://github.com/comhon-project/comhon/wiki/cache#handlers)
    1. [File system](https://github.com/comhon-project/comhon/wiki/cache#file-system)
    1. [Memcached](https://github.com/comhon-project/comhon/wiki/cache#memcached)
 1. [Reset cache](https://github.com/comhon-project/comhon/wiki/cache#reset-cache)
