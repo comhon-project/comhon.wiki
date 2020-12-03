@@ -491,7 +491,7 @@ DELETE http://localhost:8000/api/comhon/man/12
 # Specific URIs
 There are existing specific URIs that we will explained.
 ## Complex request
-You can retrieve collection objects as [GET](https://github.com/comhon-project/comhon/wiki/REST-API#collections-customization) method but instead of specifying query parameters you may specify a request body. 
+You can retrieve collection objects as [GET](https://github.com/comhon-project/comhon/wiki/REST-API#collections-customization) method but instead of specifying query parameters you may specify a request body. It permit to build more complex request to retrieve more specific resources.
 
 You may call complex request using URI path `/request` 
 ```
