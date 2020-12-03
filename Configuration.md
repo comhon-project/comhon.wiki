@@ -56,7 +56,8 @@ Configuration file looks like :
     "charset": "utf8",
     "timezone": "UTC"
   },
-  "account_model": "MyProject\\Account"
+  "account_model": "MyProject\\Account",
+  "cache_settings": "directory:./cache"
 }
 ```
 # List
@@ -83,6 +84,8 @@ Define some informations to configure database connection :
 * timezone
 #### account_model
 Define the model name that correspond to your project/API accounts. 
+#### cache_settings
+Permit to cache config and models to increase performances (see [ISO 8601](https://github.com/comhon-project/comhon/wiki/Cache)). 
 
 # Extends configuration
 Comhon allow you to extends configuration with your own model to set specific configurations. To do so, you must define a [manifest](https://github.com/comhon-project/comhon/wiki/Manifest) to describe your configurations. Your manifest MUST  extends from `Comhon\Config`.
