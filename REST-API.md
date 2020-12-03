@@ -12,14 +12,14 @@
    1. [OPTIONS](https://github.com/comhon-project/comhon/wiki/REST-API#options)
    1. [GET](https://github.com/comhon-project/comhon/wiki/REST-API#get)
       1. [Collection's customization](https://github.com/comhon-project/comhon/wiki/REST-API#collections-customization)
-         1. [Using query parameters](https://github.com/comhon-project/comhon/wiki/REST-API#using-query-parameters)
-         1. [Using body](https://github.com/comhon-project/comhon/wiki/REST-API#using-body)
    1. [HEAD](https://github.com/comhon-project/comhon/wiki/REST-API#head)
    1. [POST](https://github.com/comhon-project/comhon/wiki/REST-API#post)
    1. [PUT](https://github.com/comhon-project/comhon/wiki/REST-API#put)
    1. [DELETE](https://github.com/comhon-project/comhon/wiki/REST-API#delete)
 1. [Specific URIs](https://github.com/comhon-project/comhon/wiki/REST-API#specific-uris)
+   1. [Complex request](https://github.com/comhon-project/comhon/wiki/REST-API#complex-request)
    1. [Patterns](https://github.com/comhon-project/comhon/wiki/REST-API#patterns)
+   1. [API model names](https://github.com/comhon-project/comhon/wiki/REST-API#api-model-names)
 1. [Media type](https://github.com/comhon-project/comhon/wiki/REST-API#media-type)
 
 # Preamble
@@ -131,7 +131,7 @@ $apiModelNames = [
 $response = RequestHandler::handle('/api/comhon', new ApiModelNameHandler(true, $apiModelNames));
 ```
 * A request with URI 'https://www.mydomain.com/api/persons' will handle request with 'Test\\Person' model.  
-* A request with URI 'https://www.mydomain.com/api/hoUseS' will handle request with 'Test\\House' model.  
+* A request with URI 'https://www.mydomain.com/api/hoUseS/10' will handle request with 'Test\\House' model.  
 * A request with URI 'https://www.mydomain.com/api/foo' will not found comhon model and generate a 404 not found response.
 
 if API Model name handler is not specified the API model name must be the comhon model name.
@@ -262,7 +262,7 @@ Content-Type: application/json
 ]
 ```
 #### Collection's customization
-#### Using query parameters
+Request may be customized/filtered by specifying some query parameters.
 * You can filter returned resources by specifying properties name and filter values.  
 For example if you want men called john doe, request and response may look like : 
 ```
@@ -404,8 +404,6 @@ Content-Type: application/json
     }
 ]
 ```
-#### Using body
-You can customize request by specifying a request body. You must provide `Content-Type` header otherwise body is not taken in account. See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The request format is explained in [requester chapter](https://github.com/comhon-project/comhon/wiki/requester#complex-requester).
 ## HEAD
 `HEAD` works exactly as `GET` but only headers are returned. See MDN HEAD [documentation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods/HEAD).
 ## POST
@@ -492,8 +490,21 @@ DELETE http://localhost:8000/api/comhon/man/12
 ```
 # Specific URIs
 There are existing specific URIs that we will explained.
+## Complex request
+You can retrieve collection objects as [GET](https://github.com/comhon-project/comhon/wiki/REST-API#collections-customization) method but instead of specifying query parameters you may specify a request body. 
+
+You may call complex request using URI path `/request` 
+```
+// request
+POST http://localhost:8000/api/comhon/request
+Content-Type: application/json
+Accept: application/xml
+
+{...}
+```
+You must use method `POST` and you may provide `Content-Type` header (if not specified by default body is parsed as JSON). See available media types [here](https://github.com/comhon-project/comhon/wiki/REST-API#media-type). The request format is explained in [requester chapter](https://github.com/comhon-project/comhon/wiki/requester#complex-requester).
 ## Patterns
-If you have defined [patterns](https://github.com/comhon-project/comhon/wiki/Configuration#regexlist), you may retrieve them.
+If you have defined [patterns](https://github.com/comhon-project/comhon/wiki/Configuration#regexlist), you may retrieve them by using URI path `/pattern/[pattern_name]`.
 ```
 // request
 GET http://localhost:8000/api/comhon/pattern/email
@@ -503,6 +514,32 @@ GET http://localhost:8000/api/comhon/pattern/email
 Content-Type: text/plain
 
 /^\\S+@\\S+\\.[a-z]{2,6}$/
+```
+## API model names
+If you have defined [API model name handler](https://github.com/comhon-project/comhon/wiki/REST-API#api-model-name-handler), you may retrieve API model names by using URI path `/models`.
+```
+// request
+GET http://localhost:8000/api/comhon/models
+
+// response
+200 OK
+Content-Type: application/json
+
+[
+  {
+    "api_model_name" => "persons"
+    "comhon_model_name" => "Test\Person"
+  },
+  {
+    "api_model_name" => "women"
+    "comhon_model_name" => "Test\Person\Woman"
+    "extends" => ["Test\Person"]
+  },
+  {
+    "api_model_name" => "houses"
+    "comhon_model_name" => "Test\House"
+  }
+]
 ```
 # Media type
 There are three available media types.
