@@ -22,3 +22,4 @@ For example you can describe a manifest that will match with an SQL table and yo
 1. [Object management](https://github.com/comhon-project/comhon/wiki/Object-management)
 1. [Requester](https://github.com/comhon-project/comhon/wiki/requester)
 1. [REST API](https://github.com/comhon-project/comhon/wiki/rest-api)
+1. [Cache](https://github.com/comhon-project/comhon/wiki/Cache)
