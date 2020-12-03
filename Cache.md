@@ -8,6 +8,7 @@
 # Preamble
 To increase loading config and model speed, you can define a cache. To use cache, you have to specify which cache you want in [configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file under `cache_settings` property. `cache_settings` value must be a string, it must begin with the cache handler name followed by a colon, followed by specific handler informations. There are two cache handlers available explained in following chapters.
 
+# Handlers
 ## File system
 File system cache permit to store cached config and models in a specific directory. The handler name is `directory`. You must specify the directory path.  
 example:
