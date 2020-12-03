@@ -85,7 +85,7 @@ Define some informations to configure database connection :
 #### account_model
 Define the model name that correspond to your project/API accounts. 
 #### cache_settings
-Permit to cache config and models to increase performances (see [ISO 8601](https://github.com/comhon-project/comhon/wiki/Cache)). 
+Permit to cache config and models to increase performances (see [Cache](https://github.com/comhon-project/comhon/wiki/Cache) chapter). 
 
 # Extends configuration
 Comhon allow you to extends configuration with your own model to set specific configurations. To do so, you must define a [manifest](https://github.com/comhon-project/comhon/wiki/Manifest) to describe your configurations. Your manifest MUST  extends from `Comhon\Config`.
