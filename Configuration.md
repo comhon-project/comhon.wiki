@@ -55,7 +55,8 @@ Configuration file looks like :
   "database": {
     "charset": "utf8",
     "timezone": "UTC"
-  }
+  },
+  "account_model": "MyProject\Account"
 }
 ```
 # List
@@ -80,6 +81,8 @@ Define default date time format to use when import/export datetimes values (defa
 Define some informations to configure database connection : 
 * charset
 * timezone
+#### account_model
+Define the model name that correspond to your project/API accounts. 
 
 # Extends configuration
 Comhon allow you to extends configuration with your own model to set specific configurations. To do so, you must define a [manifest](https://github.com/comhon-project/comhon/wiki/Manifest) to describe your configurations. Your manifest MUST  extends from `Comhon\Config`.
