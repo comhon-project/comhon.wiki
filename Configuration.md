@@ -56,7 +56,7 @@ Configuration file looks like :
     "charset": "utf8",
     "timezone": "UTC"
   },
-  "account_model": "MyProject\Account"
+  "account_model": "MyProject\\Account"
 }
 ```
 # List
