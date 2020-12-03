@@ -5,7 +5,7 @@
    1. [Entry point](https://github.com/comhon-project/comhon/wiki/REST-API#entry-point)
    1. [Request handler](https://github.com/comhon-project/comhon/wiki/REST-API#requesthandler)
       1. [Base path](https://github.com/comhon-project/comhon/wiki/REST-API#base-path)
-      1. [Model name resolver](https://github.com/comhon-project/comhon/wiki/REST-API#model-name-resolver)
+      1. [API model name handler](https://github.com/comhon-project/comhon/wiki/REST-API#api-model-name-handler)
       1. [Other features](https://github.com/comhon-project/comhon/wiki/REST-API#other-features)
    1. [Frameworks integration](https://github.com/comhon-project/comhon/wiki/REST-API#frameworks-integration)
 1. [Client](https://github.com/comhon-project/comhon/wiki/REST-API#client)
@@ -102,28 +102,39 @@ PUT http://localhost:8000/api/comhonwoman/1000
 ```
 If a URI is not handled, the returned response contain status code `404` and message `not handled route`
 
-### Model name resolver
-The model name resolver is the second parameter passed to `RequestHandler` constructor. This parameter is optional. It permit to transform the model name in URI path to a comhon model name (with namespace). Actually a URI path may be case insensitive and some characters are encoded like backslash `\` (and make URI path pretty ugly).  
-Without resolver, if we request model `Test\Person` URI path will look like this : 
+### API Model name handler
+The API Model name handler may be passed to `RequestHandler` constructor (optional second parameter). It permit to transform the model name in URI path to a comhon model name (with namespace). Actually a URI path may be case insensitive and some characters are encoded like backslash `\` (and make URI path pretty ugly).  
+Without handler, if we request model `Test\Person` URI path will look like this : 
 ```
 GET http://localhost:8000/api/comhon/Test%5cPerson/10
 ```
-To solve this problem you can define a resolver to associate a path model name. It must be an anonymous function that must take Path model name in first parameter and return the comhon model name if comhon model is requestable. The function must return null if comhon model is not found or not requestable.
+To have a prettier URI you may define an API Model name handler to associate a URI path model name to a comhon model. Your API Model name handler must be an intance of a class that implement interface [ApiModelNameHandlerInterface](https://github.com/comhon-project/comhon/blob/17828dd3981e252723124c1d1c8dd1365e23471a/src/Comhon/Api/ApiModelNameHandlerInterface.php)
 
-example : 
+example :  
+You can see a class example [here](https://github.com/comhon-project/comhon/blob/17828dd3981e252723124c1d1c8dd1365e23471a/test/classes/Utils/ApiModelNameHandler.php). And it may be used as following : 
 ```PHP
-$modelNames = ['persons' =>  'Test\\Person', 'houses' =>  'Test\\House'];
-$resolver = function ($pathModelName) use ($modelNames) {
-    $key = strtolower($pathModelName);
-    return array_key_exists($key, $modelNames) ? $modelNames[$key] : null;
-};
-$response = RequestHandler::handle('/api/comhon', $resolver);
+$apiModelNames = [
+  [
+    "api_model_name" => "persons"
+    "comhon_model_name" => "Test\Person"
+  ],
+  [
+    "api_model_name" => "women"
+    "comhon_model_name" => "Test\Person\Woman"
+    "extends" => ["Test\Person"]
+  ],
+  [
+    "api_model_name" => "houses"
+    "comhon_model_name" => "Test\House"
+  ]
+];
+$response = RequestHandler::handle('/api/comhon', new ApiModelNameHandler(true, $apiModelNames));
 ```
 * A request with URI 'https://www.mydomain.com/api/persons' will handle request with 'Test\\Person' model.  
 * A request with URI 'https://www.mydomain.com/api/hoUseS' will handle request with 'Test\\House' model.  
 * A request with URI 'https://www.mydomain.com/api/foo' will not found comhon model and generate a 404 not found response.
 
-if anonymous function is not specified the api model name must be the cohmon model name.
+if API Model name handler is not specified the API model name must be the comhon model name.
 ```
 GET https://www.mydomain.com/comhon/Test%5cPerson/10
 ```
@@ -150,7 +161,7 @@ $model = ModelManager::getInstance()->getInstanceModel('Test\Person');
 $comhonObject = RequestHandler::importBody($request, $model);
 ```
 ## Frameworks integration
-You can use `RequestHandler` with several frameworks because [Comhon]() use PHP standard (psr-7, psr15)
+You can use `RequestHandler` with several frameworks because [Comhon]() use PHP standard (psr-7, psr-15)
 
 For example with [Slim](http://www.slimframework.com/) : 
 ```PHP
