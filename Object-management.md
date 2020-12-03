@@ -848,28 +848,16 @@ $person = new ComhonObject('Test\Person');
 $person->setValue('id', 1);
 $person->setValue('firstName', 'John');
 $person->setValue('lastName', 'Doe');
-
-$tattooOne = new ComhonObject('Test\Person\Tattoo');
-$tattooOne->setValue('type', 'dragon');
-$tattooOne->setValue('location', 'back');
-
-$tattooTwo = new ComhonObject('Test\Person\Tattoo');
-$tattooTwo->setValue('type', 'flower');
-$tattooTwo->setValue('location', 'arm');
-
-$bodyArts = $person->initValue('bodyArts');
-$bodyArts->pushValue($tattooOne);
-$bodyArts->pushValue($tattooTwo);
+$person->setValue('age', 21);
 
 $stdInterfacer = new StdObjectInterfacer();
-$filter = [
-    'Test\Person' => ['id', 'bodyArts'],
-    'Test\Person\Tattoo' => ['type'],
-];
+$filter = ['firstName', 'age'];
 
 $stdObject = $stdInterfacer->export($person, [Interfacer::PROPERTIES_FILTERS => $filter]);
 echo $stdInterfacer->toString($stdObject);
-// output '{"id":1,"bodyArts":[{"type":"dragon","inheritance-": "Test\Person\Tattoo"},{"type":"flower","inheritance-":"Test\Person\Tattoo"}]}'
+// output '{"id":1,"firstName":"John","age":"21"}'
+// lastName is not exported
+// id is automatically added even if it's not in filter
 ```
 ## flattenValues
 #### Summary
