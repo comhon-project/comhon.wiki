@@ -1,9 +1,9 @@
 # Table of content
-1. [Preamble](https://github.com/comhon-project/comhon/wiki/Object-management#preamble)
-1. [Handlers](https://github.com/comhon-project/comhon/wiki/Object-management#preamble)
-   1. [File system](https://github.com/comhon-project/comhon/wiki/Configuration#file-system)
-   1. [Memcached](https://github.com/comhon-project/comhon/wiki/Configuration#memcached)
-1. [Reset cache](https://github.com/comhon-project/comhon/wiki/Object-management#reset-cache)
+1. [Preamble](https://github.com/comhon-project/comhon/wiki/cache#preamble)
+1. [Handlers](https://github.com/comhon-project/comhon/wiki/cache#preamble)
+   1. [File system](https://github.com/comhon-project/comhon/wiki/cache#file-system)
+   1. [Memcached](https://github.com/comhon-project/comhon/wiki/cache#memcached)
+1. [Reset cache](https://github.com/comhon-project/comhon/wiki/cache#reset-cache)
 
 # Preamble
 To increase loading config and model speed, you can define a cache. To use cache, you have to specify which cache you want in [configuration](https://github.com/comhon-project/comhon/wiki/Configuration) file under `cache_settings` property. `cache_settings` value must be a string, it must begin with the cache handler name followed by a colon, followed by specific handler informations. There are two cache handlers available explained in following chapters.
