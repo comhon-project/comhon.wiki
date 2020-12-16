@@ -26,10 +26,10 @@
 [Comhon!]() framework permit to build REST API without any line of codes. Actually you just have to define manifest, serialization, options and [Comhon!]() do the rest!
 
 Dockers images are available on Docker Hub in repository [comhon/comhon](https://hub.docker.com/repository/docker/comhon/comhon). 
-Each following example may be tested with the image `0.1-sample`.  
+Each following example may be tested with the image `0.2-sample`.  
 To launch a container locally you just have to execute following command.
 ```
-> docker run -p 80:8000 comhon/comhon:0.1-sample
+> docker run -p 80:8000 comhon/comhon:0.2-sample
 ```
 # Server
 We will use and configure an apache server as example.
